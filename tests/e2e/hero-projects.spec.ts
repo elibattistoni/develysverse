@@ -97,23 +97,45 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
     await expect(brentaCard(page).locator("p")).toHaveText(brentaDescription)
     const referenceBrenta = await brentaCard(reference).locator("p").evaluate(copy)
     // Link texts are compared separately below (amendment: icon-only links), so leave them out here.
+    // Amendment (28 Nov 2026): the Notion Dashboard card is not in v10; it is checked on its own below.
     const copyWithoutLinks = (el: Element) => {
-      const links = [...el.querySelectorAll<HTMLElement>("a")]
-      links.forEach(link => (link.style.display = "none"))
+      const hidden = [
+        ...el.querySelectorAll<HTMLElement>("a"),
+        ...[...el.querySelectorAll<HTMLElement>("article")].filter(
+          card => card.querySelector("h3")?.textContent === "Notion Dashboard",
+        ),
+      ]
+      hidden.forEach(node => (node.style.display = "none"))
       const text = (el as HTMLElement).innerText.replace(/\s+/g, " ").trim()
-      links.forEach(link => (link.style.display = ""))
+      hidden.forEach(node => (node.style.display = ""))
       return text
     }
     const referenceProjects = await reference.locator("#projectRail").evaluate(copyWithoutLinks)
     expect(await page.locator("#projectRail").evaluate(copyWithoutLinks)).toBe(
       referenceProjects.replace(referenceBrenta, brentaDescription),
     )
+    const notionCard = page
+      .locator("#projectRail article")
+      .filter({ has: page.getByRole("heading", { name: "Notion Dashboard", exact: true }) })
+    await expect(notionCard).toContainText("Web App · End-to-end")
+    await expect(notionCard.locator("p")).toHaveText(
+      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to follow work I hand to AI coding agents. The demo runs on made-up data.",
+    )
+    const demoLink = notionCard.getByRole("link")
+    await expect(demoLink).toHaveCount(1)
+    await expect(demoLink).toHaveAccessibleName("View live demo")
+    await expect(demoLink).toHaveAttribute("href", "https://notion-dashboard-demo.develysverse.com/")
     // Amendment (25 Nov 2026): links are icon-only with a tooltip; destinations stay as in v10.
     const links = (els: Element[]) =>
       els.map(el => ({ href: el.getAttribute("href"), target: el.getAttribute("target"), rel: el.getAttribute("rel") }))
-    expect(await page.locator("#projectRail a").evaluateAll(links)).toEqual(
+    const demo = "https://notion-dashboard-demo.develysverse.com/"
+    const pageLinks = await page.locator("#projectRail a").evaluateAll(links)
+    expect(pageLinks.filter(link => link.href !== demo)).toEqual(
       await reference.locator("#projectRail a").evaluateAll(links),
     )
+    expect(pageLinks.filter(link => link.href === demo)).toEqual([
+      { href: demo, target: "_blank", rel: "noopener noreferrer" },
+    ])
     expect(
       await page.locator("#projectRail a").evaluateAll(els => els.map(el => el.getAttribute("aria-label"))),
     ).toEqual([
@@ -121,17 +143,19 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
       "View code on GitHub",
       "View extension on Raycast",
       "View pull request on GitHub",
+      "View live demo",
       "View extension on Raycast",
       "View pull request on GitHub",
     ])
-    expect(await page.locator("#projectRail article").count()).toBe(3)
-    expect(await page.locator("#projectRail a").count()).toBe(6)
+    expect(await page.locator("#projectRail article").count()).toBe(4)
+    expect(await page.locator("#projectRail a").count()).toBe(7)
     expect(await page.locator("#projectRail picture img").evaluate((el: HTMLImageElement) => el.currentSrc)).toContain(
       width <= 800 ? "project-brenta-mobile.webp" : "project-brenta-desktop.webp",
     )
     const previews = page.locator("#projectRail article img")
     await expect(previews.nth(1)).toHaveAttribute("src", /project-palette-v12\.webp$/)
-    await expect(previews.nth(2)).toHaveAttribute("src", /project-picker-v12\.webp$/)
+    await expect(previews.nth(2)).toHaveAttribute("src", /project-notion-dashboard\.webp$/)
+    await expect(previews.nth(3)).toHaveAttribute("src", /project-picker-v12\.webp$/)
     for (const preview of await previews.all()) {
       const { width, height } = (await preview.boundingBox())!
       expect(width / height).toBeCloseTo(8 / 5, 1)
@@ -222,7 +246,9 @@ test("carousel arrows, trackpad scroll, resize, focus and image hover", async ({
   await expect(prev).toBeEnabled()
   await page.locator("#projects").screenshot({ path: info.outputPath("projects-second.png") })
   await next.click()
+  await next.click()
   await expect(next).toBeDisabled()
+  await prev.click()
   await prev.click()
   await prev.click()
   await expect(prev).toBeDisabled()
@@ -251,14 +277,16 @@ test("Hero CTAs and Projects remain usable without JavaScript", async ({ browser
   const page = await context.newPage()
   await page.goto(`${baseURL}/`)
   await expect(page.locator("#top img")).toHaveCount(3)
-  await expect(page.locator("#projectRail a")).toHaveCount(6)
+  await expect(page.locator("#projectRail a")).toHaveCount(7)
   await page.getByRole("link", { name: "Explore Projects" }).click()
   await expect(page).toHaveURL(/#projects$/)
   await expect(page.getByRole("heading", { name: "Brenta Wild Race", exact: true })).toBeVisible()
   await context.close()
 })
 
-test("mobile project titles and links align, with the compact layout retained on desktop", async ({ page }, info) => {
+test("mobile project titles and links align, and desktop cards form an equal-height 2 × 2 grid", async ({
+  page,
+}, info) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
   await ready(page)
@@ -270,13 +298,13 @@ test("mobile project titles and links align, with the compact layout retained on
     const titleTops = await cards
       .getByRole("heading", { level: 3 })
       .evaluateAll(titles => titles.map(title => title.getBoundingClientRect().top))
-    expect(titleTops).toHaveLength(3)
+    expect(titleTops).toHaveLength(4)
     expect(Math.max(...titleTops) - Math.min(...titleTops), `title alignment at ${width}px`).toBeLessThan(0.15)
     const bottom = await cards.evaluateAll(elements =>
       elements.map(el => el.querySelectorAll("a")[el.querySelectorAll("a").length - 1].getBoundingClientRect().bottom),
     )
     expect(Math.max(...bottom) - Math.min(...bottom), `link alignment at ${width}px`).toBeLessThan(0.15)
-    for (const index of [0, 2]) {
+    for (const index of [0, 3]) {
       await cards.nth(index).scrollIntoViewIfNeeded()
       await expect(cards.nth(index).getByRole("link").last()).toBeInViewport()
       if (width === 390)
@@ -288,8 +316,21 @@ test("mobile project titles and links align, with the compact layout retained on
   }
   await page.setViewportSize({ width: 900, height: 1000 })
   const cards = page.locator("#projectRail article")
-  const heights = await cards.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height))
-  expect(heights[2]).toBeLessThan(heights[0])
+  // Amendment (28 Nov 2026): no compact variant; each row of two cards has one height.
+  const boxes = await cards.evaluateAll(elements =>
+    elements.map(el => {
+      const r = el.getBoundingClientRect()
+      return { top: r.top, height: r.height }
+    }),
+  )
+  for (const [a, b] of [
+    [0, 1],
+    [2, 3],
+  ]) {
+    expect(Math.abs(boxes[a].top - boxes[b].top), `cards ${a + 1} and ${b + 1} share a row`).toBeLessThan(0.15)
+    expect(Math.abs(boxes[a].height - boxes[b].height), `cards ${a + 1} and ${b + 1} height`).toBeLessThan(0.15)
+  }
+  expect(boxes[2].top).toBeGreaterThan(boxes[0].top + boxes[0].height)
   for (const card of await cards.all()) {
     await expect(card).toHaveCSS("padding-top", "24px")
     await expect(card).toHaveCSS("padding-bottom", "24px")

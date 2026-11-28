@@ -241,6 +241,7 @@ test("original assets stay unchanged, deployed copies match them, and font licen
         "project-brenta-mobile",
         "project-palette-v12",
         "project-picker-v12",
+        "project-notion-dashboard",
       ]
       await Promise.all(
         sources.map(name => {
