@@ -21,7 +21,7 @@ export default function ProjectCard({ project }: { project: Project }) {
   )
 
   return (
-    <article className={`${styles.projectCard} ${project.compact ? styles.compact : ""}`}>
+    <article className={styles.projectCard}>
       <div className={`${styles.projectVisual} ${visualClass}`}>
         {project.mobileImage ? (
           <picture>

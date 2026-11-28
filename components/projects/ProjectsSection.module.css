@@ -128,27 +128,6 @@
   margin-top: auto;
   gap: 8px 10px;
 }
-.projectCard.compact {
-  grid-column: 1/-1;
-  flex-direction: row;
-  align-items: center;
-  gap: clamp(18px, 2.4vw, 27px);
-}
-.projectCard.compact .projectVisual {
-  width: clamp(160px, 22vw, 250px);
-  flex: none;
-}
-.projectCard.compact .projectTitle {
-  margin-block: 8px 10px;
-  font-size: 23px;
-}
-.projectCard.compact .projectInfo {
-  padding-top: 0;
-}
-.projectCard.compact .projectDescription {
-  margin-bottom: 11px;
-}
-
 @media (max-width: 800px) {
   .sectionHead {
     margin-bottom: 26px;
@@ -167,23 +146,14 @@
     scrollbar-color: #63708a transparent;
   }
   /* The rail sizes each row to its tallest card content at the current width. */
-  .projectCard,
-  .projectCard.compact {
+  .projectCard {
     display: grid;
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
     gap: 0;
     padding: 20px;
   }
-  .projectCard.compact {
-    grid-column: auto;
-    align-items: stretch;
-  }
-  .projectCard.compact .projectVisual {
-    width: auto;
-  }
-  .projectInfo,
-  .projectCard.compact .projectInfo {
+  .projectInfo {
     display: grid;
     grid-row: span 4;
     grid-template-rows: subgrid;
@@ -191,9 +161,5 @@
   }
   .projectType {
     line-height: 20px;
-  }
-  .projectCard.compact .projectTitle {
-    margin-block: 12px 16px;
-    font-size: 24px;
   }
 }

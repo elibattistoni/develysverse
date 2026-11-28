@@ -5,7 +5,6 @@ export interface Project {
   title: string
   category: string
   description: string
-  compact: boolean
   image: string
   mobileImage?: string
   width: number
@@ -18,7 +17,6 @@ export interface Project {
 export const PROJECTS = [
   {
     id: "brenta",
-    compact: false,
     links: [
       {
         label: "Visit website",
@@ -43,7 +41,6 @@ export const PROJECTS = [
   },
   {
     id: "palette",
-    compact: false,
     links: [
       {
         label: "View extension on Raycast",
@@ -67,7 +64,6 @@ export const PROJECTS = [
   },
   {
     id: "notion-dashboard",
-    compact: false,
     links: [
       {
         label: "View live demo",
@@ -86,7 +82,6 @@ export const PROJECTS = [
   },
   {
     id: "picker",
-    compact: false,
     links: [
       {
         label: "View extension on Raycast",

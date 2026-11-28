@@ -85,5 +85,5 @@ fragment stack, replacing the earlier Cormorant Garamond design.
   made-up data). It has no GitHub button because the repository is private.
   "View live demo" joins the allowed project link labels of 25 November 2026.
 - **Desktop layout.** Color Picker is no longer compact: the four cards form a
-  2 × 2 grid with equal heights in each row. The mobile carousel keeps all cards
+  2 × 2 grid with equal heights in each row. The compact card variant is removed. The mobile carousel keeps all cards
   at the same height (18 November 2026).

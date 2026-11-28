@@ -121,6 +121,10 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
     await expect(notionCard.locator("p")).toHaveText(
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to follow work I hand to AI coding agents. The demo runs on made-up data.",
     )
+    const demoLink = notionCard.getByRole("link")
+    await expect(demoLink).toHaveCount(1)
+    await expect(demoLink).toHaveAccessibleName("View live demo")
+    await expect(demoLink).toHaveAttribute("href", "https://notion-dashboard-demo.develysverse.com/")
     // Amendment (25 Nov 2026): links are icon-only with a tooltip; destinations stay as in v10.
     const links = (els: Element[]) =>
       els.map(el => ({ href: el.getAttribute("href"), target: el.getAttribute("target"), rel: el.getAttribute("rel") }))
@@ -312,7 +316,7 @@ test("mobile project titles and links align, and desktop cards form an equal-hei
   }
   await page.setViewportSize({ width: 900, height: 1000 })
   const cards = page.locator("#projectRail article")
-  // Amendment (28 Nov 2026): no compact card; each row of two cards has one height.
+  // Amendment (28 Nov 2026): no compact variant; each row of two cards has one height.
   const boxes = await cards.evaluateAll(elements =>
     elements.map(el => {
       const r = el.getBoundingClientRect()
