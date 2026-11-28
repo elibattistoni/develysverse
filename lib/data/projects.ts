@@ -66,8 +66,27 @@ export const PROJECTS = [
     height: 750,
   },
   {
+    id: "notion-dashboard",
+    compact: false,
+    links: [
+      {
+        label: "View live demo",
+        icon: "globe",
+        href: "https://notion-dashboard-demo.develysverse.com/",
+      },
+    ],
+    image: "/assets/images/project-notion-dashboard.webp",
+    alt: "Notion Dashboard demo showing tasks by status in a donut chart, with high-priority and due-soon task lists",
+    category: "Web App · End-to-end",
+    title: "Notion Dashboard",
+    description:
+      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to follow work I hand to AI coding agents. The demo runs on made-up data.",
+    width: 1200,
+    height: 750,
+  },
+  {
     id: "picker",
-    compact: true,
+    compact: false,
     links: [
       {
         label: "View extension on Raycast",

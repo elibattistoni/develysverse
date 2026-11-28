@@ -74,3 +74,16 @@ fragment stack, replacing the earlier Cormorant Garamond design.
 - **Journey (desktop).** The chips sit at the bottom of the text column, and
   their bottom edge lines up with the bottom of the illustration.
 - **Footer.** More space above it: 120 px on desktop, 80 px on mobile (was 72 and 47).
+
+## 28 November 2026 — Notion Dashboard project
+
+- **Fourth project.** A "Notion Dashboard" card (Web App · End-to-end) comes
+  third, after Color Palette Manager and before Color Picker. Its screenshot is
+  the public demo's dashboard in the dark theme, 1200 × 750 WebP.
+- **Live demo link.** The card has one globe button with the tooltip "View live
+  demo", which opens https://notion-dashboard-demo.develysverse.com/ (a demo on
+  made-up data). It has no GitHub button because the repository is private.
+  "View live demo" joins the allowed project link labels of 25 November 2026.
+- **Desktop layout.** Color Picker is no longer compact: the four cards form a
+  2 × 2 grid with equal heights in each row. The mobile carousel keeps all cards
+  at the same height (18 November 2026).
