@@ -119,7 +119,7 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
       .filter({ has: page.getByRole("heading", { name: "Notion Dashboard", exact: true }) })
     await expect(notionCard).toContainText("Web App · End-to-end")
     await expect(notionCard.locator("p")).toHaveText(
-      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to follow work I hand to AI coding agents. The demo runs on made-up data.",
+      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     )
     const demoLink = notionCard.getByRole("link")
     await expect(demoLink).toHaveCount(1)
