@@ -76,7 +76,7 @@ export const PROJECTS = [
     category: "Web App · End-to-end",
     title: "Notion Dashboard",
     description:
-      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to follow work I hand to AI coding agents. The demo runs on made-up data.",
+      "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     width: 1200,
     height: 750,
   },
