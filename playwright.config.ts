@@ -31,7 +31,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node scripts/serve-static.mjs",
-    env: { QA_REFERENCE: "1", PORT: "4174" },
+    env: { PORT: "4174" },
     url: "http://127.0.0.1:4174",
     reuseExistingServer: false,
   },
