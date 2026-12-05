@@ -56,12 +56,14 @@ triggers deployment; do not push, merge or deploy without Elisa’s separate app
 
 ## Font delivery
 
-The original v10 TTFs and their CSS stay unchanged in `docs/design-handoff/assets/fonts/`.
-Production uses WOFF2 derivatives in `public/assets/fonts/` via `fonts-woff2.css`, next to
-the OFL licences. They are subset to the Latin character range (636 KB → 184 KB), keeping
-all OpenType features. `docs/brand/fonts/woff2-manifest.json` records the range, source/output hashes and
-how the result was verified. If the site ever needs other scripts (for example Greek or
-Cyrillic), regenerate them from the TTFs with a wider range.
+The site uses Bricolage Grotesque (headlines), Geist (body) and Geist Mono (labels), all
+self-hosted: the Content Security Policy blocks fonts from other hosts. Production loads
+three variable WOFF2 files from `public/assets/fonts/` via `fonts-woff2.css`, next to their
+OFL licences. They are built from the google/fonts originals, narrowed to the weights the
+design uses and subset to Latin (749 KB → 96 KB), keeping all OpenType features.
+`docs/brand/fonts/README.md` explains how to rebuild them; `woff2-manifest.json` there records
+the source commit, range and hashes. The v10 fonts (DM Sans, Inter) stay in
+`docs/design-handoff/assets/fonts/` with the rest of the old handoff.
 
 Design sources that the site doesn't load live outside `public/`: the logos (OKLCH
 originals, hex conversions from `npm run logos:rgb`, muted variants) are in `docs/brand/logo/`,
@@ -77,5 +79,5 @@ See [SECURITY.md](SECURITY.md) for how to report a problem privately.
 - **Code:** GNU GPL v3.0, see [LICENSE](LICENSE).
 - **Content:** the texts, photos, images, illustrations and logos are © Elisa Battistoni,
   all rights reserved. They are not covered by the GPL and may not be reused without permission.
-- **Fonts:** DM Sans and Inter keep their own SIL Open Font License, included next to the
-  font files in `public/assets/fonts/`.
+- **Fonts:** Bricolage Grotesque, Geist and Geist Mono keep their own SIL Open Font License,
+  included next to the font files in `public/assets/fonts/`.
