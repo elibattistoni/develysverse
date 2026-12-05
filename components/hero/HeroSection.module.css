@@ -95,7 +95,11 @@
     display: inline;
   }
 }
-/* The lens shows only once HeroLens runs (HeroLens.module.css), and so do its hints. */
+/* The lens shows only once HeroLens runs (HeroLens.module.css), and so do its hints. While the
+   lens is off because the two headlines break differently, the hints hide too. */
 :global(html:not([data-lens-ready])) .hint {
   display: none;
+}
+:global(html[data-lens-off]) .hint {
+  visibility: hidden;
 }

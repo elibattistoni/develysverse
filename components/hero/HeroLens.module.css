@@ -18,10 +18,10 @@
 :global(html:not([data-lens-ready])) .stage {
   display: none;
 }
-/* Set by HeroLens: a header link has keyboard focus (away), or the mirror headline wraps
-   differently from the real one (off). */
+/* Set by HeroLens: a header link has keyboard focus (away), or the mirror headline breaks
+   differently from the real one (data-lens-off; the hints hide too, see HeroSection). */
 .away,
-.off {
+:global(html[data-lens-off]) .stage {
   visibility: hidden;
 }
 .copy {

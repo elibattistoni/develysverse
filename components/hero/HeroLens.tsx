@@ -18,8 +18,8 @@ const GLIDE_STEP = 1600
  * - Reduced motion: no following and no automatic pass; tapping a word still works.
  * - Shown only once this script runs (data-lens-ready on <html>): without JavaScript, or if the
  *   script fails, it couldn't be moved off the headline.
- * - Hidden while a header link has keyboard focus, so it never covers the focus ring, and while
- *   the mirror headline wraps differently from the real one (e.g. with enlarged text).
+ * - Hidden while a header link has keyboard focus, so it never covers the focus ring, and (with
+ *   its hints) while the mirror headline wraps differently from the real one (enlarged text).
  * - Where touch is the main pointer, the lens stays below the header, because its ring takes
  *   touches and would otherwise block the nav links.
  *
@@ -139,6 +139,16 @@ export default function HeroLens({ children }: { children: ReactNode }) {
       home()
     }
 
+    // Touch became the main pointer (e.g. a laptop switched to tablet mode): the ring now takes
+    // touches, so move the lens off any spot over the header, back to rest.
+    const onPointerChange = () => {
+      if (!coarse.matches) return
+      if (drag && ring.hasPointerCapture(drag.id)) ring.releasePointerCapture(drag.id)
+      drag = null
+      stopGlide()
+      home()
+    }
+
     // Keyboard focus on a header link: hide the lens so it can't paint over the focus ring.
     const onFocusIn = (event: FocusEvent) => {
       const focused = event.target instanceof Element && event.target.matches(":focus-visible")
@@ -146,15 +156,27 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     }
     const onFocusOut = () => stage.classList.remove(styles.away)
 
-    // The mirror copy must break into the same lines as the real headline, or it no longer lies
-    // on it (enlarged text can wrap one and not the other): hide the lens until they match again.
+    // The mirror copy must break exactly like the real headline, or it no longer lies on it
+    // (enlarged text can wrap a line, or a single word, in one and not the other). Compare each
+    // word's top and height within its headline; while they differ, hide the lens and its hints
+    // (data-lens-off; visibility only, so the copy keeps its layout and can be measured again).
     const realHeadline = document.getElementById("hero-headline")
     const copyHeadline = stage.querySelector("[data-word]")?.parentElement?.parentElement ?? null
-    const lines = (el: Element) =>
-      new Set([...el.querySelectorAll("[data-word]")].map(w => Math.round(w.getBoundingClientRect().top))).size
+    const boxes = (headline: Element) => {
+      const top = headline.getBoundingClientRect().top
+      return [...headline.querySelectorAll("[data-word]")].map(word => {
+        const r = word.getBoundingClientRect()
+        return [r.top - top, r.height]
+      })
+    }
     const compare = () => {
       if (!realHeadline || !copyHeadline) return
-      stage.classList.toggle(styles.off, lines(realHeadline) !== lines(copyHeadline))
+      const real = boxes(realHeadline),
+        copy = boxes(copyHeadline)
+      const same =
+        real.length === copy.length &&
+        real.every(([top, height], i) => Math.abs(top - copy[i][0]) < 1 && Math.abs(height - copy[i][1]) < 1)
+      document.documentElement.toggleAttribute("data-lens-off", !same)
     }
     const observer = new ResizeObserver(compare)
     if (realHeadline) observer.observe(realHeadline)
@@ -169,7 +191,13 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     ring.addEventListener("pointerup", onRingUp)
     ring.addEventListener("pointercancel", onRingUp)
     window.addEventListener("resize", onResize)
+    coarse.addEventListener("change", onPointerChange)
     document.documentElement.setAttribute("data-lens-ready", "")
+    compare()
+    // A header link may already have keyboard focus (tabbed to before this script ran).
+    const active = document.activeElement
+    if (header && active && header.contains(active) && active.matches(":focus-visible"))
+      stage.classList.add(styles.away)
 
     // One slow pass over the headline on touch screens, where nothing else shows the lens moving.
     if (coarse.matches && !reducedMotion.matches) {
@@ -197,6 +225,8 @@ export default function HeroLens({ children }: { children: ReactNode }) {
       cancelAnimationFrame(frame)
       observer.disconnect()
       document.documentElement.removeAttribute("data-lens-ready")
+      document.documentElement.removeAttribute("data-lens-off")
+      coarse.removeEventListener("change", onPointerChange)
       header?.removeEventListener("focusin", onFocusIn)
       header?.removeEventListener("focusout", onFocusOut)
       reducedMotion.removeEventListener("change", onMotionChange)
