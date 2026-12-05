@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 2400,
         height: 1260,
-        alt: "develysverse — Elisa Battistoni, Software Engineer — Building software with a scientist's mindset.",
+        alt: "develysverse — Elisa Battistoni, Software Engineer — “Building software with a scientist's mindset.” A red lens over the headline reads “with an engineer's”.",
       },
     ],
   },
