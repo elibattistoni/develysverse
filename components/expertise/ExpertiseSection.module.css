@@ -182,10 +182,12 @@
   color: var(--accent);
   font: 400 24px / 1 var(--mono);
   cursor: pointer;
-  /* When closing, the button turns red only once the shrinking red circle has left it. */
+  /* When closing, the button and its focus ring turn red only once the shrinking red circle has
+     left it, so neither is ever red on red. */
   transition:
     transform 0.3s ease,
-    color 0s linear 0.45s;
+    color 0s linear 0.45s,
+    outline-color 0s linear 0.45s;
 }
 .card[data-open] .toggle {
   color: var(--on-accent);
@@ -205,6 +207,11 @@
 }
 .card[data-open] .back {
   clip-path: circle(150% at calc(100% - 48px) 48px);
+}
+/* Keyboard focus that reaches the back while the circle is still growing (a fast Tab) ends the
+   reveal at once, so the focused link is never outside the circle. */
+.card[data-open] .back:focus-within {
+  transition: none;
 }
 
 /* Without JavaScript there is no button: the back follows the front, and there is nothing to open. */

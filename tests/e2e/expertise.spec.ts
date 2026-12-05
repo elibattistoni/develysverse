@@ -211,6 +211,46 @@ test("the button opens the back as a circle, keeps focus, and Tab goes into the 
   await expect(button).toHaveCSS("color", RED)
 })
 
+test("while the circle shrinks after Escape, the button and its focus ring stay dark", async ({ page }) => {
+  await page.goto("/")
+  await ready(page)
+  const title = "Data Science"
+  const button = toggle(page, title)
+  await button.focus()
+  await page.keyboard.press("Enter")
+  await settle(page)
+  await page.keyboard.press("Escape")
+  await expect(button).toHaveAttribute("aria-expanded", "false")
+  // Read at once, while the circle is still shrinking (0.65 s); the colours switch after 0.45 s.
+  const during = await button.evaluate(element => {
+    const style = getComputedStyle(element)
+    return { color: style.color, outline: style.outlineColor, moving: document.getAnimations().length > 0 }
+  })
+  expect(during).toEqual({ color: DARK, outline: DARK, moving: true })
+  await settle(page)
+  await expect(button).toHaveCSS("color", RED)
+  await expect(button).toHaveCSS("outline-color", RED)
+})
+
+test("a fast Tab into the back while the circle grows ends the reveal at once", async ({ page }, info) => {
+  const tab = info.project.name === "webkit" ? "Alt+Tab" : "Tab"
+  await page.goto("/")
+  await ready(page)
+  const title = "Software Engineering"
+  await toggle(page, title).focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press(tab)
+  const projects = back(page, title).getByRole("link", { name: "The projects above", exact: true })
+  await expect(projects).toBeFocused()
+  // No waiting: the circle is already fully open.
+  const now = await back(page, title).evaluate(element => ({
+    clip: getComputedStyle(element).clipPath,
+    moving: element.getAnimations().length,
+  }))
+  expect(now.clip).toMatch(/circle\(150% at/)
+  expect(now.moving).toBe(0)
+})
+
 test("a closed card's back is out of the tab order and each card opens on its own", async ({ page }) => {
   await page.goto("/")
   await ready(page)
