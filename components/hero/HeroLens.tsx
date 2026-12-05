@@ -16,11 +16,14 @@ const GLIDE_STEP = 1600
  * - Tapping or clicking a headline word moves the lens onto it.
  * - On touch screens, one slow pass over the headline shortly after load.
  * - Reduced motion: no following and no automatic pass; tapping a word still works.
- * - Hidden while a header link has keyboard focus (CSS), so it never covers the focus ring,
- *   and without JavaScript, where it couldn't be moved off the headline.
+ * - Shown only once this script runs (data-lens-ready on <html>): without JavaScript, or if the
+ *   script fails, it couldn't be moved off the headline.
+ * - Hidden while a header link has keyboard focus, so it never covers the focus ring, and while
+ *   the mirror headline wraps differently from the real one (e.g. with enlarged text).
+ * - Where touch is the main pointer, the lens stays below the header, because its ring takes
+ *   touches and would otherwise block the nav links.
  *
  * Positions are CSS variables on the stage, so moving the lens never re-renders React.
- * Without JavaScript the lens rests at its default position.
  */
 export default function HeroLens({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -39,10 +42,15 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     let drag: { id: number; dx: number; dy: number } | null = null
 
     const box = () => stage.getBoundingClientRect()
-    // minY keeps the lens centre at least that far down the stage (see onPointerMove).
-    const place = (x: number, y: number, minY = 0) => {
+    const header = document.querySelector("header")
+    // Where the ring takes touches, keep the whole ring below the header so the nav stays usable.
+    const minY = () => {
+      if (!coarse.matches || !header) return 0
+      return header.getBoundingClientRect().bottom - box().top + ring.offsetHeight / 2
+    }
+    const place = (x: number, y: number) => {
       const { width, height } = box()
-      pending = { x: Math.min(Math.max(x, 0), width), y: Math.min(Math.max(y, minY), height) }
+      pending = { x: Math.min(Math.max(x, 0), width), y: Math.min(Math.max(y, minY()), height) }
       if (frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
@@ -79,11 +87,7 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     const onPointerMove = (event: PointerEvent) => {
       if (drag && event.pointerId === drag.id) {
         const s = box()
-        // The ring takes touches, so a ring dragged over the header would block its links:
-        // keep the whole ring below the header.
-        const header = document.querySelector("header")
-        const minY = header ? header.getBoundingClientRect().bottom - s.top + ring.offsetHeight / 2 : 0
-        place(event.clientX - s.left - drag.dx, event.clientY - s.top - drag.dy, minY)
+        place(event.clientX - s.left - drag.dx, event.clientY - s.top - drag.dy)
         return
       }
       if (event.pointerType === "touch" || reducedMotion.matches) return
@@ -121,6 +125,9 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     const onResize = () => {
       if (window.innerWidth === width) return
       width = window.innerWidth
+      // A drag in progress would pull the lens back with its old offsets: end it.
+      if (drag && ring.hasPointerCapture(drag.id)) ring.releasePointerCapture(drag.id)
+      drag = null
       stopGlide()
       home()
     }
@@ -132,13 +139,37 @@ export default function HeroLens({ children }: { children: ReactNode }) {
       home()
     }
 
+    // Keyboard focus on a header link: hide the lens so it can't paint over the focus ring.
+    const onFocusIn = (event: FocusEvent) => {
+      const focused = event.target instanceof Element && event.target.matches(":focus-visible")
+      stage.classList.toggle(styles.away, focused)
+    }
+    const onFocusOut = () => stage.classList.remove(styles.away)
+
+    // The mirror copy must break into the same lines as the real headline, or it no longer lies
+    // on it (enlarged text can wrap one and not the other): hide the lens until they match again.
+    const realHeadline = document.getElementById("hero-headline")
+    const copyHeadline = stage.querySelector("[data-word]")?.parentElement?.parentElement ?? null
+    const lines = (el: Element) =>
+      new Set([...el.querySelectorAll("[data-word]")].map(w => Math.round(w.getBoundingClientRect().top))).size
+    const compare = () => {
+      if (!realHeadline || !copyHeadline) return
+      stage.classList.toggle(styles.off, lines(realHeadline) !== lines(copyHeadline))
+    }
+    const observer = new ResizeObserver(compare)
+    if (realHeadline) observer.observe(realHeadline)
+    if (copyHeadline) observer.observe(copyHeadline)
+
     reducedMotion.addEventListener("change", onMotionChange)
+    header?.addEventListener("focusin", onFocusIn)
+    header?.addEventListener("focusout", onFocusOut)
     document.addEventListener("pointermove", onPointerMove, { passive: true })
     document.addEventListener("click", onClick)
     ring.addEventListener("pointerdown", onRingDown)
     ring.addEventListener("pointerup", onRingUp)
     ring.addEventListener("pointercancel", onRingUp)
     window.addEventListener("resize", onResize)
+    document.documentElement.setAttribute("data-lens-ready", "")
 
     // One slow pass over the headline on touch screens, where nothing else shows the lens moving.
     if (coarse.matches && !reducedMotion.matches) {
@@ -164,6 +195,10 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     return () => {
       stopGlide()
       cancelAnimationFrame(frame)
+      observer.disconnect()
+      document.documentElement.removeAttribute("data-lens-ready")
+      header?.removeEventListener("focusin", onFocusIn)
+      header?.removeEventListener("focusout", onFocusOut)
       reducedMotion.removeEventListener("change", onMotionChange)
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("click", onClick)

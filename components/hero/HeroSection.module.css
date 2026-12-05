@@ -16,10 +16,11 @@
 }
 .headline {
   margin: 0;
+  /* With enlarged text a word may be wider than the screen: break it rather than clip it. */
+  overflow-wrap: anywhere;
   font: 800 clamp(52px, 7.6vw, 116px) / 0.95 var(--display);
   letter-spacing: -0.045em;
 }
-/* Each line is its own box that never wraps: the mirror line starts at the same point. */
 /* Lines may wrap: at normal sizes each line fits (tests/e2e/hero.spec.ts), and with enlarged
    text the headline must reflow instead of being clipped. */
 .line {
@@ -94,9 +95,7 @@
     display: inline;
   }
 }
-/* Without JavaScript the lens is hidden (HeroLens.module.css), so its hints are too. */
-@media (scripting: none) {
-  .hint {
-    display: none;
-  }
+/* The lens shows only once HeroLens runs (HeroLens.module.css), and so do its hints. */
+:global(html:not([data-lens-ready])) .hint {
+  display: none;
 }

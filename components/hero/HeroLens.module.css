@@ -13,15 +13,16 @@
   overflow: hidden;
   pointer-events: none;
 }
-/* A focused header link must stay visible: the lens would paint over it and its focus ring. */
-:global(header):has(:focus-visible) ~ .stage {
-  visibility: hidden;
+/* Shown only once HeroLens runs: without JavaScript (or if it fails) the lens couldn't move
+   and would hide part of the headline for good. */
+:global(html:not([data-lens-ready])) .stage {
+  display: none;
 }
-/* Without JavaScript the lens can't move, so it would hide part of the headline for good. */
-@media (scripting: none) {
-  .stage {
-    display: none;
-  }
+/* Set by HeroLens: a header link has keyboard focus (away), or the mirror headline wraps
+   differently from the real one (off). */
+.away,
+.off {
+  visibility: hidden;
 }
 .copy {
   background: var(--accent);
