@@ -256,9 +256,78 @@ test("the lens hides while the mirror headline wraps differently from the real o
   await expect(stage(page)).toHaveCSS("visibility", "hidden")
   await copyHeadline.evaluate((el: HTMLElement) => (el.style.maxWidth = ""))
   await expect(stage(page)).toHaveCSS("visibility", "visible")
-  // At 155% text the two headlines may break differently: the lens shows only if they match.
+  // At 155% text the mirror gains a line (measured: 3 real, 4 mirror): the lens and hints hide.
   await enlargeText(page, 1.55)
-  await page.evaluate(() => new Promise(requestAnimationFrame))
   const [real, copy] = await lineCounts()
-  await expect(stage(page)).toHaveCSS("visibility", real === copy ? "visible" : "hidden")
+  expect(copy).toBeGreaterThan(real)
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+  await expect(page.locator("#main").getByText("Move the cursor: look closer.")).toBeHidden()
+})
+
+test("on a phone at 135% text, a word wrapping only in the mirror hides the lens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.goto("/")
+  await ready(page)
+  await expect(stage(page)).toHaveCSS("visibility", "visible")
+  await enlargeText(page, 1.35)
+  // Same number of word boxes, but the words after the wrapped one sit lower in the mirror.
+  const shift = await page.evaluate(() => {
+    const tops = (selector: string, headline: Element) =>
+      [...document.querySelectorAll(selector)].map(
+        w => w.getBoundingClientRect().top - headline.getBoundingClientRect().top,
+      )
+    const real = document.querySelector("#hero-headline")!
+    const copyWords = document.querySelectorAll("[data-hero-lens] [data-word]")
+    const copy = copyWords[0].parentElement!.parentElement!
+    const a = tops("#hero-headline [data-word]", real),
+      b = tops("[data-hero-lens] [data-word]", copy)
+    return Math.max(...a.map((top, i) => Math.abs(top - b[i])))
+  })
+  expect(shift).toBeGreaterThan(1)
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+})
+
+test("a header link focused before the lens script runs keeps the lens hidden", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  // Hold back the page's scripts so the keyboard reaches the header first.
+  let release!: () => void
+  const held = new Promise<void>(resolve => (release = resolve))
+  await page.route("**/_next/static/chunks/**/*.js", async route => {
+    await held
+    await route.continue()
+  })
+  await page.goto("/", { waitUntil: "domcontentloaded" })
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const tab = info.project.name === "webkit" ? "Alt+Tab" : "Tab"
+  for (let i = 0; i < 10 && !(await work.evaluate(el => el === document.activeElement)); i++)
+    await page.keyboard.press(tab)
+  await expect(work).toBeFocused()
+  release()
+  await expect(page.locator("html")).toHaveAttribute("data-lens-ready", "")
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+  // A mouse moving over Work doesn't bring the lens back over the focus ring.
+  const box = (await work.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+})
+
+test("when touch becomes the main pointer, a lens left over the header goes back to rest", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "touch emulation is a Chromium DevTools feature")
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await ready(page)
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const box = (await work.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await expect.poll(async () => (await lens(page)).styleY).not.toBe("")
+  const client = await context.newCDPSession(page)
+  await client.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 })
+  expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true)
+  await expect.poll(async () => (await lens(page)).styleY).toBe("")
 })

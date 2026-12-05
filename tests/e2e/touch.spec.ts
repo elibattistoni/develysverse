@@ -144,15 +144,19 @@ test("touch-first device with a mouse: the lens stays below the header, so the n
   const box = (await work.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.evaluate(() => new Promise(requestAnimationFrame))
+  // The lens follows the mouse (not the automatic pass): x is the mouse's, y is held below the header.
   await expect
-    .poll(() => page.locator("[data-hero-lens]").evaluate(el => el.style.getPropertyValue("--x")))
-    .not.toBe("")
+    .poll(async () =>
+      parseFloat(await page.locator("[data-hero-lens]").evaluate(el => el.style.getPropertyValue("--x"))),
+    )
+    .toBeCloseTo(box.x + box.width / 2, 0)
   const ringTop = await page
     .locator("[data-hero-lens] > div")
     .last()
     .evaluate(ring => ring.getBoundingClientRect().top)
   const headerBottom = await page.getByRole("banner").evaluate(header => header.getBoundingClientRect().bottom)
   expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
+  expect(ringTop).toBeLessThan(headerBottom + 2)
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(page).toHaveURL(/#projects$/)
 })
