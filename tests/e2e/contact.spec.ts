@@ -71,7 +71,9 @@ for (const width of widths) {
       if (width <= 521) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
       if (width >= 700) expect(Math.abs(linkBox.y + linkBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(2)
     }
+    // Full width only up to 520px; from 521px the pill is as wide as its text.
     if (width <= 520) expect(Math.abs(box.width - area.width)).toBeLessThan(1)
+    else expect(box.width).toBeLessThan(area.width - 100)
     if ([320, 390, 900, 1440].includes(width))
       await section.screenshot({ path: info.outputPath(`${width}-contact.png`) })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
