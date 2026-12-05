@@ -1,19 +1,19 @@
 import { expect, test, type Page } from "@playwright/test"
 
+// L · Lens Contact (design amendment of 5 December 2026): large H2, paragraph, the email address as a red
+// pill that copies it (no mailto), GitHub and LinkedIn as underlined mono links.
 const EMAIL = "hello@develysverse.com"
-const widths = [320, 390, 520, 800, 801, 900, 1060, 1061, 1440]
+const RED = "rgb(255, 77, 109)"
+const ON_RED = "rgb(20, 6, 10)"
+const TEXT = "rgb(244, 241, 236)"
+const widths = [320, 390, 520, 521, 700, 900, 1440]
 const copy = (page: Page) => page.getByRole("button", { name: `Copy email address: ${EMAIL}`, exact: true })
 const status = (page: Page) => page.locator("#contact [role=status]")
+const profiles = (page: Page) => page.locator('#contact a[target="_blank"]')
 
 async function ready(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready
-    await Promise.all(
-      [...document.querySelectorAll<HTMLImageElement>("#top img, #projects img")].map(image => {
-        image.loading = "eager"
-        return image.decode()
-      }),
-    )
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
   })
@@ -41,26 +41,39 @@ for (const width of widths) {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/")
     await ready(page)
-    const capture = [320, 390, 900, 1440].includes(width)
-    await expect(page.locator("#contact a[href^='mailto:']")).toHaveCount(0)
-    // Contact is a row of three icon-only actions; each has a tooltip that matches its accessible name.
-    const actions = page.locator("#contact a[target='_blank'], #contact button")
-    await expect(actions).toHaveCount(3)
-    const tips = { "View GitHub profile": 0, "View LinkedIn profile": 1, "Copy email address": 2 }
-    for (const [tip, index] of Object.entries(tips)) {
-      const action = actions.nth(index)
-      await expect(action.locator("svg[aria-hidden]")).toHaveCount(1)
-      await expect(action.locator("svg[aria-hidden]")).toBeVisible()
-      await expect(action.locator("[aria-hidden=true]").last()).toHaveText(tip)
-      expect(await action.getAttribute("aria-label")).toContain(tip)
-      const box = (await action.boundingBox())!
-      expect(box.width).toBeGreaterThanOrEqual(44)
-      expect(box.height).toBeGreaterThanOrEqual(44)
+    const section = page.locator("#contact")
+    await expect(section.locator("a[href^='mailto:']")).toHaveCount(0)
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText("Let's build something together.")
+    await expect(section.locator("p").first()).toHaveText(
+      "Open to freelance work, software collaborations, and projects that connect technology, data and neuroscience.",
+    )
+    // The heading wraps between words only: at most three lines, never wider than its box.
+    const heading = await section.locator("h2").evaluate(h2 => ({
+      lines: Math.round(h2.getBoundingClientRect().height / parseFloat(getComputedStyle(h2).lineHeight)),
+      overflow: h2.scrollWidth > h2.clientWidth,
+    }))
+    expect(heading).toEqual({ lines: 3, overflow: false })
+
+    const pill = copy(page)
+    await expect(pill).toHaveText(EMAIL)
+    await expect(pill).toHaveCSS("background-color", RED)
+    await expect(pill).toHaveCSS("color", ON_RED)
+    const [box, area] = [(await pill.boundingBox())!, (await section.boundingBox())!]
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(await pill.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+
+    await expect(profiles(page)).toHaveCount(2)
+    for (const link of await profiles(page).all()) {
+      const linkBox = (await link.boundingBox())!
+      expect(linkBox.height).toBeGreaterThanOrEqual(44)
+      // Narrow: full-width pill, links on the row below. Wide: the links sit on the pill's row, centred on it
+      // (in between, they wrap below the pill when the row is too short).
+      if (width <= 520) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
+      if (width >= 900) expect(Math.abs(linkBox.y + linkBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(2)
     }
-    const tops = await actions.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)))
-    expect(new Set(tops).size).toBe(1)
-    await expect(page.getByRole("contentinfo")).toHaveCSS("flex-direction", width <= 520 ? "column" : "row")
-    if (capture) await page.locator("#contact").screenshot({ path: info.outputPath(`${width}-contact.png`) })
+    if (width <= 520) expect(Math.abs(box.width - area.width)).toBeLessThan(1)
+    if ([320, 390, 900, 1440].includes(width))
+      await section.screenshot({ path: info.outputPath(`${width}-contact.png`) })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
       await page.evaluate(() => document.documentElement.clientWidth),
     )
@@ -82,9 +95,10 @@ test("email copy shows an animated toast and dismisses it after 2500ms", async (
   expect(await page.evaluate(() => Reflect.get(window, "copiedAddress"))).toBe(EMAIL)
   await expect(toast).toHaveText("Email copied.")
   await expect(toast).toHaveCSS("position", "fixed")
-  await expect(toast).toHaveCSS("background-color", "rgb(17, 27, 41)")
-  await expect(toast).toHaveCSS("border-top-color", "rgb(118, 217, 211)")
-  await expect(toast.locator("span")).toHaveCSS("color", "rgb(189, 179, 255)")
+  await expect(toast).toHaveCSS("background-color", "rgb(21, 19, 19)")
+  await expect(toast).toHaveCSS("border-top-color", RED)
+  await expect(toast).toHaveCSS("color", TEXT)
+  await expect(toast.locator("span")).toHaveCSS("color", RED)
   await expect(toast).toHaveCSS("animation-duration", "0.2s")
   expect((await button.boundingBox())!.width).toBe(width)
   await page.clock.fastForward(2499)
@@ -145,70 +159,41 @@ test("Contact actions, footer anchor and reduced motion preserve keyboard behavi
   await page.goto("/")
   await ready(page)
   await clipboard(page)
-  const links = page.locator('#contact a[target="_blank"]')
-  await expect(links).toHaveCount(2)
-  for (const [i, href] of [
-    "https://github.com/elibattistoni",
-    "https://www.linkedin.com/in/elisa-battistoni-21597980/",
+  const links = profiles(page)
+  for (const [i, [name, href]] of [
+    ["GitHub", "https://github.com/elibattistoni"],
+    ["LinkedIn", "https://www.linkedin.com/in/elisa-battistoni-21597980/"],
   ].entries()) {
+    await expect(links.nth(i)).toHaveAccessibleName(name)
     await expect(links.nth(i)).toHaveAttribute("href", href)
-    await expect(links.nth(i)).toHaveAttribute("target", "_blank")
     await expect(links.nth(i)).toHaveAttribute("rel", "noopener noreferrer")
+    await expect(links.nth(i)).toHaveCSS("font-family", /Geist Mono/)
+    await expect(links.nth(i)).toHaveCSS("text-decoration-line", "underline")
+    await expect(links.nth(i)).toHaveCSS("color", TEXT)
+    await links.nth(i).hover()
+    await expect(links.nth(i)).toHaveCSS("color", RED)
+    await expect(links.nth(i)).toHaveCSS("text-decoration-color", RED)
   }
-  const violet = "rgb(189, 179, 255)"
-  const actions = [...(await links.all()), copy(page)]
-  const tip = (action: (typeof actions)[number]) => action.locator("[aria-hidden=true]").last()
-  for (const action of actions) {
-    await expect(action).toHaveCSS("color", violet)
-    await expect(tip(action)).toHaveCSS("opacity", "0")
-  }
-  for (const action of actions) {
-    await action.hover()
-    await expect(action).toHaveCSS("border-top-color", violet)
-    await expect(tip(action)).toHaveCSS("opacity", "1")
-    // Centred over the icon, unless that would cross the screen edge; never cut off.
-    const [icon, label] = [(await action.boundingBox())!, (await tip(action).boundingBox())!]
-    const viewport = page.viewportSize()!.width
-    expect(label.x).toBeGreaterThanOrEqual(0)
-    expect(label.x + label.width).toBeLessThanOrEqual(viewport)
-    const centred = Math.abs(label.x + label.width / 2 - (icon.x + icon.width / 2)) < 1
-    const atEdge = label.x <= 9 || label.x + label.width >= viewport - 9
-    expect(centred || atEdge).toBe(true)
-  }
-  // WCAG 1.4.13: the pointer can move from the icon up onto the tooltip and it stays open.
-  const first = (await links.first().boundingBox())!
-  await page.mouse.move(first.x + 10, first.y + first.height / 2)
-  await expect(tip(links.first())).toHaveCSS("opacity", "1")
-  const tipBox = (await tip(links.first()).boundingBox())!
-  await page.mouse.move(first.x + 10, tipBox.y + tipBox.height / 2, { steps: 8 })
-  await expect(tip(links.first())).toHaveCSS("opacity", "1")
-  // Escape hides a hovered tooltip; it comes back on the next hover.
-  await page.keyboard.press("Escape")
-  await expect(tip(links.first())).toHaveCSS("opacity", "0")
   await page.mouse.move(0, 0)
-  await links.first().hover()
-  await expect(tip(links.first())).toHaveCSS("opacity", "1")
-  await page.mouse.move(0, 0)
-  await links.first().focus()
+  // Keyboard order: the pill, then GitHub, then LinkedIn; the red focus ring sits outside the red pill.
+  await copy(page).focus()
+  await expect(copy(page)).toHaveCSS("outline-color", RED)
+  await expect(copy(page)).toHaveCSS("outline-offset", "4px")
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab"
   await page.keyboard.press(tab)
-  await expect(links.last()).toBeFocused()
+  await expect(links.first()).toBeFocused()
+  await expect(links.first()).toHaveCSS("outline-color", RED)
   await page.keyboard.press(tab)
-  await expect(copy(page)).toBeFocused()
-  await expect(copy(page)).toHaveCSS("outline-color", violet)
-  await expect(tip(copy(page))).toHaveCSS("opacity", "1")
-  // Escape hides the focused tooltip without moving focus.
-  await page.keyboard.press("Escape")
-  await expect(tip(copy(page))).toHaveCSS("opacity", "0")
-  await expect(copy(page)).toBeFocused()
+  await expect(links.last()).toBeFocused()
+  await copy(page).focus()
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.keyboard.press("Enter")
   await expect(status(page)).toHaveText("Email copied.")
   await expect(status(page).locator("p")).toHaveCSS("animation-name", "none")
   expect(await page.evaluate(() => Reflect.get(window, "copiedAddress"))).toBe(EMAIL)
-  await page.emulateMedia({ reducedMotion: "no-preference" })
-  await expect(page.getByRole("contentinfo")).toContainText("© 2026 Elisa Battistoni · develysverse")
-  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(page.getByRole("contentinfo")).toContainText(
+    `© ${new Date().getFullYear()} Elisa Battistoni · develysverse`,
+  )
   await page.getByRole("link", { name: "Back to top" }).click()
   await expect(page).toHaveURL(/#top$/)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(130)
@@ -228,29 +213,13 @@ test("manual Contact works with JavaScript disabled", async ({ browser, baseURL 
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 1000 } })
   const page = await context.newPage()
   await page.goto(`${baseURL}/`)
-  await expect(page.getByText(EMAIL, { exact: true })).toBeVisible()
-  await expect(page.getByText(EMAIL, { exact: true })).toHaveCSS("user-select", "text")
+  const address = page.locator("#contact").getByText(EMAIL, { exact: true })
+  await expect(address).toBeVisible()
+  await expect(address).toHaveCSS("user-select", "text")
+  // The same red pill, as plain text.
+  await expect(address).toHaveCSS("background-color", RED)
   await expect(page.locator("#contact a[href^='mailto:']")).toHaveCount(0)
   await expect(copy(page)).toBeHidden()
-  await expect(page.locator('#contact a[target="_blank"]')).toHaveCount(2)
+  await expect(profiles(page)).toHaveCount(2)
   await context.close()
-})
-
-test("an open tooltip is placed again when the viewport shrinks", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
-  await ready(page)
-  const tip = copy(page).locator("[aria-hidden=true]").last()
-  await copy(page).focus()
-  await expect(tip).toHaveCSS("opacity", "1")
-  for (const width of [900, 390]) {
-    await page.setViewportSize({ width, height: 900 })
-    await expect
-      .poll(async () => {
-        const box = (await tip.boundingBox())!
-        return box.x >= 0 && box.x + box.width <= width
-      }, `tooltip inside the ${width}px viewport`)
-      .toBe(true)
-    await expect(copy(page)).toBeFocused()
-  }
 })

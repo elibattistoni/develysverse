@@ -1,92 +1,110 @@
-.kicker {
-  color: var(--accent2);
-  text-transform: uppercase;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  font-weight: 800;
-  margin-bottom: 19px;
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
 }
-.contact h2 {
-  font: 800 clamp(38px, 4.25vw, 56px)/1.13 var(--display);
-  letter-spacing: -0.033em;
+.title {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(54px, 8.2vw, 128px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.lead {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+/* The email address as a red pill: a button that copies it, or (without JavaScript) the plain address. */
+.pill {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 16px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 clamp(20px, 2.2vw, 30px) / 1.15 var(--display);
+  letter-spacing: -0.03em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+button.pill {
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.address {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin: 0;
+  font: 400 13px var(--mono);
+}
+/* Underline as in the prototype (a 1 px line 2 px below the text); the link box is 44 px tall for touch. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: underline 1px var(--line-stronger);
+  text-underline-offset: 5px;
+  transition:
+    color 0.18s ease,
+    text-decoration-color 0.18s ease;
+}
+.link:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+/* Only where hover is real: on touch a tap would leave the hover look behind. */
+@media (hover: hover) {
+  button.pill:hover {
+    background: var(--text);
+  }
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+/* The space before the arrow collapses in a flex box: keep it with white-space. */
+.link span {
+  white-space: pre;
+}
+/* The status line gets its own row below the pill and the links; empty, it takes no space. */
+.status {
+  order: 1;
+  flex-basis: 100%;
+  margin-top: -16px;
+}
+.error {
+  margin: 12px 0 0;
+  color: var(--body-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.error .address {
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .period {
   color: var(--accent);
 }
-.contact {
-  position: relative;
-  isolation: isolate;
-}
-.contact::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: -52px -35px -36px;
-  background: radial-gradient(ellipse at 70% 48%, rgba(106, 92, 215, 0.09), transparent 61%);
-}
-.contactLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 64px);
-}
-.contact h2 {
-  margin: 0;
-  max-width: 20ch;
-  text-wrap: balance;
-}
-.contactLead {
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.72;
-  margin: 24px 0 0;
-  max-width: 60ch;
-  text-wrap: pretty;
-}
-.iconBrand {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  margin-inline-end: 4px;
-}
-.contactAddress {
-  overflow-wrap: anywhere;
-  -webkit-user-select: text;
-  user-select: text;
-}
-/* Desktop: the icons sit at the bottom right of the section, level with the end of the lead text. */
-.contactLayout > :last-child {
-  align-self: end;
-}
-.contactActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-/* The status line (copy failure) gets its own row below the icons. */
-.contactStatus {
-  flex-basis: 100%;
-  text-align: end;
-}
-.contactActions > a,
-.contactActions > button {
-  color: var(--accent);
-}
-.contactAddressFallback {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent);
-  font-size: 16px;
-}
-.contactError {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.contactToast {
+.toast {
   position: fixed;
   z-index: 5;
   inset-inline: 16px;
@@ -95,12 +113,11 @@
   max-width: calc(100% - 32px);
   margin: 0 auto;
   padding: 10px 16px;
-  border: 1px solid var(--accent2);
-  border-radius: 12px;
-  background: #111b29;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 700;
+  font: 500 13px var(--mono);
   pointer-events: none;
   animation: email-toast-in 0.2s ease-out both;
 }
@@ -114,12 +131,23 @@
     transform: translateY(0);
   }
 }
-@media (max-width: 800px) {
-  .contactLayout {
-    grid-template-columns: 1fr;
-    gap: 32px;
+/* Narrow screens: the pill takes the full width and the links get their own row. */
+@media (max-width: 520px) {
+  .contact {
+    gap: 28px;
   }
-  .contactLead {
-    font-size: 16px;
+  .lead {
+    font-size: 17px;
+  }
+  .pill {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: clamp(17px, 5.6vw, 20px);
+  }
+  .actions {
+    row-gap: 8px;
+  }
+  .status {
+    margin-top: -8px;
   }
 }
