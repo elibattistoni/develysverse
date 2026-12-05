@@ -52,7 +52,8 @@ win). The [v10 design specification](docs/design-handoff/2026-11-20/DESIGN_UX_SP
 still holds where the amendments don't change it (content, accessibility). The
 [design references](docs/design-handoff/README.md) describe the v10 prototype and the source
 PNGs that `node scripts/revision-images.mjs` crops into the two Raycast project screenshots.
-Historical reports and review screenshots are archived separately.
+Its QA instructions (v10 screenshots, `/__reference/`, Journey images) are historical: the tests
+now run on the static export only. Historical reports and review screenshots are archived separately.
 
 GitHub Pages configuration and `public/CNAME` are retained. A push to `main`
 triggers deployment; do not push, merge or deploy without Elisa’s separate approval.
