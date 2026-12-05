@@ -43,6 +43,21 @@ test("touch: the lens drags without scrolling, a tap on a word moves it there, o
   expect(dragged.x).toBeCloseTo(rest.x - 120, 0)
   expect(dragged.y).toBeCloseTo(rest.y + 60, 0)
 
+  // Dragged up towards the header, the ring stops below it, so the nav links stay tappable.
+  await swipe(await lensCentre(page), 0, -600)
+  const ringTop = await page
+    .locator("[data-hero-lens] > div")
+    .last()
+    .evaluate(ring => ring.getBoundingClientRect().top)
+  const headerBottom = await page.getByRole("banner").evaluate(header => header.getBoundingClientRect().bottom)
+  expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const workBox = (await work.boundingBox())!
+  await page.touchscreen.tap(workBox.x + workBox.width / 2, workBox.y + workBox.height / 2)
+  await expect(page).toHaveURL(/#projects$/)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await frame()
+
   // A tap on a word outside the lens moves the lens onto it.
   const word = page.locator("#hero-headline [data-lens-word]").last()
   const box = (await word.boundingBox())!
@@ -75,6 +90,39 @@ test("touch without reduced motion: one automatic pass over the headline, then t
   const end = await lensCentre(page)
   expect(end.x).toBeCloseTo(rest.x, 0)
   expect(end.y).toBeCloseTo(rest.y, 0)
+})
+
+test("touch: grabbing the lens during the automatic pass holds it where it is", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
+  // Halfway through the first glide the lens is between its rest and the first word.
+  await page.waitForTimeout(700)
+  const before = await lensCentre(page)
+  const client = await context.newCDPSession(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [before] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect(stage).not.toHaveClass(/glide/)
+  const after = await lensCentre(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  // Cancelling the glide must not jump the lens to the glide's destination.
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(25)
+})
+
+test("touch: switching on reduced motion during the automatic pass stops it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(stage).not.toHaveClass(/glide/)
+  expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
+  // No queued stop moves it later.
+  await page.waitForTimeout(3500)
+  expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
 })
 
 test("native horizontal carousel swipe", async ({ page, context }) => {

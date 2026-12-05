@@ -168,12 +168,63 @@ test("a new width puts the lens back at its resting place; a height-only resize 
   await expect.poll(async () => (await lens(page)).styleX).toBe("")
 })
 
-test("without JavaScript the hero reads normally and the lens rests in place", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
+test("without JavaScript the lens and its hints are hidden, so the headline is unobstructed", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } })
   const page = await context.newPage()
   await page.goto("http://127.0.0.1:4174/")
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(HEADLINE)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  await expect(page.locator("[data-hero-lens] > div").first()).toHaveCSS("clip-path", /circle/)
+  await expect(page.locator("[data-hero-lens]")).toBeHidden()
+  await expect(page.locator("#main").getByText("Move the cursor: look closer.")).toBeHidden()
+  await expect(page.locator("#main").getByText("Drag the lens, or tap a word.")).toBeHidden()
   await context.close()
+})
+
+test("the lens hides while a header link has keyboard focus, so the focus ring stays visible", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await ready(page)
+  // Park the lens right on Work, then reach Work with the keyboard.
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const box = (await work.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  // WebKit moves the mouse in whole pixels.
+  await expect.poll(async () => Math.abs((await lens(page)).x - (box.x + box.width / 2))).toBeLessThan(2)
+  await expect(stage(page)).toBeVisible()
+  const tab = info.project.name === "webkit" ? "Alt+Tab" : "Tab"
+  for (let i = 0; i < 10 && !(await work.evaluate(el => el === document.activeElement)); i++)
+    await page.keyboard.press(tab)
+  await expect(work).toBeFocused()
+  await expect(work).toHaveCSS("outline-style", "solid")
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+  await page.screenshot({
+    path: info.outputPath("lens-hidden-on-focus.png"),
+    clip: { x: 0, y: 0, width: 1440, height: 200 },
+  })
+  // Focus moves into the page: the lens comes back.
+  await page.locator("main").focus()
+  await expect(stage(page)).toHaveCSS("visibility", "visible")
+})
+
+test("with text enlarged to 200% the headline reflows instead of being clipped", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 900 })
+  await page.goto("/")
+  await ready(page)
+  // Same analogue of text-only zoom as release.spec.ts: double every computed font size.
+  const result = await page.evaluate(() => {
+    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
+    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
+    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * 2}px`))
+    const words = [...document.querySelectorAll("#hero-headline [data-word]")].map(w => w.getBoundingClientRect())
+    return {
+      left: Math.min(...words.map(r => r.left)),
+      right: Math.max(...words.map(r => r.right)),
+      width: document.documentElement.clientWidth,
+    }
+  })
+  expect(result.left).toBeGreaterThanOrEqual(0)
+  expect(result.right).toBeLessThanOrEqual(result.width)
 })
