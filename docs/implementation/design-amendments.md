@@ -228,6 +228,17 @@ that Elisa combines three fields, confidently and without arrogance.
 - H2 "Let's build something together." (very large, max 11ch), the existing paragraph,
   the email address as a red pill (dark text) that copies the address and confirms with
   the existing toast, and GitHub and LinkedIn as underlined mono links. Then the footer.
+- Details agreed while building it (5 December 2026): the paragraph uses the prototype's
+  wording, "Open to freelance work, software collaborations, and projects that connect
+  technology, data and neuroscience." (not the v10 one). The H2 is
+  `clamp(54px, 8.2vw, 128px)` and stays three lines down to 320 px. The pill (Bricolage 800,
+  `clamp(20px, 2.2vw, 30px)`) turns off-white on hover; its focus ring is the red outline
+  4 px outside it. The links open in a new tab, like every other external link on the
+  site. Up to 520 px the pill takes the full width (17–20 px text) and the links get their
+  own row; between 521 and about 580 px they wrap below the pill when the row is too short.
+  The toast keeps its timing (2.5 s) and motion, in Lens colours: surface background, red
+  border, mono 13 px. Without JavaScript the same pill shows the address as selectable
+  text. The v10 icons, their tooltips and the section kicker are removed.
 
 **Not yet redesigned.** The social preview image, the logos and the favicon still use the
 v10 colours and fonts; they follow in their own change before the redesign goes live.
