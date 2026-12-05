@@ -36,7 +36,7 @@ test("one headline, landmarks and copy; the lens copy is hidden from assistive t
   const hero = page.getByRole("region", { name: HEADLINE })
   await expect(hero).toContainText("Elisa Battistoni · Software Engineer")
   await expect(hero).toContainText(
-    "I spent years measuring where people look. Now I build the interfaces they look at.",
+    "Years of research on visual perception and attention taught me how people read a screen. Now I build what’s on it, end to end, and what runs behind it.",
   )
   // The decorative copy: hidden, not focusable, no ids that could clash with the real page.
   const copy = stage(page).locator("> div").first()

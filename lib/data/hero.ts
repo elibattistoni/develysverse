@@ -20,7 +20,7 @@ export const HERO = {
     ],
     [{ text: "mindset.", mirror: "discipline." }],
   ] satisfies readonly (readonly HeadlineWord[])[],
-  lede: "Software Engineer with a PhD in Cognitive Neuroscience and a background in Data Science. I spent years measuring where people look. Now I build the interfaces they look at.",
+  lede: "Software Engineer with a PhD in Cognitive Neuroscience and a background in Data Science. Years of research on visual perception and attention taught me how people read a screen. Now I build what’s on it, end to end, and what runs behind it.",
   path: {
     long: "Cognitive Neuroscience 2010–18 → Data Science 2018–23 → Software Engineering 2021–now",
     short: "Neuroscience 2010–18 → Data 2018–23 → Software 2021–now",
