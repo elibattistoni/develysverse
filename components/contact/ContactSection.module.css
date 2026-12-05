@@ -13,26 +13,6 @@
 .period {
   color: var(--accent);
 }
-.footer a {
-  transition:
-    color 0.18s ease,
-    text-decoration-color 0.18s ease;
-  text-decoration: underline;
-  text-decoration-color: #67758b;
-  text-underline-offset: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.footer a:is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
-}
-.iconInline {
-  width: 1em;
-  height: 1em;
-  flex: none;
-  vertical-align: -0.15em;
-}
 .contact {
   position: relative;
   isolation: isolate;
@@ -134,21 +114,6 @@
     transform: translateY(0);
   }
 }
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-block: 120px 34px;
-  color: var(--subtle);
-  font-size: 13px;
-}
-.footer a {
-  color: var(--muted);
-}
-.footer a:is(:hover, :focus-visible) {
-  color: #f0f5fa;
-}
 @media (max-width: 800px) {
   .contactLayout {
     grid-template-columns: 1fr;
@@ -156,18 +121,5 @@
   }
   .contactLead {
     font-size: 16px;
-  }
-  .footer {
-    padding-top: 80px;
-  }
-}
-@media (max-width: 520px) {
-  .footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-  .footer a {
-    min-height: 44px;
   }
 }

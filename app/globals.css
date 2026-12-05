@@ -1,26 +1,44 @@
-/* Tailwind v4 utilities only: v10 uses browser defaults, without Preflight. */
+/* Tailwind v4 utilities only, without Preflight: the site styles start from browser defaults. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./";
 @source "../components";
-@import "../public/assets/fonts/fonts-woff2.css";
+@import "./fonts/fonts-woff2.css";
 
+/* L · Lens design tokens (docs/implementation/design-amendments.md, 5 December 2026). */
 :root {
   color-scheme: dark;
-  --bg: #090f19;
-  --surface: #111a28;
-  --text: #f2f5fb;
-  --muted: #acb9cb;
-  --subtle: #9baac0;
-  --accent: #bdb3ff;
-  --accent2: #76d9d3;
-  --edge: rgba(177, 201, 232, 0.19);
-  --glow: rgba(100, 93, 233, 0.18);
-  --radius: 21px;
-  --display: "DM Sans", Inter, system-ui, sans-serif;
-  --body: Inter, system-ui, sans-serif;
+  /* Surfaces and lines */
+  --bg: #0d0c0c;
+  --surface: #151313;
+  --line: #2a2726;
+  --line-strong: #3a3634;
+  --line-stronger: #45413f;
+  /* Text */
+  --text: #f4f1ec;
+  --body-text: #cfcac4;
+  --muted: #a39e98;
+  --inactive: #8b8681;
+  /* The only accent, and the colours used on top of it */
+  --accent: #ff4d6d;
+  --on-accent: #14060a;
+  --on-accent-line: rgba(20, 6, 10, 0.35);
+  --accent-ring: rgba(255, 77, 109, 0.6);
+  /* Type */
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: Geist, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  /* Layout: content is at most 1280px wide including the side padding */
+  --container: 1280px;
+  --gutter: clamp(24px, 5vw, 72px);
   --section-gap: clamp(124px, 10vw, 154px);
+  /* Temporary aliases for v10 sections that are not rebuilt yet: remove with the last of them. */
+  --accent2: var(--accent);
+  --edge: var(--line);
+  --subtle: var(--muted);
+  --glow: transparent;
+  --radius: 0px;
   scroll-behavior: smooth;
   scroll-padding-top: 24px;
 }
@@ -32,6 +50,12 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--body);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 800;
 }
 button {
   font: inherit;
@@ -48,23 +72,15 @@ a {
 }
 ::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 .site-container {
-  width: min(1240px, calc(100% - 96px));
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--container) - 2 * var(--gutter)));
   margin-inline: auto;
-}
-@media (max-width: 1060px) {
-  .site-container {
-    width: calc(100% - 56px);
-  }
 }
 @media (max-width: 800px) {
   :root {
     --section-gap: 82px;
-  }
-  .site-container {
-    width: calc(100% - 36px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

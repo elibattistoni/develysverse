@@ -87,3 +87,116 @@ fragment stack, replacing the earlier Cormorant Garamond design.
 - **Desktop layout.** Color Picker is no longer compact: the four cards form a
   2 × 2 grid with equal heights in each row. The compact card variant is removed. The mobile carousel keeps all cards
   at the same height (18 November 2026).
+
+## 5 December 2026 — L · Lens redesign
+
+Elisa chose a new design, **L · Lens**, prototyped on 3–5 December 2026 (artboards
+"L · Lens (from F, grotesque headlines)", 1440 px, and "L · Lens · mobile hero", 390 px).
+It **replaces the visual design of the v10 specification and of the entries above**: colours,
+type, layout, the hero art, the project cards, the expertise flip cards, the skills
+constellation, the journey accordion and the contact layout. What still holds: the content
+in `lib/data/`, the section order and anchors (`#top`, `#projects`, `#expertise`, `#journey`,
+`#contact`), and the accessibility requirements (skip link, visible focus, `inert` on hidden
+faces, focus management, reduced motion, content readable without JavaScript, axe checks).
+Where this entry and an older one disagree, this entry wins.
+
+**Direction.** Dark background, one red accent, heavy grotesque headlines. The design shows
+that Elisa combines three fields, confidently and without arrogance.
+
+- **Tokens** (`app/globals.css`). Background `#0d0c0c`, surface `#151313`, lines `#2a2726`
+  (stronger `#3a3634`, `#45413f`). Text `#f4f1ec`, body text `#cfcac4`, muted `#a39e98`,
+  inactive chapter name `#8b8681`. Red `#ff4d6d` is the only accent; text on red is
+  `#14060a`. Measured contrast: red on the background 6.08, dark text on red 6.16, muted on
+  the background 7.35, inactive 5.42 (all above WCAG AA 4.5).
+- **Type.** Bricolage Grotesque 800 for headlines, project titles, chapter names and the
+  wordmark (about −0.045em letter-spacing on large sizes; optical size follows the font
+  size). Geist 400–600 for body text. Geist Mono 400–500 for small labels, nav and tags.
+  Self-hosted (see `docs/brand/fonts/README.md`). Bricolage has no ↗ glyph: keep that arrow
+  in Geist or Geist Mono text.
+- **Layout.** Content is at most 1280 px wide including side padding of
+  `clamp(24px, 5vw, 72px)`.
+- **Header.** Wordmark "develysverse" with a red full stop (a link to the top); nav in Geist
+  Mono 12 px: Work, Expertise, Journey, Contact (Work points to `#projects`). On narrow
+  screens the four links wrap below the wordmark and stay visible; there is no menu button.
+- **Footer.** Mono 11 px on a top border: "© year Elisa Battistoni · develysverse" and
+  "Back to top ↑".
+
+**Hero.**
+
+- Red mono eyebrow "Elisa Battistoni · Software Engineer". H1 in three fixed lines,
+  `clamp(52px, 7.6vw, 116px)`, line-height 0.95: "Building software / with a scientist's /
+  mindset." Paragraph (19 px, max 50ch): "Software Engineer with a PhD in Cognitive
+  Neuroscience and a background in Data Science. I spent years measuring where people look.
+  Now I build the interfaces they look at." It replaces the v10 hero copy, the two buttons
+  and the hero art. Foot row (mono 12 px, top border): "Cognitive Neuroscience 2010–18 → Data
+  Science 2018–23 → Software Engineering 2021–now" and "Move the cursor: look closer."
+- **Lens, "mirror" behaviour.** The header and hero are drawn twice. The second copy lies
+  exactly on top, red with dark text, hidden from assistive technology, ignores the pointer,
+  and is clipped to `circle(190px at var(--x) var(--y))`. Only its headline differs:
+  "Testing hypotheses / with an engineer's / discipline." A 1 px ring (red at 60 %), 408 px
+  across, follows the same point. `--x`/`--y` come from `pointermove` without re-rendering;
+  before the first move the lens rests at 69 % / 46 %. Each headline line is its own block
+  that never wraps, so the two sentences stay aligned line by line. The lens may cut a word
+  in half at its edge; Elisa accepts this for now. The other lens behaviours of the
+  prototype (labels, notes, words, fade, focus) are not built. With reduced motion the lens
+  does not glide or move on its own.
+- **Mobile.** Headline about 56 px, lens radius about 66 px. Below about 640 px both
+  headlines use five fixed lines, one word pair per line, so the layers still line up:
+  "Building / software / with a / scientist's / mindset." and "Testing / hypotheses /
+  with an / engineer's / discipline." The ring is a drag handle (`touch-action: none`): a
+  touch that starts on it drags the lens, any other touch scrolls; tapping a word moves the
+  lens there. Hint: "Drag the lens, or tap a word." One slow automatic pass over the
+  headline about a second after load, skipped with reduced motion.
+
+**Selected work.**
+
+- H2 "Selected work"; on the right, mono "N projects · newest first".
+- Left (7 of 12 columns): a numbered list. Each row has the number, the title (Bricolage,
+  `clamp(26px, 2.8vw, 38px)`), the category in red mono, the description and an arrow that
+  moves on hover. The title is the project's main link and covers the whole row; further
+  links (code, pull request) are small mono links under the description. The row under the
+  pointer or with keyboard focus gets a red title.
+- Right (5 of 12): a sticky 16:11 preview frame showing the active row's image with a
+  0.35 s cross-fade, and a mono caption "NN · Title". The first row is active at first.
+- No project is featured. Order: Notion Dashboard, Color Palette Manager, Color Picker,
+  Brenta Wild Race (last). The list scales to more projects; ClueDiff and Hourglass follow
+  in a later change, once their texts, links and screenshots exist.
+- Touch and narrow screens: no hover preview; each row shows its own image.
+
+**Expertise.**
+
+- H2 "Three fields, / one engineer."; on the right, mono "Open a lens to look closer".
+- Three cards (min-height 500 px): Software Engineering (red border, "01 · primary
+  focus"), Data Science ("02"), Cognitive Neuroscience ("03 · PhD"). Front: label, title
+  (40 px), the essentials line in mono, and a 6 px track from 2010 to now with a red segment
+  for the field's years (2021–now, 2018–2023, 2010–2018), computed from the data.
+- Back: a red layer over the whole card that opens as a growing circle from a round 48 px
+  button at the top right (0.65 s). The button shows "+" in red when closed and "×" in dark
+  when open. Back content: mono label (field and years), the existing back description with
+  its bold phrases, and a footer: Software "Proof" with "The projects above ↑" (to
+  `#projects`) and "GitHub ↗"; Data "Where" with "BTData · JAKALA"; Neuroscience "Proof ·
+  4 publications" with the four DOI links.
+- The hidden face is `inert`, focus moves to the right place after opening and closing,
+  and without JavaScript the back text is shown below the front.
+- **The skills constellation is retired**, with its data and tests.
+
+**Journey.**
+
+- H2 "A non-linear journey".
+- Left (4 of 12): the five chapters as tabs (arrow keys move between them): year in mono,
+  chapter name in Bricolage 26 px, a 2 px left border, red when selected. On narrow
+  screens the tabs become a horizontal strip above the panel.
+- Right (8 of 12, min-height 430 px): a 2010 → now track whose red segment slides to the
+  chapter's years, "NN · years · chapter" in red mono, the role as a large heading, the
+  organisation, the paragraphs and the tags as pill chips. "The Present" is selected at
+  first. All texts come from `lib/data/chapters.ts`. Without JavaScript every chapter is
+  shown. The journey illustrations are removed.
+
+**Contact.**
+
+- H2 "Let's build something together." (very large, max 11ch), the existing paragraph,
+  the email address as a red pill (dark text) that copies the address and confirms with
+  the existing toast, and GitHub and LinkedIn as underlined mono links. Then the footer.
+
+**Not yet redesigned.** The social preview image, the logos and the favicon still use the
+v10 colours and fonts; they follow in their own change before the redesign goes live.

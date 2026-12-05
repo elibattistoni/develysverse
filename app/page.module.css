@@ -1,19 +1,27 @@
 .app {
   isolation: isolate;
   overflow: clip;
-  background: radial-gradient(ellipse 650px 490px at 86% 320px, rgba(88, 91, 189, 0.15), transparent 78%), var(--bg);
+  background: var(--bg);
 }
 .skipLink {
   position: absolute;
   z-index: 10;
   top: 10px;
   left: 10px;
-  padding: 12px;
-  background: var(--surface);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 500 13px var(--mono);
+  text-decoration: none;
   transform: translateY(-150%);
 }
 .skipLink:focus {
   transform: none;
+}
+/* The default red outline would vanish on the red pill. */
+.skipLink:focus-visible {
+  outline-color: var(--text);
 }
 .section {
   margin-top: var(--section-gap);

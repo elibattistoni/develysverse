@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 
 // Colours the browser UI (for example the mobile address bar) with the site background.
 export const viewport: Viewport = {
-  themeColor: "#090f19",
+  themeColor: "#0d0c0c",
   colorScheme: "dark",
 }
 
