@@ -148,7 +148,9 @@
 }
 .frame {
   position: relative;
-  /* The screenshots' own ratio, so none is cropped. */
+  /* The screenshots' own ratio, so none is cropped. Content box: the ratio is the image area's,
+     inside the 1px border. */
+  box-sizing: content-box;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -196,6 +198,8 @@
     grid-row: 1;
     grid-column: 1 / -1;
     max-width: 720px;
+    /* Like the preview frame: the ratio is the image area's, inside the border. */
+    box-sizing: content-box;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     border: 1px solid var(--line);
