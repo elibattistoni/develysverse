@@ -1,10 +1,10 @@
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
 async function ready(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready
     await Promise.all(
-      [...document.querySelectorAll<HTMLImageElement>("#top img, #projects img")].map(image => {
+      [...document.querySelectorAll<HTMLImageElement>("#projects img")].map(image => {
         image.loading = "eager"
         return image.decode()
       }),
@@ -21,44 +21,8 @@ async function settle(page: Page) {
   })
 }
 
-async function geometry(locator: Locator) {
-  return locator.evaluateAll(elements =>
-    elements.map(element => {
-      const r = element.getBoundingClientRect(),
-        s = getComputedStyle(element)
-      return {
-        x: r.x,
-        y: r.y,
-        width: r.width,
-        height: r.height,
-        padding: s.padding,
-        margin: s.margin,
-        gap: s.gap,
-        aspectRatio: s.aspectRatio,
-      }
-    }),
-  )
-}
-
-async function exposedPoint(page: Page, locator: Locator) {
-  await locator.scrollIntoViewIfNeeded()
-  return locator.evaluate(button => {
-    const r = button.getBoundingClientRect()
-    for (const y of [0.1, 0.2, 0.5, 0.8, 0.9])
-      for (const x of [0.1, 0.2, 0.5, 0.8, 0.9]) {
-        const px = r.left + r.width * x,
-          py = r.top + r.height * y
-        if (button.contains(document.elementFromPoint(px, py))) return { x: px, y: py }
-      }
-    throw new Error("No exposed hit target for fragment")
-  })
-}
-
 for (const width of [320, 390, 800, 801, 900, 1440]) {
-  test(`Hero preserves v10 layout and Projects show the revised copy and links at ${width}px`, async ({
-    page,
-    context,
-  }, info) => {
+  test(`Projects show the revised copy and links at ${width}px`, async ({ page, context }, info) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ reducedMotion: width <= 800 ? "reduce" : "no-preference" })
     await page.goto("/")
@@ -68,26 +32,7 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
     await reference.emulateMedia({ reducedMotion: width <= 800 ? "reduce" : "no-preference" })
     await reference.goto("/__reference/")
     await ready(reference)
-    // Amendment (25 Nov 2026): the hero says "Software Engineer"; apply it to the immutable reference before comparing.
-    await reference
-      .locator("#top p")
-      .first()
-      .evaluate(el => {
-        el.textContent = el.textContent!.replace("Experienced Software Developer", "Software Engineer")
-      })
-    for (const selector of ["#top", "#top h1", "#top p", "#top figure", "#top button[data-slot]"]) {
-      const actual = await geometry(page.locator(selector)),
-        expected = await geometry(reference.locator(selector))
-      expect(actual.length).toBe(expected.length)
-      for (let i = 0; i < actual.length; i++) {
-        for (const key of ["x", "y", "width", "height"] as const)
-          expect(Math.abs(actual[i][key] - expected[i][key]), `${selector} ${key}`).toBeLessThan(0.15)
-        for (const key of ["padding", "margin", "gap"] as const)
-          expect(actual[i][key], `${selector} ${key}`).toBe(expected[i][key])
-      }
-    }
     const copy = (el: Element) => (el as HTMLElement).innerText.replace(/\s+/g, " ").trim()
-    expect(await page.locator("#top").evaluate(copy)).toBe(await reference.locator("#top").evaluate(copy))
     const brentaDescription =
       "Designed and built the website for a mountain running event, including its page structure, navigation, and visual design."
     const brentaCard = (container: Page) =>
@@ -163,68 +108,11 @@ for (const width of [320, 390, 800, 801, 900, 1440]) {
     if ([390, 1440].includes(width)) {
       await page.mouse.move(0, 0)
       await settle(page)
-      for (const [name, selector] of [
-        ["hero", "#top"],
-        ["projects", "#projects"],
-      ] as const) {
-        await page.locator(selector).screenshot({ path: info.outputPath(`${width}-${name}-initial.png`) })
-      }
+      await page.locator("#projects").screenshot({ path: info.outputPath(`${width}-projects-initial.png`) })
     }
     await reference.close()
   })
 }
-
-test("Hero swaps slots with mouse and keyboard, retaining selection and focus", async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto("/")
-  await ready(page)
-  const software = page.locator("#top").getByRole("button", { name: "Software Engineering", exact: true })
-  const data = page.locator("#top").getByRole("button", { name: "Data Science", exact: true })
-  const neuro = page.locator("#top").getByRole("button", { name: "Neuroscience", exact: true })
-  await expect(software).toHaveAttribute("data-slot", "front")
-  await expect(data).toHaveAttribute("data-slot", "upper")
-  await expect(neuro).toHaveAttribute("data-slot", "lower")
-  const clickPoint = await exposedPoint(page, data)
-  await page.mouse.click(clickPoint.x, clickPoint.y)
-  await expect(data).toHaveAttribute("aria-pressed", "true")
-  await expect(software).toHaveAttribute("data-slot", "upper")
-  await settle(page)
-  await page.mouse.move(0, 0)
-  await settle(page)
-  await page.locator("#top").screenshot({ path: info.outputPath("hero-data-front.png") })
-  await neuro.focus()
-  await page.keyboard.press("Space")
-  await expect(neuro).toHaveAttribute("aria-pressed", "true")
-  await expect(neuro).toBeFocused()
-  await expect(data).toHaveAttribute("data-slot", "lower")
-  await expect(page.locator('#top [aria-pressed="true"]')).toHaveCount(1)
-  await settle(page)
-  await page.locator("#top").screenshot({ path: info.outputPath("hero-neuroscience-front.png") })
-  await software.focus()
-  await page.keyboard.press("Enter")
-  await expect(software).toHaveAttribute("aria-pressed", "true")
-})
-
-test("Hero tilt resets on leave/cancel, and respects reduced motion", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto("/")
-  await ready(page)
-  const front = page.locator('#top [data-slot="front"]'),
-    art = front.locator("[data-fragment-art]")
-  const point = await exposedPoint(page, front)
-  await page.mouse.move(point.x, point.y)
-  const eligible = await page.evaluate(() => matchMedia("(any-hover: hover) and (any-pointer: fine)").matches)
-  if (eligible) await expect.poll(() => art.evaluate(el => el.style.getPropertyValue("--rx"))).not.toBe("")
-  await page.mouse.move(0, 0)
-  await expect.poll(() => art.evaluate(el => el.style.getPropertyValue("--rx"))).toBe("")
-  await page.mouse.move(point.x, point.y)
-  await front.dispatchEvent("pointercancel", { pointerType: "mouse" })
-  await expect.poll(() => art.evaluate(el => el.style.getPropertyValue("--rx"))).toBe("")
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.mouse.move(point.x + 3, point.y + 3)
-  await expect.poll(() => art.evaluate(el => el.style.getPropertyValue("--rx"))).toBe("")
-  await expect(front).toHaveCSS("transition-duration", "0s")
-})
 
 test("carousel arrows, trackpad scroll, resize, focus and image hover", async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 1000 })
@@ -272,13 +160,12 @@ test("carousel arrows, trackpad scroll, resize, focus and image hover", async ({
   await page.locator("#projects").screenshot({ path: info.outputPath("projects-link-focus.png") })
 })
 
-test("Hero CTAs and Projects remain usable without JavaScript", async ({ browser, baseURL }) => {
+test("Projects remain usable without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 1000 } })
   const page = await context.newPage()
   await page.goto(`${baseURL}/`)
-  await expect(page.locator("#top img")).toHaveCount(3)
   await expect(page.locator("#projectRail a")).toHaveCount(7)
-  await page.getByRole("link", { name: "Explore Projects" }).click()
+  await page.getByRole("link", { name: "Work", exact: true }).click()
   await expect(page).toHaveURL(/#projects$/)
   await expect(page.getByRole("heading", { name: "Brenta Wild Race", exact: true })).toBeVisible()
   await context.close()

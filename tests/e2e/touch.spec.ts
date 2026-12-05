@@ -1,23 +1,189 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-test("touch Hero selection and native horizontal carousel swipe", async ({ page, context }) => {
+// Lens centre in page coordinates, read from the ring.
+const lensCentre = (page: Page) =>
+  page
+    .locator("[data-hero-lens] > div")
+    .last()
+    .evaluate(ring => {
+      const r = ring.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+
+test("touch: the lens drags without scrolling, a tap on a word moves it there, other swipes scroll", async ({
+  page,
+  context,
+}) => {
   await page.goto("/")
   await page.evaluate(() => document.fonts.ready)
-  const data = page.locator("#top").getByRole("button", { name: "Data Science", exact: true })
-  await data.scrollIntoViewIfNeeded()
-  const point = await data.evaluate(element => {
-    const rect = element.getBoundingClientRect()
-    for (const fy of [0.1, 0.2, 0.4, 0.6, 0.8])
-      for (const fx of [0.2, 0.4, 0.6, 0.8]) {
-        const x = rect.left + rect.width * fx,
-          y = rect.top + rect.height * fy
-        if (document.elementFromPoint(x, y)?.closest("button") === element) return { x, y }
-      }
-    throw new Error("No exposed touch target")
-  })
-  await page.touchscreen.tap(point.x, point.y)
-  await expect(data).toHaveAttribute("aria-pressed", "true")
-  await expect(data.locator("[data-fragment-art]")).not.toHaveAttribute("style", /--rx/)
+  const client = await context.newCDPSession(page)
+  const frame = () => page.evaluate(() => new Promise(requestAnimationFrame))
+  async function swipe(from: { x: number; y: number }, dx: number, dy: number) {
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] })
+    for (let step = 1; step <= 8; step++) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: from.x + (dx * step) / 8, y: from.y + (dy * step) / 8 }],
+      })
+      await frame()
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await frame()
+  }
+
+  // Reduced motion (this project's setting): no automatic pass, the lens stays at rest.
+  const rest = await lensCentre(page)
+  await page.waitForTimeout(1500)
+  expect(await lensCentre(page)).toEqual(rest)
+
+  // Dragging the lens moves it by the finger's path and does not scroll the page.
+  await swipe(rest, -120, 60)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  const dragged = await lensCentre(page)
+  expect(dragged.x).toBeCloseTo(rest.x - 120, 0)
+  expect(dragged.y).toBeCloseTo(rest.y + 60, 0)
+
+  // Dragged up towards the header, the ring stops below it, so the nav links stay tappable.
+  await swipe(await lensCentre(page), 0, -600)
+  const ringTop = await page
+    .locator("[data-hero-lens] > div")
+    .last()
+    .evaluate(ring => ring.getBoundingClientRect().top)
+  const headerBottom = await page.getByRole("banner").evaluate(header => header.getBoundingClientRect().bottom)
+  expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const workBox = (await work.boundingBox())!
+  await page.touchscreen.tap(workBox.x + workBox.width / 2, workBox.y + workBox.height / 2)
+  await expect(page).toHaveURL(/#projects$/)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await frame()
+
+  // A tap on a word outside the lens moves the lens onto it.
+  const word = page.locator("#hero-headline [data-lens-word]").last()
+  const box = (await word.boundingBox())!
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  await frame()
+  const tapped = await lensCentre(page)
+  expect(tapped.x).toBeCloseTo(box.x + box.width / 2, 0)
+  expect(tapped.y).toBeCloseTo(box.y + box.height / 2, 0)
+
+  // A vertical swipe that starts outside the lens scrolls the page as usual.
+  await swipe({ x: 12, y: 700 }, 0, -300)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
+    false,
+  )
+})
+
+test("touch without reduced motion: one automatic pass over the headline, then the lens rests", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  const rest = await lensCentre(page)
+  // The pass starts after 1 s, visits two words 1.6 s apart and returns to rest.
+  await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
+  await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue("--x")), { timeout: 3000 }).not.toBe("")
+  await expect(stage).not.toHaveClass(/glide/, { timeout: 8000 })
+  // It ends on the resting place from the CSS, not on pixels saved earlier.
+  expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
+  const end = await lensCentre(page)
+  expect(end.x).toBeCloseTo(rest.x, 0)
+  expect(end.y).toBeCloseTo(rest.y, 0)
+})
+
+test("touch: grabbing the lens during the automatic pass holds it where it is", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
+  // Halfway through the first glide the lens is between its rest and the first word.
+  await page.waitForTimeout(700)
+  const before = await lensCentre(page)
+  const client = await context.newCDPSession(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [before] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect(stage).not.toHaveClass(/glide/)
+  const after = await lensCentre(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  // Cancelling the glide must not jump the lens to the glide's destination.
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(25)
+})
+
+test("touch: switching on reduced motion during the automatic pass stops it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(stage).not.toHaveClass(/glide/)
+  // No queued stop moves it later: sample through the whole rest of the pass (3.2 s).
+  const samples = await stage.evaluate(
+    el =>
+      new Promise<string[]>(resolve => {
+        const seen: string[] = []
+        const timer = setInterval(() => {
+          seen.push(`${el.style.getPropertyValue("--x")}|${el.className.includes("glide")}`)
+          if (seen.length === 18) {
+            clearInterval(timer)
+            resolve(seen)
+          }
+        }, 200)
+      }),
+  )
+  expect(new Set(samples)).toEqual(new Set(["|false"]))
+})
+
+test("touch-first device with a mouse: the lens stays below the header, so the nav still works", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const box = (await work.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  // The lens follows the mouse (not the automatic pass): x is the mouse's, y is held below the header.
+  await expect
+    .poll(async () =>
+      parseFloat(await page.locator("[data-hero-lens]").evaluate(el => el.style.getPropertyValue("--x"))),
+    )
+    .toBeCloseTo(box.x + box.width / 2, 0)
+  const ringTop = await page
+    .locator("[data-hero-lens] > div")
+    .last()
+    .evaluate(ring => ring.getBoundingClientRect().top)
+  const headerBottom = await page.getByRole("banner").evaluate(header => header.getBoundingClientRect().bottom)
+  expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
+  expect(ringTop).toBeLessThan(headerBottom + 2)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page).toHaveURL(/#projects$/)
+})
+
+test("touch: a width change during a drag ends the drag and puts the lens back at rest", async ({ page, context }) => {
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  const client = await context.newCDPSession(page)
+  const start = await lensCentre(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] })
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x - 40, y: start.y }] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue("--x"))).not.toBe("")
+  const { width, height } = page.viewportSize()!
+  await page.setViewportSize({ width: width - 40, height })
+  await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
+  // The finger keeps moving: the old drag must not pull the lens back.
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x - 80, y: start.y }] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
+})
+
+test("native horizontal carousel swipe", async ({ page, context }) => {
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
   const rail = page.locator("#projectRail")
   await rail.scrollIntoViewIfNeeded()
   await expect(page.getByRole("button", { name: "Scroll projects right" })).toBeVisible()

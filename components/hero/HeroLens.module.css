@@ -1,0 +1,77 @@
+/* The hero lens: a red copy of the header and hero, drawn exactly on top of them (same
+   components, same classes) and visible only inside a circle. See HeroLens.tsx. */
+.stage {
+  /* Lens radius and resting place; HeroLens sets --x/--y in pixels once the lens moves. */
+  --r: clamp(66px, 13.2vw, 190px);
+  --x: 69%;
+  --y: 46%;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Shown only once HeroLens runs: without JavaScript (or if it fails) the lens couldn't move
+   and would hide part of the headline for good. */
+:global(html:not([data-lens-ready])) .stage {
+  display: none;
+}
+/* Set by HeroLens: a header link has keyboard focus (away), or the mirror headline breaks
+   differently from the real one (data-lens-off; the hints hide too, see HeroSection). */
+.away,
+:global(html[data-lens-off]) .stage {
+  visibility: hidden;
+}
+.copy {
+  background: var(--accent);
+  color: var(--on-accent);
+  -webkit-clip-path: circle(var(--r) at var(--x) var(--y));
+  clip-path: circle(var(--r) at var(--x) var(--y));
+}
+/* Everything inside the lens is dark on red, whatever colour it has outside. Two classes beat
+   the single-class colours of the copied components. */
+.copy.copy * {
+  border-color: var(--on-accent-line);
+  color: inherit;
+}
+.ring {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(var(--r) * 2 + 28px);
+  height: calc(var(--r) * 2 + 28px);
+  border: 1px solid var(--accent-ring);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+/* Touch screens: the ring is the drag handle. A touch that starts on it moves the lens and
+   does not scroll; any other touch scrolls the page. */
+@media (pointer: coarse) {
+  .ring {
+    width: calc(var(--r) * 2 + 20px);
+    height: calc(var(--r) * 2 + 20px);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+@media (max-width: 640px) {
+  .stage {
+    --x: 74%;
+    --y: 34%;
+  }
+}
+/* The automatic pass on touch screens glides; following the pointer never does. */
+.glide .copy {
+  transition:
+    clip-path 1.5s ease,
+    -webkit-clip-path 1.5s ease;
+}
+.glide .ring {
+  transition:
+    top 1.5s ease,
+    left 1.5s ease;
+}

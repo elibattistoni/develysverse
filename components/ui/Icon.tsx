@@ -1,7 +1,6 @@
 import type { SVGProps } from "react"
 
 export type IconName =
-  | "arrow-right"
   | "external"
   | "chevron-left"
   | "chevron-right"
@@ -14,7 +13,6 @@ export type IconName =
   | "globe"
   | "extension"
 const PATHS: Record<IconName, string> = {
-  "arrow-right": "M4 12h16m-7-7 7 7-7 7",
   "details-right": "M5 12h14m-6-6 6 6-6 6",
   "arrow-left": "M19 12H5m6-6-6 6 6 6",
   "arrow-up": "M12 19V5m-6 6 6-6 6 6",

@@ -25,7 +25,7 @@
   flex-wrap: wrap;
   gap: 0 28px;
 }
-.links a {
+.link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -34,7 +34,7 @@
   text-decoration: none;
   transition: color 0.18s ease;
 }
-.links a:is(:hover, :focus-visible) {
+.link:is(:hover, :focus-visible) {
   color: var(--accent);
 }
 @media (max-width: 800px) {

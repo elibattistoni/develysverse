@@ -7,7 +7,33 @@ const NAV_ITEMS = [
   { label: "Contact", id: "contact" },
 ] as const
 
-export default function Nav() {
+interface NavProps {
+  /**
+   * The copy drawn inside the hero lens: same layout, but no landmark and no links, so the
+   * page keeps one header and one navigation.
+   */
+  decorative?: boolean
+}
+
+export default function Nav({ decorative = false }: NavProps) {
+  if (decorative) {
+    return (
+      <div className={`${styles.wrap} site-container`}>
+        <div className={styles.nav}>
+          <span className={styles.brand}>
+            develysverse<span className={styles.period}>.</span>
+          </span>
+          <div className={styles.links}>
+            {NAV_ITEMS.map(({ label, id }) => (
+              <span key={id} className={styles.link}>
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
     // id="top": "Back to top" and the wordmark land here, so the header is in view (not the hero below it).
     <header id="top" className={`${styles.wrap} site-container`}>
@@ -17,7 +43,7 @@ export default function Nav() {
         </a>
         <div className={styles.links}>
           {NAV_ITEMS.map(({ label, id }) => (
-            <a key={id} href={`#${id}`}>
+            <a key={id} className={styles.link} href={`#${id}`}>
               {label}
             </a>
           ))}
