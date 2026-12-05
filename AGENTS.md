@@ -122,8 +122,9 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 
 ## Working conventions
 
-- **Never push, merge or deploy without Elisa's explicit approval.** Work on a branch and
-  commit locally; Elisa pushes and merges.
+- **Never push, merge or deploy without Elisa's explicit approval** of that push or merge.
+  Work on a branch and commit locally. With her OK, an agent may push the branch, open the
+  PR and merge it; `main` only accepts merged PRs (the `protect-main` ruleset).
 - **No AI co-author trailers** (`Co-Authored-By: …`) in commits, and no AI-attribution line in PR descriptions.
 - **The site title is "Software Engineer"** (changed from "Software Developer" on 25 Nov 2026), not "Frontend Engineer". The site tells a story;
   LinkedIn is for keyword matching. Keep the site's voice when pulling content from outside profiles.
