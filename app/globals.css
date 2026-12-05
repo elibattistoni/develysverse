@@ -33,12 +33,6 @@
   --container: 1280px;
   --gutter: clamp(24px, 5vw, 72px);
   --section-gap: clamp(124px, 10vw, 154px);
-  /* Temporary aliases for v10 sections that are not rebuilt yet: remove with the last of them. */
-  --accent2: var(--accent);
-  --edge: var(--line);
-  --subtle: var(--muted);
-  --glow: transparent;
-  --radius: 0px;
   scroll-behavior: smooth;
   scroll-padding-top: 24px;
 }

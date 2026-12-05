@@ -255,6 +255,8 @@ test("Journey chapter tabs switch on tap and Contact copy is tappable", async ({
   await button.tap()
   expect(await page.evaluate(() => Reflect.get(window, "touchCopiedEmail"))).toBe("hello@develysverse.com")
   await expect(page.locator("#contact [role=status]")).toHaveText("Email copied.")
+  // No sticky hover after the tap: the pill stays red.
+  await expect(button).toHaveCSS("background-color", "rgb(255, 77, 109)")
   await page.getByRole("link", { name: "Back to top" }).tap()
   await expect(page).toHaveURL(/#top$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

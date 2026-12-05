@@ -128,7 +128,7 @@ for (const width of [320, 640, 720]) {
   })
 }
 
-test("enlarged text at 320px keeps Selected work and Expertise inside the screen", async ({ page }) => {
+test("enlarged text at 320px keeps Selected work, Expertise and Contact inside the screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1000 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
@@ -144,7 +144,11 @@ test("enlarged text at 320px keeps Selected work and Expertise inside the screen
   await page.evaluate(() => document.fonts.ready)
   const outside = await page.evaluate(() => {
     const width = document.documentElement.clientWidth
-    return [...document.querySelectorAll<HTMLElement>(":is(#projects, #expertise) :is(h2, h3, p, a, li, strong)")]
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        ":is(#projects, #expertise, #contact) :is(h2, h3, p, a, li, strong, button)",
+      ),
+    ]
       .filter(element => {
         const text = document.createRange()
         text.selectNodeContents(element)
