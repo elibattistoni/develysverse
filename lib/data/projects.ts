@@ -32,7 +32,7 @@ export const PROJECTS = [
     title: "ClueDiff",
     category: "Desktop app · end-to-end",
     description:
-      "A read-only macOS app to review what coding agents change in git repos, and ask them why. It never writes to the repository: no edits, no commits, not even the index.",
+      "A read-only macOS app to review what coding agents change in git repos; asking them why comes next. It never writes to the repository: no edits, no commits, not even the index.",
     href: "https://cluediff.com/",
     links: [{ label: "Code", href: "https://github.com/elibattistoni/cluediff" }],
     image: "/assets/images/project-cluediff.webp",
