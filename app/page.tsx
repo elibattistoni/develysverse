@@ -6,7 +6,6 @@ import Nav from "@/components/nav/Nav"
 import TimelineSection from "@/components/timeline/TimelineSection"
 import ContactSection from "@/components/contact/ContactSection"
 import Footer from "@/components/contact/Footer"
-import IconTooltips from "@/components/ui/IconTooltips"
 import styles from "./page.module.css"
 
 export default function Home() {
@@ -29,7 +28,6 @@ export default function Home() {
         <Nav decorative />
         <HeroSection mirror />
       </HeroLens>
-      <IconTooltips />
     </div>
   )
 }
