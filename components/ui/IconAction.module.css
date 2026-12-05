@@ -25,7 +25,7 @@
   border-color: var(--accent);
 }
 /* Centred over the icon. --tip-shift moves it into the visible area (set by IconTooltips.tsx
-   when the icon is near the edge of the screen or of a scrolling card rail). */
+   when the icon is near the edge of the screen or of a scrolling container). */
 .tip {
   position: absolute;
   z-index: 3;
