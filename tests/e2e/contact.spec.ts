@@ -66,10 +66,10 @@ for (const width of widths) {
     for (const link of await profiles(page).all()) {
       const linkBox = (await link.boundingBox())!
       expect(linkBox.height).toBeGreaterThanOrEqual(44)
-      // Narrow: full-width pill, links on the row below. Wide: the links sit on the pill's row, centred on it
-      // (in between, they wrap below the pill when the row is too short).
-      if (width <= 520) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
-      if (width >= 900) expect(Math.abs(linkBox.y + linkBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(2)
+      // Up to 520px: full-width pill, links on the row below. Just above 520px the row is too short and the
+      // links still wrap below the pill; from about 580px they sit on the pill's row, centred on it.
+      if (width <= 521) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
+      if (width >= 700) expect(Math.abs(linkBox.y + linkBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(2)
     }
     if (width <= 520) expect(Math.abs(box.width - area.width)).toBeLessThan(1)
     if ([320, 390, 900, 1440].includes(width))
@@ -114,23 +114,24 @@ test("email copy shows an animated toast and dismisses it after 2500ms", async (
   await expect(status(page)).toBeEmpty()
 })
 
-test("denied or missing Clipboard shows the address for manual copy and can recover", async ({ page }) => {
-  await page.goto("/")
-  await ready(page)
-  const message = status(page)
-  await expect(message).toBeEmpty()
-  for (const mode of ["denied", "missing"] as const) {
+for (const mode of ["denied", "missing"] as const) {
+  test(`${mode} Clipboard shows the address for manual copy and can recover`, async ({ page }) => {
+    // A fresh page per case, so the message can't be left over from the other one.
+    await page.goto("/")
+    await ready(page)
+    const message = status(page)
+    await expect(message).toBeEmpty()
     if (mode === "denied") await clipboard(page, true)
     else
       await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined }))
     await copy(page).click()
     await expect(message).toHaveText(`Automatic copy failed. The address is ${EMAIL}.`)
     await expect(message.getByText(EMAIL, { exact: true })).toHaveCSS("user-select", "text")
-  }
-  await clipboard(page)
-  await copy(page).click()
-  await expect(message).toHaveText("Email copied.")
-})
+    await clipboard(page)
+    await copy(page).click()
+    await expect(message).toHaveText("Email copied.")
+  })
+}
 
 test("slow clipboard avoids duplicate writes and updates after completion", async ({ page }) => {
   await page.goto("/")
@@ -174,7 +175,11 @@ test("Contact actions, footer anchor and reduced motion preserve keyboard behavi
     await expect(links.nth(i)).toHaveCSS("color", RED)
     await expect(links.nth(i)).toHaveCSS("text-decoration-color", RED)
   }
+  // The pill turns off-white on hover (where hover is real; touch.spec.ts checks it stays red after a tap).
+  await copy(page).hover()
+  await expect(copy(page)).toHaveCSS("background-color", TEXT)
   await page.mouse.move(0, 0)
+  await expect(copy(page)).toHaveCSS("background-color", RED)
   // Keyboard order: the pill, then GitHub, then LinkedIn; the red focus ring sits outside the red pill.
   await copy(page).focus()
   await expect(copy(page)).toHaveCSS("outline-color", RED)
@@ -216,10 +221,39 @@ test("manual Contact works with JavaScript disabled", async ({ browser, baseURL 
   const address = page.locator("#contact").getByText(EMAIL, { exact: true })
   await expect(address).toBeVisible()
   await expect(address).toHaveCSS("user-select", "text")
-  // The same red pill, as plain text.
+  // The same red pill, as plain text; a selection inverts its colours so it shows.
   await expect(address).toHaveCSS("background-color", RED)
+  expect(await address.evaluate(el => getComputedStyle(el, "::selection").backgroundColor)).toBe(ON_RED)
+  expect(await address.evaluate(el => getComputedStyle(el, "::selection").color)).toBe(RED)
   await expect(page.locator("#contact a[href^='mailto:']")).toHaveCount(0)
   await expect(copy(page)).toBeHidden()
   await expect(profiles(page)).toHaveCount(2)
   await context.close()
 })
+
+for (const width of [390, 700]) {
+  test(`Contact doesn't shift when JavaScript loads at ${width}px`, async ({ browser, baseURL }) => {
+    // The pill and the links, relative to the section, with JavaScript off and then on.
+    const boxes = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({ javaScriptEnabled, viewport: { width, height: 1000 } })
+      const page = await context.newPage()
+      await page.goto(`${baseURL}/`)
+      if (javaScriptEnabled) await ready(page)
+      else await page.evaluate(() => document.fonts.ready)
+      const result = await page.locator("#contact").evaluate(section => {
+        const top = section.getBoundingClientRect()
+        return [...section.querySelectorAll(":is(button, span[class], a)")]
+          .filter(el => !el.closest("[role=status]"))
+          .map(el => {
+            const box = el.getBoundingClientRect()
+            return [box.x - top.x, box.y - top.y, box.width, box.height].map(Math.round)
+          })
+      })
+      await context.close()
+      return result
+    }
+    const before = await boxes(false)
+    expect(before).toHaveLength(3)
+    expect(await boxes(true)).toEqual(before)
+  })
+}
