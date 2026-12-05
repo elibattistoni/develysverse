@@ -1,9 +1,4 @@
-/* Tailwind v4 utilities only, without Preflight: the site styles start from browser defaults. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
-@source "./";
-@source "../components";
+/* No CSS reset: the site styles start from browser defaults. */
 @import "./fonts/fonts-woff2.css";
 
 /* L · Lens design tokens (docs/implementation/design-amendments.md, 5 December 2026). */

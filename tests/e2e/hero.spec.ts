@@ -168,10 +168,13 @@ test("a new width puts the lens back at its resting place; a height-only resize 
   await expect.poll(async () => (await lens(page)).styleX).toBe("")
 })
 
-test("without JavaScript the lens and its hints are hidden, so the headline is unobstructed", async ({ browser }) => {
+test("without JavaScript the lens and its hints are hidden, so the headline is unobstructed", async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } })
   const page = await context.newPage()
-  await page.goto("http://127.0.0.1:4174/")
+  await page.goto(`${baseURL}/`)
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(HEADLINE)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("[data-hero-lens]")).toBeHidden()

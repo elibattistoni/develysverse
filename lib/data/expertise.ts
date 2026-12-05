@@ -1,3 +1,5 @@
+import { trackSpan, type TrackSpan } from "@/lib/timeline"
+
 export type ExpertiseId = "software" | "data" | "neuroscience"
 
 /** A proof line on the back of a card: a link (to a section of the page or another site) or plain text. */
@@ -121,19 +123,11 @@ export function yearsLabel({ start, end }: Expertise["years"]) {
   return `${start}–${end ?? "now"}`
 }
 
-/** The track on every card starts with the earliest field. */
-export const TRACK_START: number = Math.min(...EXPERTISE.map(field => field.years.start))
-
 /**
- * Where a field's years sit on the track, in percent. The track runs from `TRACK_START` to the
- * end of the current year; an end year counts up to its start, so on a 2010 → 2026 track
- * 2018–2023 is 5 of 17 years and 2021–now is 6.
+ * Where a field's years sit on the 2010 → now track (`lib/timeline.ts`), in percent. An end year
+ * counts up to its start, so on a track that ends with 2026 (end 2027) 2018–2023 is 5 of 17 years
+ * and 2021–now is 6. A field still going on runs to the end of the track.
  */
-export function trackSegment(years: Expertise["years"], currentYear: number) {
-  const last = currentYear + 1
-  const span = last - TRACK_START
-  return {
-    left: ((years.start - TRACK_START) / span) * 100,
-    width: (((years.end ?? last) - years.start) / span) * 100,
-  }
+export function fieldSpan(years: Expertise["years"], end: number): TrackSpan {
+  return trackSpan(years.start, years.end ?? end, end)
 }

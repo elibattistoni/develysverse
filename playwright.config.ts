@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test"
 
+// One port per worktree: set E2E_PORT to run two worktrees' e2e at the same time.
+const port = process.env.E2E_PORT || "4174"
+const baseURL = `http://127.0.0.1:${port}`
+
 export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "test-results/revision-2026-11-20",
@@ -10,7 +14,7 @@ export default defineConfig({
     ["html", { open: "never", outputFolder: "playwright-report/revision-2026-11-20" }],
     ["json", { outputFile: "test-results/revision-2026-11-20-summary.json" }],
   ],
-  use: { baseURL: "http://127.0.0.1:4174", trace: "retain-on-failure" },
+  use: { baseURL, trace: "retain-on-failure" },
   projects: [
     {
       name: "chromium",
@@ -31,8 +35,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "node scripts/serve-static.mjs",
-    env: { QA_REFERENCE: "1", PORT: "4174" },
-    url: "http://127.0.0.1:4174",
+    env: { PORT: port },
+    url: baseURL,
     reuseExistingServer: false,
   },
 })

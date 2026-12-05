@@ -1,7 +1,8 @@
 "use client"
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
-import { TRACK_START, trackSegment, yearsLabel, type Expertise } from "@/lib/data/expertise"
+import { fieldSpan, yearsLabel, type Expertise } from "@/lib/data/expertise"
+import { TRACK_START } from "@/lib/timeline"
 import { useHydrated } from "@/hooks/useHydrated"
 import styles from "./ExpertiseSection.module.css"
 
@@ -11,7 +12,7 @@ import styles from "./ExpertiseSection.module.css"
  * the next Tab goes into the back. The hidden face is inert. Escape closes the back from inside.
  * Without JavaScript there is no button and the back is shown below the front.
  */
-export default function ExpertiseCard({ expertise, currentYear }: { expertise: Expertise; currentYear: number }) {
+export default function ExpertiseCard({ expertise, trackEnd }: { expertise: Expertise; trackEnd: number }) {
   const enhanced = useHydrated()
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -33,7 +34,7 @@ export default function ExpertiseCard({ expertise, currentYear }: { expertise: E
   }
 
   const { id, title, years } = expertise
-  const segment = trackSegment(years, currentYear)
+  const segment = fieldSpan(years, trackEnd)
   const titleId = `${id}-expertise-title`
   const backId = `${id}-expertise-back`
   return (
