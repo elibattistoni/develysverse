@@ -3,7 +3,19 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test"
 // L · Lens "Selected work" (docs/implementation/design-amendments.md, 5 December 2026).
 const ORDER = [
   {
-    title: "Notion Dashboard",
+    title: "ClueDiff",
+    category: "Desktop app · end-to-end",
+    href: "https://cluediff.com/",
+    links: [["Code", "https://github.com/elibattistoni/cluediff"]],
+  },
+  {
+    title: "Hourglass",
+    category: "Developer tool · end-to-end",
+    href: "https://hourglass.develysverse.com/",
+    links: [["Code", "https://github.com/elibattistoni/hourglass"]],
+  },
+  {
+    title: "Scorcio",
     category: "Web app · end-to-end",
     href: "https://notion-dashboard-demo.develysverse.com/",
     links: [],
@@ -144,38 +156,38 @@ test("hover and keyboard focus drive the preview, with a red title and a cross-f
   await page.goto("/")
   await ready(page)
   // The first row is active at first.
-  await expect(caption(page)).toHaveText("01 · Notion Dashboard")
+  await expect(caption(page)).toHaveText("01 · ClueDiff")
   await expect(activeImage(page)).toHaveCount(1)
-  await expect(activeImage(page)).toHaveAttribute("src", /project-notion-dashboard\.webp$/)
+  await expect(activeImage(page)).toHaveAttribute("src", /project-cluediff\.webp$/)
   await expect(rows(page).nth(0).getByRole("heading")).toHaveCSS("color", RED)
   await expect(preview(page).locator("img").first()).toHaveCSS("transition-duration", "0.35s")
 
-  await rows(page).nth(2).hover()
-  await expect(caption(page)).toHaveText("03 · Color Picker")
+  await rows(page).nth(4).hover()
+  await expect(caption(page)).toHaveText("05 · Color Picker")
   expect(await activeImage(page).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   await expect(activeImage(page)).toHaveCSS("opacity", "1")
   await expect(preview(page).locator("img").first()).toHaveCSS("opacity", "0")
   await expect(activeImage(page)).toHaveAttribute("src", /project-picker-v12\.webp$/)
-  await expect(rows(page).nth(2).getByRole("heading")).toHaveCSS("color", RED)
+  await expect(rows(page).nth(4).getByRole("heading")).toHaveCSS("color", RED)
   await expect(rows(page).nth(0).getByRole("heading")).not.toHaveCSS("color", RED)
   // The arrow moves on hover.
-  await expect(rows(page).nth(2).locator("[aria-hidden='true']").last()).not.toHaveCSS("transform", "none")
+  await expect(rows(page).nth(4).locator("[aria-hidden='true']").last()).not.toHaveCSS("transform", "none")
   // Leaving the list keeps the last row active.
   await page.mouse.move(5, 5)
-  await expect(caption(page)).toHaveText("03 · Color Picker")
+  await expect(caption(page)).toHaveText("05 · Color Picker")
 
   // Keyboard: the title link and the secondary link both make their row active.
-  await rows(page).nth(1).getByRole("heading").getByRole("link").focus()
-  await expect(caption(page)).toHaveText("02 · Color Palette Manager")
+  await rows(page).nth(3).getByRole("heading").getByRole("link").focus()
+  await expect(caption(page)).toHaveText("04 · Color Palette Manager")
   const focusRing = await rows(page)
-    .nth(1)
+    .nth(3)
     .getByRole("heading")
     .getByRole("link")
     .evaluate(link => getComputedStyle(link, "::after").outlineStyle)
   expect(focusRing).toBe("solid")
-  await rows(page).nth(3).getByRole("link", { name: "Code" }).focus()
-  await expect(caption(page)).toHaveText("04 · Brenta Wild Race")
-  await expect(rows(page).nth(3).getByRole("heading")).toHaveCSS("color", RED)
+  await rows(page).nth(5).getByRole("link", { name: "Code" }).focus()
+  await expect(caption(page)).toHaveText("06 · Brenta Wild Race")
+  await expect(rows(page).nth(5).getByRole("heading")).toHaveCSS("color", RED)
   await section(page).screenshot({ path: info.outputPath("work-keyboard-focus.png") })
 })
 
@@ -185,6 +197,10 @@ test("Tab order goes title, then secondary links, row by row", async ({ page }, 
   await rows(page).nth(0).getByRole("heading").getByRole("link").focus()
   const tab = info.project.name === "webkit" ? "Alt+Tab" : "Tab"
   const expected = [
+    "Code",
+    "Hourglass",
+    "Code",
+    "Scorcio",
     "Color Palette Manager",
     "Pull request",
     "Color Picker",
@@ -202,7 +218,7 @@ test("the whole row opens the title link; a secondary link opens its own page", 
   await stubExternal(context)
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto("/")
-  const row = rows(page).nth(1)
+  const row = rows(page).nth(3)
   async function opened(click: () => Promise<void>) {
     const popup = context.waitForEvent("page")
     await click()
@@ -217,8 +233,8 @@ test("the whole row opens the title link; a secondary link opens its own page", 
   const description = (await row.getByText(/^Rebuilt an existing extension/).boundingBox())!
   expect(
     await opened(() => page.mouse.click(description.x + description.width / 2, description.y + description.height / 2)),
-  ).toBe(ORDER[1].href)
-  expect(await opened(() => row.getByRole("link", { name: "Pull request" }).click())).toBe(ORDER[1].links[0][1])
+  ).toBe(ORDER[3].href)
+  expect(await opened(() => row.getByRole("link", { name: "Pull request" }).click())).toBe(ORDER[3].links[0][1])
 })
 
 for (const height of [700, 300]) {
@@ -247,7 +263,7 @@ test("Selected work stays usable without JavaScript", async ({ browser, baseURL 
   const page = await context.newPage()
   await page.goto(`${baseURL}/`)
   await expect(rows(page)).toHaveCount(ORDER.length)
-  await expect(caption(page)).toHaveText("01 · Notion Dashboard")
+  await expect(caption(page)).toHaveText("01 · ClueDiff")
   await expect(activeImage(page)).toHaveCSS("opacity", "1")
   await page.getByRole("link", { name: "Work", exact: true }).click()
   await expect(page).toHaveURL(/#projects$/)

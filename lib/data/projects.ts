@@ -28,15 +28,41 @@ export const PROJECTS_HEADING = {
 /** Newest first. No project is featured; Brenta Wild Race stays last. */
 export const PROJECTS = [
   {
-    id: "notion-dashboard",
-    title: "Notion Dashboard",
+    id: "cluediff",
+    title: "ClueDiff",
+    category: "Desktop app · end-to-end",
+    description:
+      "A read-only macOS app to review what coding agents change in git repos, and ask them why. It never writes to the repository: no edits, no commits, not even the index.",
+    href: "https://cluediff.com/",
+    links: [{ label: "Code", href: "https://github.com/elibattistoni/cluediff" }],
+    image: "/assets/images/project-cluediff.webp",
+    alt: "ClueDiff product page with the headline “Agents write the code. You read it.” set as a side-by-side diff",
+    width: 1200,
+    height: 750,
+  },
+  {
+    id: "hourglass",
+    title: "Hourglass",
+    category: "Developer tool · end-to-end",
+    description:
+      "A glanceable monitor of how much of the Claude Code and Codex 5-hour and weekly limits is left, and when they reset. It reads only files already on the computer and calls no other server.",
+    href: "https://hourglass.develysverse.com/",
+    links: [{ label: "Code", href: "https://github.com/elibattistoni/hourglass" }],
+    image: "/assets/images/project-hourglass.webp",
+    alt: "Hourglass product page with an hourglass above the headline “Your AI limits, before the sand runs out.”",
+    width: 1200,
+    height: 750,
+  },
+  {
+    id: "scorcio",
+    title: "Scorcio",
     category: "Web app · end-to-end",
     description:
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     href: "https://notion-dashboard-demo.develysverse.com/",
     links: [],
     image: "/assets/images/project-notion-dashboard.webp",
-    alt: "Notion Dashboard demo showing tasks by status in a donut chart, with high-priority and due-soon task lists",
+    alt: "Scorcio demo showing tasks by status in a donut chart, with high-priority and due-soon task lists",
     width: 1200,
     height: 750,
   },
