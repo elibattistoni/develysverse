@@ -13,6 +13,8 @@
 .footer a {
   display: inline-flex;
   align-items: center;
+  /* The space before the arrow collapses in a flex row: keep it as a gap. */
+  gap: 0.4em;
   min-height: 44px;
   color: var(--muted);
   text-decoration: none;
