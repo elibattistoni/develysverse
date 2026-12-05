@@ -211,47 +211,21 @@ test("touch: Selected work has no preview, each row shows its image, a tap opens
   expect(tab.url()).toBe("https://notion-dashboard-demo.develysverse.com/")
 })
 
-test("constellation touch rotates horizontally while vertical gestures scroll the page", async ({ page, context }) => {
+test("touch: a tap on the round button opens an Expertise card and a second tap closes it", async ({ page }) => {
   await page.goto("/")
   await page.evaluate(() => document.fonts.ready)
-  const toggle = page.getByRole("button", { name: "Skills Constellation", exact: true })
-  await expect(toggle).toHaveAttribute("aria-expanded", "false")
-  const { width, height } = (await toggle.boundingBox())!
-  await toggle.tap({ position: { x: width * 0.8, y: height / 2 } })
-  await expect(toggle).toHaveAttribute("aria-expanded", "true")
-  const canvas = page.locator("[data-skills-map] canvas")
-  await canvas.scrollIntoViewIfNeeded()
-  const digest = () =>
-    canvas.evaluate(async (element: HTMLCanvasElement) => {
-      const data = element.getContext("2d")!.getImageData(0, 0, element.width, element.height).data
-      return [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].join(",")
-    })
-  const client = await context.newCDPSession(page)
-  async function swipe(horizontal: boolean) {
-    const r = (await canvas.boundingBox())!
-    const x = horizontal ? r.x + r.width * 0.8 : r.x + r.width * 0.5,
-      y = r.y + Math.min(r.height * 0.65, 260)
-    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] })
-    for (let i = 1; i <= 8; i++) {
-      await client.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ x: x - (horizontal ? i * 22 : 0), y: y - (horizontal ? 0 : i * 22) }],
-      })
-      await page.evaluate(() => new Promise(requestAnimationFrame))
-    }
-    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-  }
-  const original = await digest(),
-    scrollY = await page.evaluate(() => window.scrollY)
-  await swipe(false)
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollY + 50)
-  expect(await digest()).toBe(original)
-  await canvas.scrollIntoViewIfNeeded()
-  await swipe(true)
-  await expect.poll(digest).not.toBe(original)
-  await toggle.tap()
-  await expect(toggle).toHaveAttribute("aria-expanded", "false")
-  await expect(canvas).toBeHidden()
+  const button = page.getByRole("button", { name: "Details: Cognitive Neuroscience", exact: true })
+  const back = page.locator("#neuroscience-expertise-back")
+  await button.scrollIntoViewIfNeeded()
+  await button.tap()
+  await expect(button).toHaveAttribute("aria-expanded", "true")
+  await expect(back).not.toHaveAttribute("inert")
+  // The back is fully revealed, so its four publication links can be seen.
+  await expect(back).toHaveCSS("clip-path", /circle\(150% at/)
+  await expect(back.getByRole("link")).toHaveCount(4)
+  await button.tap()
+  await expect(button).toHaveAttribute("aria-expanded", "false")
+  await expect(back).toHaveAttribute("inert", "")
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     await page.evaluate(() => document.documentElement.clientWidth),
   )
