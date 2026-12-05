@@ -251,6 +251,29 @@ test("a fast Tab into the back while the circle grows ends the reveal at once", 
   expect(now.moving).toBe(0)
 })
 
+test("focus on a back link before the script runs is kept: that card starts open", async ({ page }) => {
+  // Hold the page's scripts until a publication link has keyboard focus.
+  let release!: () => void
+  const held = new Promise<void>(resolve => (release = resolve))
+  await page.route(/\/_next\/static\/.*\.js$/, async route => {
+    await held
+    await route.continue()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const paper = page.locator("#neuroscience-expertise-back a").first()
+  await paper.waitFor()
+  await paper.focus()
+  await expect(paper).toBeFocused()
+  release()
+  await expect(toggle(page, "Cognitive Neuroscience")).toBeVisible()
+  await expect(toggle(page, "Cognitive Neuroscience")).toHaveAttribute("aria-expanded", "true")
+  await expect(back(page, "Cognitive Neuroscience")).not.toHaveAttribute("inert")
+  await expect(paper).toBeFocused()
+  // The other cards start closed as usual.
+  await expect(toggle(page, "Data Science")).toHaveAttribute("aria-expanded", "false")
+  await expect(back(page, "Data Science")).toHaveAttribute("inert", "")
+})
+
 test("a closed card's back is out of the tab order and each card opens on its own", async ({ page }) => {
   await page.goto("/")
   await ready(page)

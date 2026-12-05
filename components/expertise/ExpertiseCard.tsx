@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { TRACK_START, trackSegment, yearsLabel, type Expertise } from "@/lib/data/expertise"
 import { useHydrated } from "@/hooks/useHydrated"
 import styles from "./ExpertiseSection.module.css"
@@ -15,6 +15,14 @@ export default function ExpertiseCard({ expertise, currentYear }: { expertise: E
   const enhanced = useHydrated()
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const backRef = useRef<HTMLDivElement>(null)
+
+  // Runs once, while the page still shows the static layout. If keyboard focus already reached a
+  // link in the back (the script loaded late), the card starts open instead of making that link
+  // inert, so the focus isn't lost.
+  useLayoutEffect(() => {
+    if (backRef.current?.contains(document.activeElement)) setOpen(true)
+  }, [])
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== "Escape" || !open) return
@@ -71,6 +79,7 @@ export default function ExpertiseCard({ expertise, currentYear }: { expertise: E
         <span aria-hidden="true">{open ? "×" : "+"}</span>
       </button>
       <div
+        ref={backRef}
         id={backId}
         className={styles.back}
         role="group"
