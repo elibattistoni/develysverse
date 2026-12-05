@@ -9,7 +9,7 @@
   <style>
     @import url(../../../app/fonts/fonts-woff2.css);
     .eyebrow { font: 400 19px 'Geist Mono', monospace; fill: #ff4d6d; }
-    .headline { font: 800 84px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; fill: #f4f1ec; }
+    .headline { font: 800 80px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; fill: #f4f1ec; }
     .mirror { fill: #14060a; }
     .path { font: 400 17px 'Geist Mono', monospace; fill: #a39e98; }
     .brand { font: 800 30px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; fill: #f4f1ec; }
@@ -17,30 +17,29 @@
     .domain { font: 400 17px 'Geist Mono', monospace; fill: #a39e98; }
   </style>
   <defs>
-    <clipPath id="lens"><circle cx="493" cy="267" r="218" /></clipPath>
+    <clipPath id="lens"><circle cx="475" cy="291" r="210" /></clipPath>
   </defs>
 
   <rect width="1200" height="630" fill="#0d0c0c" />
 
-  <text x="80" y="60" class="eyebrow">Elisa Battistoni · Software Engineer</text>
+  <text x="80" y="56" class="eyebrow">Elisa Battistoni · Software Engineer</text>
 
   <!-- Headline, as in the hero -->
   <g class="headline">
-    <text x="76" y="206">Building software</text>
-    <text x="76" y="296">with a scientist&#8217;s</text>
-    <text x="76" y="386">mindset.</text>
+    <text x="76" y="232">Building software</text>
+    <text x="76" y="318">with a scientist&#8217;s</text>
+    <text x="76" y="404">mindset.</text>
   </g>
 
   <!-- The lens -->
   <g clip-path="url(#lens)">
     <rect width="1200" height="630" fill="#ff4d6d" />
-    <text x="80" y="60" class="eyebrow mirror">Elisa Battistoni · Software Engineer</text>
-    <text x="76" y="296" class="headline mirror">with an engineer&#8217;s</text>
+    <text x="76" y="318" class="headline mirror">with an engineer&#8217;s</text>
   </g>
-  <circle cx="493" cy="267" r="232" fill="none" stroke="#ff4d6d" stroke-opacity="0.6" stroke-width="1.5" />
+  <circle cx="475" cy="291" r="224" fill="none" stroke="#ff4d6d" stroke-opacity="0.6" stroke-width="1.5" />
 
-  <text x="80" y="514" class="path">Cognitive Neuroscience 2010–18 → Data Science 2018–23 → Software Engineering 2021–now</text>
-  <line x1="80" y1="540" x2="1120" y2="540" stroke="#2a2726" stroke-width="1" />
-  <text x="80" y="590" class="brand">develysverse<tspan class="period">.</tspan></text>
-  <text x="1120" y="586" text-anchor="end" class="domain">develysverse.com</text>
+  <text x="80" y="544" class="path">Cognitive Neuroscience 2010–18 → Data Science 2018–23 → Software Engineering 2021–now</text>
+  <line x1="80" y1="564" x2="1120" y2="564" stroke="#2a2726" stroke-width="1" />
+  <text x="80" y="604" class="brand">develysverse<tspan class="period">.</tspan></text>
+  <text x="1120" y="600" text-anchor="end" class="domain">develysverse.com</text>
 </svg>

@@ -22,7 +22,7 @@ const TARGETS = {
       scale: 2,
       // [CSS font shorthand, weight] for every face the SVG uses.
       fonts: [
-        ["800 84px 'Bricolage Grotesque'", 800],
+        ["800 80px 'Bricolage Grotesque'", 800],
         ["400 19px 'Geist Mono'", 400],
       ],
     },
