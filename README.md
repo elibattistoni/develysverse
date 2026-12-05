@@ -65,10 +65,12 @@ design uses and subset to Latin (749 KB → 96 KB), keeping all OpenType feature
 the source commit, range and hashes. The v10 fonts (DM Sans, Inter) stay in
 `docs/design-handoff/assets/fonts/` with the rest of the old handoff.
 
-Design sources that the site doesn't load live outside `public/`: the logos (OKLCH
-originals, hex conversions from `npm run logos:rgb`, muted variants) are in `docs/brand/logo/`,
-the social preview source is `docs/brand/og/og-image.svg` (`npm run og` renders it to
-`public/og-image.png`), and the font subsetting notes are in `docs/brand/fonts/`.
+Design sources that the site doesn't load live outside `public/`: the wordmark SVGs and
+`build_logos.py`, which draws them and the favicon `app/icon.svg` from the site's own font, are
+in `docs/brand/logo/`; the social preview source is `docs/brand/og/og-image.svg`
+(`npm run og` renders it to `public/og-image.png`); `npm run icons` renders `app/icon.svg` to
+the Apple touch icon and the two manifest icons; the font subsetting notes are in
+`docs/brand/fonts/`.
 
 ## Security
 

@@ -240,5 +240,14 @@ that Elisa combines three fields, confidently and without arrogance.
   border, mono 13 px. Without JavaScript the same pill shows the address as selectable
   text. The v10 icons, their tooltips and the section kicker are removed.
 
-**Not yet redesigned.** The social preview image, the logos and the favicon still use the
-v10 colours and fonts; they follow in their own change before the redesign goes live.
+**Brand** (agreed with Elisa while building it; no prototype existed).
+
+- Favicon and app icons: a dark "d" (Bricolage Grotesque 800) inside the red lens disc on
+  `#0d0c0c`, chosen over "d." because it stays recognisable at 16 px in a tab. The glyph is
+  drawn as paths, so the icon needs no font.
+- Wordmark: "develysverse" with the red full stop, exactly as in the header, as path SVGs for
+  dark and light backgrounds. The v10 logos (Space Grotesk, OKLCH colours) are removed.
+- Social preview (1200×630): the mono eyebrow, the three-line hero headline and the lens over
+  line 2, which reads "with an engineer's" in dark text on red. Only that line is mirrored:
+  with all three lines, the half-words at the lens edge were unreadable at thumbnail size.
+  The path line, a hairline, the wordmark and the domain close the card.

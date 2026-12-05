@@ -182,12 +182,60 @@ test("production metadata, original branding and static delivery are internally 
     /user-scalable=no|maximum-scale=1(?:,|$)/,
   )
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
-  const image = await request.get("/og-image.png")
-  expect(image.ok()).toBeTruthy()
-  expect(image.headers()["content-type"]).toBe("image/png")
-  const icon = await request.get("/icon.svg")
+  // Brand files: follow the URLs the page links to (not fixed paths), so a broken link fails too.
+  // A link must point where it is published from: the page's own origin, or the canonical domain for
+  // the social preview (scrapers fetch it from there). The file is then requested from the local
+  // preview server by its path and query.
+  const href = async (selector: string, attribute = "href", origin = new URL(page.url()).origin) => {
+    const value = await page.locator(selector).getAttribute(attribute)
+    expect(value, selector).toBeTruthy()
+    const url = new URL(value as string, page.url())
+    expect(url.origin, selector).toBe(origin)
+    return url.pathname + url.search
+  }
+  const manifestResponse = await request.get(await href('link[rel="manifest"]'))
+  expect(manifestResponse.ok()).toBeTruthy()
+  expect(manifestResponse.headers()["content-type"]).toBe("application/manifest+json")
+  expect((await manifestResponse.json()).icons).toEqual([
+    { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+  ])
+  // Every PNG must be served as a PNG and decode in the browser at its exact size (a truncated or
+  // wrong-sized file fails here, whatever its header or the manifest says).
+  const pngs: [string, number, number][] = [
+    [await href('meta[property="og:image"]', "content", "https://develysverse.com"), 2400, 1260],
+    [await href('link[rel="apple-touch-icon"]'), 180, 180],
+    ["/icons/icon-192.png", 192, 192],
+    ["/icons/icon-512.png", 512, 512],
+  ]
+  for (const [src, width, height] of pngs) {
+    const response = await request.get(src)
+    expect(response.ok(), src).toBeTruthy()
+    expect(response.headers()["content-type"], src).toBe("image/png")
+    const size = await page.evaluate(async url => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight]
+    }, src)
+    expect(size, src).toEqual([width, height])
+  }
+  // The favicon draws its letter as a path: a standalone SVG can't load the site's fonts.
+  const icon = await request.get(await href('link[rel="icon"]'))
   expect(icon.ok()).toBeTruthy()
   expect(icon.headers()["content-type"]).toBe("image/svg+xml")
+  const iconSvg = await icon.text()
+  expect(iconSvg).not.toMatch(/@font-face|@import|url\(/)
+  const parsed = await page.evaluate(text => {
+    const svg = new DOMParser().parseFromString(text, "image/svg+xml")
+    return {
+      valid: svg.documentElement.localName === "svg" && !svg.querySelector("parsererror"),
+      textOrImages: svg.querySelectorAll("text, image, foreignObject").length,
+      longestPath: Math.max(0, ...[...svg.querySelectorAll("path")].map(path => path.getAttribute("d")?.length ?? 0)),
+    }
+  }, iconSvg)
+  expect(parsed).toEqual({ valid: true, textOrImages: 0, longestPath: expect.any(Number) })
+  expect(parsed.longestPath, "the glyph path of the favicon").toBeGreaterThan(200)
   expect((await readFile("out/CNAME", "utf8")).trim()).toBe("develysverse.com")
   for (const selector of ["main", "nav", "footer", "h1"]) await expect(page.locator(selector)).toHaveCount(1)
 })
