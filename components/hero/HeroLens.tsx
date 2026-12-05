@@ -16,6 +16,8 @@ const GLIDE_STEP = 1600
  * - Tapping or clicking a headline word moves the lens onto it.
  * - On touch screens, one slow pass over the headline shortly after load.
  * - Reduced motion: no following and no automatic pass; tapping a word still works.
+ * - Hidden while a header link has keyboard focus (CSS), so it never covers the focus ring,
+ *   and without JavaScript, where it couldn't be moved off the headline.
  *
  * Positions are CSS variables on the stage, so moving the lens never re-renders React.
  * Without JavaScript the lens rests at its default position.
@@ -37,9 +39,10 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     let drag: { id: number; dx: number; dy: number } | null = null
 
     const box = () => stage.getBoundingClientRect()
-    const place = (x: number, y: number) => {
+    // minY keeps the lens centre at least that far down the stage (see onPointerMove).
+    const place = (x: number, y: number, minY = 0) => {
       const { width, height } = box()
-      pending = { x: Math.min(Math.max(x, 0), width), y: Math.min(Math.max(y, 0), height) }
+      pending = { x: Math.min(Math.max(x, 0), width), y: Math.min(Math.max(y, minY), height) }
       if (frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
@@ -76,7 +79,11 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     const onPointerMove = (event: PointerEvent) => {
       if (drag && event.pointerId === drag.id) {
         const s = box()
-        place(event.clientX - s.left - drag.dx, event.clientY - s.top - drag.dy)
+        // The ring takes touches, so a ring dragged over the header would block its links:
+        // keep the whole ring below the header.
+        const header = document.querySelector("header")
+        const minY = header ? header.getBoundingClientRect().bottom - s.top + ring.offsetHeight / 2 : 0
+        place(event.clientX - s.left - drag.dx, event.clientY - s.top - drag.dy, minY)
         return
       }
       if (event.pointerType === "touch" || reducedMotion.matches) return
@@ -93,9 +100,15 @@ export default function HeroLens({ children }: { children: ReactNode }) {
       place(p.x, p.y)
     }
     const onRingDown = (event: PointerEvent) => {
-      stopGlide()
+      // Read the lens where it is drawn now: cancelling the glide would jump to its destination.
       const s = box(),
         c = centre()
+      stopGlide()
+      cancelAnimationFrame(frame)
+      frame = 0
+      pending = null
+      stage.style.setProperty("--x", `${c.x}px`)
+      stage.style.setProperty("--y", `${c.y}px`)
       drag = { id: event.pointerId, dx: event.clientX - s.left - c.x, dy: event.clientY - s.top - c.y }
       ring.setPointerCapture(event.pointerId)
     }
@@ -112,6 +125,14 @@ export default function HeroLens({ children }: { children: ReactNode }) {
       home()
     }
 
+    // Reduced motion switched on during the automatic pass: stop it and go back to rest.
+    const onMotionChange = () => {
+      if (!reducedMotion.matches || timers.length === 0) return
+      stopGlide()
+      home()
+    }
+
+    reducedMotion.addEventListener("change", onMotionChange)
     document.addEventListener("pointermove", onPointerMove, { passive: true })
     document.addEventListener("click", onClick)
     ring.addEventListener("pointerdown", onRingDown)
@@ -143,6 +164,7 @@ export default function HeroLens({ children }: { children: ReactNode }) {
     return () => {
       stopGlide()
       cancelAnimationFrame(frame)
+      reducedMotion.removeEventListener("change", onMotionChange)
       document.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("click", onClick)
       ring.removeEventListener("pointerdown", onRingDown)
