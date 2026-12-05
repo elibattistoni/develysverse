@@ -9,6 +9,8 @@
   font-size: clamp(54px, 8.2vw, 128px);
   line-height: 0.92;
   letter-spacing: -0.05em;
+  /* With enlarged text a long word can be wider than a narrow screen: let it break. */
+  overflow-wrap: anywhere;
 }
 .lead {
   max-width: 54ch;
@@ -46,6 +48,11 @@ button.pill {
 .address {
   -webkit-user-select: text;
   user-select: text;
+}
+/* The global selection colours are the pill's own: invert them so a selection shows. */
+.pill.address::selection {
+  background: var(--on-accent);
+  color: var(--accent);
 }
 .links {
   display: flex;
