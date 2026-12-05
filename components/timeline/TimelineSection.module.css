@@ -142,8 +142,7 @@
   font: 400 12px / 1.4 var(--mono);
 }
 
-/* Narrow screens: the tabs become a horizontal strip above the panel that scrolls sideways.
-   The strip's padding keeps the focus ring inside its scroll area. */
+/* Narrow screens: the tabs become a horizontal strip above the panel that scrolls sideways. */
 @media (max-width: 900px) {
   .journey {
     grid-template-columns: minmax(0, 1fr);
@@ -151,8 +150,6 @@
   }
   .tablist {
     flex-direction: row;
-    margin: -6px;
-    padding: 6px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
     /* Its scrollbar would look like a second year track; the cut-off tab shows there is more. */
@@ -166,8 +163,9 @@
     border-bottom: 2px solid var(--line);
     scroll-snap-align: start;
   }
+  /* Inside the tab: a tab snapped or scrolled flush to the strip's edge would clip an outer ring. */
   .tab:focus-visible {
-    outline-offset: 2px;
+    outline-offset: -4px;
   }
   .tabName {
     font-size: 20px;

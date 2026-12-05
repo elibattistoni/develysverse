@@ -51,10 +51,22 @@ export default function JourneyTabs({
   const span = spans[selected]
 
   // In the strip, keep the selected tab in view: at first ("The Present" is the last one), after
-  // a resize into the strip, and after every selection.
+  // a resize into the strip, after every selection, and when the strip itself gets narrower
+  // (e.g. a phone turned from landscape to portrait, which stays in strip mode).
   useEffect(() => {
     const tab = tabs.current[selected]
-    if (strip && tab) reveal(tab)
+    const list = tab?.parentElement
+    if (!strip || !tab || !list) return
+    reveal(tab)
+    if (typeof ResizeObserver === "undefined") return
+    let width = list.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (list.clientWidth === width) return
+      width = list.clientWidth
+      reveal(tab)
+    })
+    observer.observe(list)
+    return () => observer.disconnect()
   }, [strip, selected])
 
   function select(index: number, focus: boolean) {
@@ -109,6 +121,8 @@ export default function JourneyTabs({
             tabIndex={index === selected ? 0 : -1}
             className={styles.tab}
             onClick={() => select(index, false)}
+            // Selection follows focus however the tab got it (a script, a screen reader).
+            onFocus={() => setSelected(index)}
             onKeyDown={event => onKeyDown(event, index)}
           >
             <span className={styles.tabYear}>{chapter.year}</span>{" "}

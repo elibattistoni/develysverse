@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { CHAPTERS } from "@/lib/data/chapters"
 import { consecutiveSpans, startYear } from "@/lib/timeline"
 import JourneyTabs from "../JourneyTabs"
@@ -65,6 +65,14 @@ test("other keys and shortcuts with a modifier are left to the browser", () => {
     expect(event.defaultPrevented).toBe(false)
     expect(selected()).toBe(tabs[4])
   }
+})
+
+test("a tab that gets focus any other way is selected too", () => {
+  const tabs = renderTabs()
+  act(() => tabs[2].focus())
+  expect(selected()).toBe(tabs[2])
+  expect(screen.getByRole("tabpanel")).toHaveAccessibleName("2018–2021 The Bridge")
+  expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[2]])
 })
 
 test("a click shows that chapter and moves the track's segment to its years", () => {

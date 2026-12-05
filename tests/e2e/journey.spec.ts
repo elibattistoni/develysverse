@@ -159,7 +159,26 @@ test("Journey strip: the selected tab scrolls into view inside the strip, not th
     expect(chosen.x).toBeGreaterThanOrEqual(strip.x - 0.5)
     expect(chosen.x + chosen.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5)
   }
+  // The focus ring is drawn inside the tab, so the strip's edge can't clip it.
+  await expect(tab(page, 0)).toHaveCSS("outline-offset", "-4px")
   await noOverflow(page)
+})
+
+test("Journey strip: the selected tab stays in view when the strip narrows without a reload", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  // At 900px every tab fits; the strip is not scrolled.
+  await open(page, 900)
+  const list = section(page).getByRole("tablist")
+  expect(await list.evaluate(element => element.scrollLeft)).toBe(0)
+  // Like a phone turned to portrait: still the strip, just narrower, focus elsewhere.
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await expect
+    .poll(async () => {
+      const [strip, present] = [await box(list), await box(tab(page, 4))]
+      return present.x >= strip.x - 0.5 && present.x + present.width <= strip.x + strip.width + 0.5
+    })
+    .toBe(true)
+  await expectSelected(page, 4)
 })
 
 test("Journey without JavaScript shows every chapter, without tabs", async ({ browser, baseURL }) => {
