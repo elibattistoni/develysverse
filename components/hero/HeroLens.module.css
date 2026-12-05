@@ -13,6 +13,16 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* A focused header link must stay visible: the lens would paint over it and its focus ring. */
+:global(header):has(:focus-visible) ~ .stage {
+  visibility: hidden;
+}
+/* Without JavaScript the lens can't move, so it would hide part of the headline for good. */
+@media (scripting: none) {
+  .stage {
+    display: none;
+  }
+}
 .copy {
   background: var(--accent);
   color: var(--on-accent);

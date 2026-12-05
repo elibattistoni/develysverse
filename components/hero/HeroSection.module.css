@@ -20,10 +20,11 @@
   letter-spacing: -0.045em;
 }
 /* Each line is its own box that never wraps: the mirror line starts at the same point. */
+/* Lines may wrap: at normal sizes each line fits (tests/e2e/hero.spec.ts), and with enlarged
+   text the headline must reflow instead of being clipped. */
 .line {
   display: block;
   width: fit-content;
-  white-space: nowrap;
 }
 .lede {
   margin: 0;
@@ -91,5 +92,11 @@
   }
   .pathShort {
     display: inline;
+  }
+}
+/* Without JavaScript the lens is hidden (HeroLens.module.css), so its hints are too. */
+@media (scripting: none) {
+  .hint {
+    display: none;
   }
 }
