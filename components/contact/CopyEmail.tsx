@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useHydrated } from "@/hooks/useHydrated"
-import Icon from "@/components/ui/Icon"
-import action from "@/components/ui/IconAction.module.css"
 import styles from "./ContactSection.module.css"
 
 export default function CopyEmail({ email }: { email: string }) {
@@ -40,28 +38,23 @@ export default function CopyEmail({ email }: { email: string }) {
 
   return (
     <>
+      {/* Without JavaScript the same pill shows the address as selectable text, so nothing shifts on hydration. */}
       {hydrated ? (
-        <button type="button" className={action.action} aria-label={`Copy email address: ${email}`} onClick={copy}>
-          <Icon name="mail" />
-          <span className={action.tip} aria-hidden="true">
-            Copy email address
-          </span>
+        <button type="button" className={styles.pill} aria-label={`Copy email address: ${email}`} onClick={copy}>
+          {email}
         </button>
       ) : (
-        <span className={styles.contactAddressFallback}>
-          <Icon name="mail" className={styles.iconBrand} />
-          <span className={styles.contactAddress}>{email}</span>
-        </span>
+        <span className={`${styles.pill} ${styles.address}`}>{email}</span>
       )}
-      <div role="status" className={styles.contactStatus}>
+      <div role="status" className={styles.status}>
         {status === "copied" && (
-          <p className={styles.contactToast}>
+          <p className={styles.toast}>
             Email copied<span className={styles.period}>.</span>
           </p>
         )}
         {status === "failed" && (
-          <p className={styles.contactError}>
-            Automatic copy failed. The address is <span className={styles.contactAddress}>{email}</span>.
+          <p className={styles.error}>
+            Automatic copy failed. The address is <span className={styles.address}>{email}</span>.
           </p>
         )}
       </div>

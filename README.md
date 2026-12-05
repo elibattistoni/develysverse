@@ -38,35 +38,43 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The tests serve `out/` and the retained v10 prototype at `/__reference/` on
-port 4174. Keep the baseline files read-only. New screenshots and traces go to
+Build first (`npm run build`): the tests serve `out/` on port 4174, so the normal preview can
+keep running on port 4173. To run the tests of two worktrees at the same time, give one of them
+another port, e.g. `E2E_PORT=4175 npm run test:e2e`. Screenshots and traces go to
 `test-results/revision-2026-11-20/`, and the HTML report goes to
-`playwright-report/revision-2026-11-20/`. The normal preview can run on port 4173.
+`playwright-report/revision-2026-11-20/`.
 
 ## Design references
 
-Use the [current design specification](docs/design-handoff/2026-11-20/DESIGN_UX_SPECIFICATION.md)
-and the [approved implementation decisions](docs/implementation/design-amendments.md).
-The [design references](docs/design-handoff/README.md) describe the prototype,
-test fixtures, and the source PNGs used to regenerate the Journey and project
-images. Historical reports and review screenshots are archived separately.
+The current design is the "L · Lens" redesign of 5 December 2026, described in the
+[approved implementation decisions](docs/implementation/design-amendments.md) (newer entries
+win). The [v10 design specification](docs/design-handoff/2026-11-20/DESIGN_UX_SPECIFICATION.md)
+still holds where the amendments don't change it (content, accessibility). The
+[design references](docs/design-handoff/README.md) describe the v10 prototype and the source
+PNGs that `node scripts/revision-images.mjs` crops into the two Raycast project screenshots.
+Its QA instructions (v10 screenshots, `/__reference/`, Journey images) are historical: the tests
+now run on the static export only. Historical reports and review screenshots are archived separately.
 
 GitHub Pages configuration and `public/CNAME` are retained. A push to `main`
 triggers deployment; do not push, merge or deploy without Elisa’s separate approval.
 
 ## Font delivery
 
-The original v10 TTFs and their CSS stay unchanged in `docs/design-handoff/assets/fonts/`.
-Production uses WOFF2 derivatives in `public/assets/fonts/` via `fonts-woff2.css`, next to
-the OFL licences. They are subset to the Latin character range (636 KB → 184 KB), keeping
-all OpenType features. `docs/brand/fonts/woff2-manifest.json` records the range, source/output hashes and
-how the result was verified. If the site ever needs other scripts (for example Greek or
-Cyrillic), regenerate them from the TTFs with a wider range.
+The site uses Bricolage Grotesque (headlines), Geist (body) and Geist Mono (labels), all
+self-hosted: the Content Security Policy blocks fonts from other hosts. Production loads
+three variable WOFF2 files from `app/fonts/` (bundled by Next via `fonts-woff2.css`); their OFL
+licences are published from `public/assets/fonts/`. They are built from the google/fonts originals, narrowed to the weights the
+design uses and subset to Latin (749 KB → 96 KB), keeping all OpenType features.
+`docs/brand/fonts/README.md` explains how to rebuild them; `woff2-manifest.json` there records
+the source commit, range and hashes. The v10 fonts (DM Sans, Inter) stay in
+`docs/design-handoff/assets/fonts/` with the rest of the old handoff.
 
-Design sources that the site doesn't load live outside `public/`: the logos (OKLCH
-originals, hex conversions from `npm run logos:rgb`, muted variants) are in `docs/brand/logo/`,
-the social preview source is `docs/brand/og/og-image.svg` (`npm run og` renders it to
-`public/og-image.png`), and the font subsetting notes are in `docs/brand/fonts/`.
+Design sources that the site doesn't load live outside `public/`: the wordmark SVGs and
+`build_logos.py`, which draws them and the favicon `app/icon.svg` from the site's own font, are
+in `docs/brand/logo/`; the social preview source is `docs/brand/og/og-image.svg`
+(`npm run og` renders it to `public/og-image.png`); `npm run icons` renders `app/icon.svg` to
+the Apple touch icon and the two manifest icons; the font subsetting notes are in
+`docs/brand/fonts/`.
 
 ## Security
 
@@ -77,5 +85,5 @@ See [SECURITY.md](SECURITY.md) for how to report a problem privately.
 - **Code:** GNU GPL v3.0, see [LICENSE](LICENSE).
 - **Content:** the texts, photos, images, illustrations and logos are © Elisa Battistoni,
   all rights reserved. They are not covered by the GPL and may not be reused without permission.
-- **Fonts:** DM Sans and Inter keep their own SIL Open Font License, included next to the
-  font files in `public/assets/fonts/`.
+- **Fonts:** Bricolage Grotesque, Geist and Geist Mono keep their own SIL Open Font License,
+  published in `public/assets/fonts/`.

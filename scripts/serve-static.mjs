@@ -3,8 +3,6 @@ import { readFile, stat } from "node:fs/promises"
 import { resolve, extname, sep } from "node:path"
 
 const root = resolve("out")
-const reference = resolve("docs/design-handoff")
-const allowReference = process.env.QA_REFERENCE === "1"
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
@@ -13,7 +11,6 @@ const mime = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
-  ".ttf": "font/ttf",
   ".woff2": "font/woff2",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
@@ -23,11 +20,8 @@ const mime = {
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname)
-    const isReference = allowReference && pathname.startsWith("/__reference/")
-    const base = isReference ? reference : root
-    const relative = isReference ? pathname.slice("/__reference/".length) : pathname.slice(1)
-    let file = resolve(base, relative || "index.html")
-    if (file !== base && !file.startsWith(base + sep)) {
+    let file = resolve(root, pathname.slice(1) || "index.html")
+    if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end()
       return
     }

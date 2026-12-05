@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 2400,
         height: 1260,
-        alt: "develysverse — Elisa Battistoni, Software Engineer — Building software with a scientist's mindset.",
+        alt: "develysverse — Elisa Battistoni, Software Engineer — “Building software with a scientist's mindset.” A red lens over the headline reads “with an engineer's”.",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 
 // Colours the browser UI (for example the mobile address bar) with the site background.
 export const viewport: Viewport = {
-  themeColor: "#090f19",
+  themeColor: "#0d0c0c",
   colorScheme: "dark",
 }
 

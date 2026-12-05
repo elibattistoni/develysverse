@@ -1,27 +1,20 @@
-import { CHAPTERS } from "@/lib/data/chapters"
-import SectionHeading from "@/components/ui/SectionHeading"
-import ChapterCard from "./ChapterCard"
+import { CHAPTERS, JOURNEY_HEADING } from "@/lib/data/chapters"
+import { consecutiveSpans, startYear, yearNow } from "@/lib/timeline"
+import JourneyTabs from "./JourneyTabs"
 import styles from "./TimelineSection.module.css"
 
-export default function TimelineSection({ className }: { className?: string }) {
+export default function TimelineSection({ className }: { className: string }) {
+  // Computed when the static site is built: "now" on the track is the end of the build's year.
+  const spans = consecutiveSpans(
+    CHAPTERS.map(chapter => startYear(chapter.year)),
+    yearNow(),
+  )
   return (
-    <section id="journey" className={className} aria-labelledby="journey-h">
-      <SectionHeading
-        id="journey-h"
-        kicker="03 / The journey"
-        title={
-          <>
-            A <span className={styles.unbroken}>non-linear</span> journey
-          </>
-        }
-        description="From cognitive neuroscience to data science and software engineering, each chapter has shaped how I approach technical problems."
-        fullWidthDescription
-      />
-      <div className={styles.journeyArea}>
-        {CHAPTERS.map(chapter => (
-          <ChapterCard key={chapter.num} chapter={chapter} />
-        ))}
-      </div>
+    <section id="journey" className={`${className} ${styles.section}`} aria-labelledby="journey-h">
+      <h2 id="journey-h" className={styles.heading}>
+        {JOURNEY_HEADING}
+      </h2>
+      <JourneyTabs chapters={CHAPTERS} spans={spans} />
     </section>
   )
 }

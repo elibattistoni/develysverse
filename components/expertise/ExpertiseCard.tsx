@@ -1,92 +1,122 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import type { Expertise } from "@/lib/data/expertise"
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { fieldSpan, yearsLabel, type Expertise } from "@/lib/data/expertise"
+import { TRACK_START } from "@/lib/timeline"
 import { useHydrated } from "@/hooks/useHydrated"
-import Icon from "@/components/ui/Icon"
-import ExpertiseBackBody from "./ExpertiseBackBody"
-import ExpertiseIcon from "./ExpertiseIcon"
 import styles from "./ExpertiseSection.module.css"
 
-export default function ExpertiseCard({ expertise, children }: { expertise: Expertise; children: ReactNode }) {
+/**
+ * A Lens expertise card. The round button opens the red back as a circle growing from the
+ * button. Focus stays on the button, which sits between the two faces in the page order, so
+ * the next Tab goes into the back. The hidden face is inert. Escape closes the back from inside.
+ * Without JavaScript there is no button and the back is shown below the front.
+ */
+export default function ExpertiseCard({ expertise, trackEnd }: { expertise: Expertise; trackEnd: number }) {
   const enhanced = useHydrated()
-  const [showBack, setShowBack] = useState(false)
-  const pendingFocus = useRef(false)
-  const openRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
 
-  function flip(next: boolean) {
-    pendingFocus.current = true
-    setShowBack(next)
+  // Runs once, while the page still shows the static layout. If keyboard focus already reached a
+  // link in the back (the script loaded late), the card starts open instead of making that link
+  // inert, so the focus isn't lost.
+  useLayoutEffect(() => {
+    if (backRef.current?.contains(document.activeElement)) setOpen(true)
+  }, [])
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !open) return
+    event.preventDefault()
+    setOpen(false)
+    // The back becomes inert: give focus back to the button instead of losing it.
+    toggleRef.current?.focus()
   }
 
-  useLayoutEffect(() => {
-    if (!pendingFocus.current) return
-    pendingFocus.current = false
-    // React has made the incoming face non-inert before focus moves. The hidden
-    // face cannot keep a keyboard stop; no transition timeout is needed.
-    if (showBack) {
-      backRef.current
-        ?.querySelector<HTMLElement>("[data-expertise-back-content]")
-        ?.scrollTo({ top: 0, behavior: "instant" })
-      backRef.current?.focus({ preventScroll: true })
-    } else openRef.current?.focus({ preventScroll: true })
-  }, [showBack])
-
-  const titleId = `${expertise.id}-expertise-title`
-  const detailsId = `${expertise.id}-expertise-details`
+  const { id, title, years } = expertise
+  const segment = fieldSpan(years, trackEnd)
+  const titleId = `${id}-expertise-title`
+  const backId = `${id}-expertise-back`
   return (
     <article
-      className={`${styles.expertiseCard} ${expertise.primary ? styles.primary : ""}`}
+      className={styles.card}
       aria-labelledby={titleId}
-      data-flip-ready={enhanced ? "" : undefined}
-      data-flipped={showBack ? "" : undefined}
+      data-primary={expertise.primary ? "" : undefined}
+      data-enhanced={enhanced ? "" : undefined}
+      data-open={open ? "" : undefined}
+      onKeyDown={onKeyDown}
     >
-      <div className={styles.expertiseFlipper}>
-        <div className={`${styles.expertiseFace} ${styles.expertiseFront}`} inert={enhanced && showBack}>
-          {expertise.primary && <span className={styles.primaryLabel}>Primary focus</span>}
-          <div className={styles.expertiseSummary}>
-            <div className={styles.expertiseIcon} aria-hidden="true">
-              <ExpertiseIcon discipline={expertise.id} />
-            </div>
-            <h3 id={titleId}>{expertise.title}</h3>
-            <p className={styles.essentials}>{expertise.essentials}</p>
+      <div className={styles.front} inert={enhanced && open}>
+        <p className={styles.label}>{expertise.label}</p>
+        <h3 id={titleId} className={styles.title}>
+          {title}
+        </h3>
+        <p className={styles.essentials}>{expertise.essentials}</p>
+        <div className={styles.timeline}>
+          <div
+            className={styles.track}
+            aria-hidden="true"
+            style={{ "--left": `${segment.left}%`, "--width": `${segment.width}%` } as CSSProperties}
+          >
+            <span />
           </div>
-          <button
-            ref={openRef}
-            type="button"
-            className={styles.expertiseAction}
-            aria-label={`View details: ${expertise.title}`}
-            aria-controls={detailsId}
-            aria-expanded={showBack}
-            hidden={!enhanced}
-            onClick={() => flip(true)}
-          >
-            <Icon name="details-right" className={styles.iconInline} />
-          </button>
+          <p className={styles.trackLabels}>
+            <span aria-hidden="true">{TRACK_START}</span>
+            <span className={styles.years}>{yearsLabel(years)}</span>
+            <span aria-hidden="true">now</span>
+          </p>
         </div>
-        <div
-          ref={backRef}
-          className={`${styles.expertiseFace} ${styles.expertiseBack}`}
-          id={detailsId}
-          inert={enhanced && !showBack}
-          role="group"
-          aria-label={expertise.title}
-          tabIndex={-1}
-        >
-          <ExpertiseBackBody title={expertise.title}>{children}</ExpertiseBackBody>
-          <button
-            type="button"
-            className={styles.expertiseAction}
-            aria-label={`Back to overview: ${expertise.title}`}
-            hidden={!enhanced}
-            onClick={() => flip(false)}
-          >
-            <Icon name="arrow-left" className={styles.iconInline} />
-            <span className={styles.expertiseIcon} aria-hidden="true">
-              <ExpertiseIcon discipline={expertise.id} />
-            </span>
-          </button>
+      </div>
+      <button
+        ref={toggleRef}
+        type="button"
+        className={styles.toggle}
+        aria-label={`Details: ${title}`}
+        aria-expanded={open}
+        aria-controls={backId}
+        hidden={!enhanced}
+        onClick={() => setOpen(current => !current)}
+      >
+        <span aria-hidden="true">{open ? "×" : "+"}</span>
+      </button>
+      <div
+        ref={backRef}
+        id={backId}
+        className={styles.back}
+        role="group"
+        aria-label={`${title} details`}
+        inert={enhanced && !open}
+        data-dense={expertise.proof.dense ? "" : undefined}
+      >
+        <p className={styles.backLabel}>
+          {title}
+          <br />
+          {[expertise.degree, yearsLabel(years)].filter(Boolean).join(" · ")}
+        </p>
+        <p className={styles.description}>
+          {expertise.backDescription.map((part, index) =>
+            typeof part === "string" ? part : <strong key={index}>{part.strong}</strong>,
+          )}
+        </p>
+        <div className={styles.proof}>
+          <p className={styles.proofHeading}>{expertise.proof.heading}</p>
+          <ul className={styles.proofList}>
+            {expertise.proof.items.map(item => (
+              <li key={item.label}>
+                {!item.href ? (
+                  item.label
+                ) : item.href.startsWith("#") ? (
+                  <a href={item.href}>
+                    {item.label} <span aria-hidden="true">↑</span>
+                  </a>
+                ) : (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.label} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </article>
