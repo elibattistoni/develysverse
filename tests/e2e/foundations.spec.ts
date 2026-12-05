@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
-import { readFile } from "node:fs/promises"
+import { readFile, readdir } from "node:fs/promises"
 
 // L · Lens foundations (design amendment of 5 December 2026): container, header, footer,
 // tokens and self-hosted fonts.
@@ -69,6 +69,21 @@ for (const width of widths) {
       // Touch targets stay at least 44px high.
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }
+    // The page clips horizontal overflow, so "no horizontal scroll" alone can't catch a link
+    // pushed off screen: every nav and footer link must fit inside the viewport.
+    const footerLink = page.getByRole("contentinfo").getByRole("link", { name: "Back to top" })
+    for (const link of [...(await nav.getByRole("link").all()), footerLink]) {
+      const box = (await link.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(clientWidth)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+    }
+    // Narrow screens: the four links wrap onto their own row below the wordmark.
+    if (width <= 390) {
+      const brand = (await nav.getByRole("link", { name: "develysverse home" }).boundingBox())!
+      const work = (await nav.getByRole("link", { name: "Work" }).boundingBox())!
+      expect(work.y).toBeGreaterThanOrEqual(brand.y + brand.height - 1)
+    }
     await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("href", "#projects")
     expect(await firstFamily(nav.getByRole("link", { name: "Work" }))).toBe("Geist Mono")
     expect(await firstFamily(nav.getByRole("link", { name: "develysverse home" }))).toBe("Bricolage Grotesque")
@@ -92,11 +107,18 @@ test("keyboard skip link, anchor navigation, red focus and reduced motion", asyn
   await page.keyboard.press(info.project.name === "webkit" ? "Alt+Tab" : "Tab")
   const skip = page.getByRole("link", { name: "Skip to content" })
   await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
   await expect(skip).toHaveCSS("background-color", RED)
+  // The ring is light on the red pill (a red ring would vanish there).
+  await expect(skip).toHaveCSS("outline-style", "solid")
+  await expect(skip).toHaveCSS("outline-width", "2px")
+  await expect(skip).toHaveCSS("outline-color", "rgb(244, 241, 236)")
   await page.keyboard.press("Enter")
   await expect(page.getByRole("main")).toBeFocused()
   const work = page.getByRole("link", { name: "Work", exact: true })
   await work.focus()
+  await expect(work).toHaveCSS("outline-style", "solid")
+  await expect(work).toHaveCSS("outline-width", "2px")
   await expect(work).toHaveCSS("outline-color", RED)
   await expect(work).toHaveCSS("color", RED)
   await page.screenshot({ path: info.outputPath("navigation-focus.png") })
@@ -105,6 +127,21 @@ test("keyboard skip link, anchor navigation, red focus and reduced motion", asyn
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto")
   await expect(work).toHaveCSS("transition-duration", "0s")
+})
+
+test("Back to top and the wordmark bring the header back into view", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    for (const name of ["Back to top", "develysverse home"]) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await page.getByRole("link", { name }).click()
+      await expect(page).toHaveURL(/#top$/)
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+      await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 })
+    }
+  }
 })
 
 test("static navigation works without JavaScript", async ({ browser }) => {
@@ -118,25 +155,39 @@ test("static navigation works without JavaScript", async ({ browser }) => {
   await context.close()
 })
 
-// Deployed fonts must be the ones recorded in docs/brand/fonts/woff2-manifest.json, with their
-// licences next to them; the old v10 handoff in docs/design-handoff/ stays byte-identical.
-test("fonts match the manifest, licences are served, the v10 handoff is unchanged", async ({ page, request }) => {
+// The fonts the browser loads (Next bundles them into /_next/static/media/) must be the ones
+// recorded in docs/brand/fonts/woff2-manifest.json, with their licences published; no unused
+// font copies in public/. The old v10 handoff in docs/design-handoff/ stays byte-identical.
+test("loaded fonts match the manifest, licences are served, the v10 handoff is unchanged", async ({
+  page,
+  request,
+}) => {
   const fonts = JSON.parse(await readFile("docs/brand/fonts/woff2-manifest.json", "utf8")) as {
     fonts: { target: string; targetSha256: string }[]
   }
   expect(fonts.fonts).toHaveLength(3)
-  for (const font of fonts.fonts) {
-    const response = await request.get(`/assets/fonts/${font.target}`)
-    expect(response.ok()).toBeTruthy()
-    expect(digest(await response.body())).toBe(font.targetSha256)
-  }
+  await page.goto("/")
+  await fontsReady(page)
+  const loaded = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map(entry => entry.name)
+      .filter(name => name.endsWith(".woff2")),
+  )
+  expect(loaded).toHaveLength(3)
+  const hashes = await Promise.all(
+    loaded.map(async url => {
+      const response = await request.get(url)
+      expect(response.ok()).toBeTruthy()
+      return digest(await response.body())
+    }),
+  )
+  expect(hashes.sort()).toEqual(fonts.fonts.map(font => font.targetSha256).sort())
+  expect((await readdir("public", { recursive: true })).filter(file => /\.(woff2?|ttf|otf)$/.test(file))).toEqual([])
   for (const family of ["Bricolage-Grotesque", "Geist", "Geist-Mono"]) {
     const response = await request.get(`/assets/fonts/${family}-OFL.txt`)
     expect(response.ok()).toBeTruthy()
     expect(await response.text()).toContain("SIL OPEN FONT LICENSE Version 1.1")
-  }
-  for (const old of ["DM-Sans-800-3.woff2", "Inter-400-4.woff2"]) {
-    expect(existsSync(`public/assets/fonts/${old}`)).toBe(false)
   }
 
   const handoff = JSON.parse(await readFile("docs/design-handoff/assets/manifest.json", "utf8")) as {
@@ -153,7 +204,6 @@ test("fonts match the manifest, licences are served, the v10 handoff is unchange
     expect(digest(await response.body())).toBe(expected)
   }
 
-  await page.goto("/")
   expect(
     await page.evaluate(async () => {
       await Promise.all([...document.fonts].map(face => face.load()))
