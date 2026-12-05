@@ -151,13 +151,22 @@ test("Journey strip: the selected tab scrolls into view inside the strip, not th
   await open(page, 320)
   const list = section(page).getByRole("tablist")
   expect(await list.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
-  for (const index of [0, 4, 0]) {
-    await tab(page, index).focus()
-    await page.keyboard.press(index === 0 ? "Home" : "End")
+  // Start on the selected tab; from there only the keys move the selection.
+  await tab(page, 4).focus()
+  await expectSelected(page, 4)
+  const scroll = await page.evaluate(() => window.scrollY)
+  for (const [key, index] of [
+    ["Home", 0],
+    ["End", 4],
+    ["Home", 0],
+  ] as const) {
+    await page.keyboard.press(key)
     await expectSelected(page, index)
+    await expect(tab(page, index)).toBeFocused()
     const [strip, chosen] = [await box(list), await box(tab(page, index))]
     expect(chosen.x).toBeGreaterThanOrEqual(strip.x - 0.5)
     expect(chosen.x + chosen.width).toBeLessThanOrEqual(strip.x + strip.width + 0.5)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
   }
   // The focus ring is drawn inside the tab, so the strip's edge can't clip it.
   await expect(tab(page, 0)).toHaveCSS("outline-offset", "-4px")
