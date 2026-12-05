@@ -162,6 +162,14 @@ that Elisa combines three fields, confidently and without arrogance.
   Brenta Wild Race (last). The list scales to more projects; ClueDiff and Hourglass follow
   in a later change, once their texts, links and screenshots exist.
 - Touch and narrow screens: no hover preview; each row shows its own image.
+- Details agreed while building it (5 December 2026): "touch and narrow" means up to 900 px
+  or any screen without hover (`(hover: none)`), so a tablet in landscape gets the row images
+  too. The title link covers the row through a `::after` layer, and the secondary links sit
+  above it, so links are never nested; the focus ring goes round the whole row. The preview is
+  `aria-hidden` (it repeats the active row), and the row images carry the alt text. Categories
+  are in sentence case. Main links: Notion Dashboard the live demo, Color Palette Manager the
+  Raycast store, Color Picker the pull request (it is a contribution), Brenta Wild Race the
+  website; secondary links "Pull request", "Raycast store" and "Code".
 
 **Expertise.**
 
