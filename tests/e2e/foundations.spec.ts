@@ -81,8 +81,10 @@ for (const width of widths) {
     // Narrow screens: the four links wrap onto their own row below the wordmark.
     if (width <= 390) {
       const brand = (await nav.getByRole("link", { name: "develysverse home" }).boundingBox())!
-      const work = (await nav.getByRole("link", { name: "Work" }).boundingBox())!
-      expect(work.y).toBeGreaterThanOrEqual(brand.y + brand.height - 1)
+      for (const name of ["Work", "Expertise", "Journey", "Contact"]) {
+        const link = (await nav.getByRole("link", { name, exact: true }).boundingBox())!
+        expect(link.y, name).toBeGreaterThanOrEqual(brand.y + brand.height - 1)
+      }
     }
     await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("href", "#projects")
     expect(await firstFamily(nav.getByRole("link", { name: "Work" }))).toBe("Geist Mono")
@@ -133,14 +135,20 @@ test("Back to top and the wordmark bring the header back into view", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" })
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
+    // Back to top: from the bottom of the page, the header comes fully into view.
     await page.goto("/")
-    for (const name of ["Back to top", "develysverse home"]) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-      await page.getByRole("link", { name }).click()
-      await expect(page).toHaveURL(/#top$/)
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-      await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 })
-    }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.getByRole("link", { name: "Back to top" }).click()
+    await expect(page).toHaveURL(/#top$/)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 })
+    // The wordmark: start from another fragment, so the check proves the click changed it.
+    await page.goto("/#projects")
+    const wordmark = page.getByRole("link", { name: "develysverse home" })
+    await expect(wordmark).toHaveAttribute("href", "#top")
+    await wordmark.click()
+    await expect(page).toHaveURL(/#top$/)
+    await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 })
   }
 })
 
