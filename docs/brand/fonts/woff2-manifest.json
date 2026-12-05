@@ -8,7 +8,7 @@
       "Geist.ttf": "ofl/geist/Geist[wght].ttf",
       "GeistMono.ttf": "ofl/geistmono/GeistMono[wght].ttf"
     },
-    "licences": "OFL.txt from the same folders, copied to public/assets/fonts/ as Bricolage-Grotesque-OFL.txt, Geist-OFL.txt and Geist-Mono-OFL.txt. No Reserved Font Name, so the subset files keep the family names."
+    "licences": "OFL.txt from the same folders, published from public/assets/fonts/ as Bricolage-Grotesque-OFL.txt, Geist-OFL.txt and Geist-Mono-OFL.txt. No Reserved Font Name, so the subset files keep the family names."
   },
   "subset": "Latin plus arrows: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD. Kept: all tables, hinting, OpenType layout features, name records, glyph names, OS/2 Unicode and code-page ranges.",
   "notes": "Bricolage Grotesque has no U+2197 (↗): keep that arrow out of display text. Builds are reproducible (byte-identical output from the same sources).",

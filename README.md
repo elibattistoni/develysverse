@@ -58,8 +58,8 @@ triggers deployment; do not push, merge or deploy without Elisa’s separate app
 
 The site uses Bricolage Grotesque (headlines), Geist (body) and Geist Mono (labels), all
 self-hosted: the Content Security Policy blocks fonts from other hosts. Production loads
-three variable WOFF2 files from `public/assets/fonts/` via `fonts-woff2.css`, next to their
-OFL licences. They are built from the google/fonts originals, narrowed to the weights the
+three variable WOFF2 files from `app/fonts/` (bundled by Next via `fonts-woff2.css`); their OFL
+licences are published from `public/assets/fonts/`. They are built from the google/fonts originals, narrowed to the weights the
 design uses and subset to Latin (749 KB → 96 KB), keeping all OpenType features.
 `docs/brand/fonts/README.md` explains how to rebuild them; `woff2-manifest.json` there records
 the source commit, range and hashes. The v10 fonts (DM Sans, Inter) stay in
@@ -80,4 +80,4 @@ See [SECURITY.md](SECURITY.md) for how to report a problem privately.
 - **Content:** the texts, photos, images, illustrations and logos are © Elisa Battistoni,
   all rights reserved. They are not covered by the GPL and may not be reused without permission.
 - **Fonts:** Bricolage Grotesque, Geist and Geist Mono keep their own SIL Open Font License,
-  included next to the font files in `public/assets/fonts/`.
+  published in `public/assets/fonts/`.
