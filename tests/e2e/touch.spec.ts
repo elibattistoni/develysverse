@@ -257,15 +257,20 @@ test("constellation touch rotates horizontally while vertical gestures scroll th
   )
 })
 
-test("Journey touch disclosures retain multiple chapters and Contact copy is tappable", async ({ page }) => {
+test("Journey chapter tabs switch on tap and Contact copy is tappable", async ({ page }) => {
   await page.goto("/")
   await page.evaluate(() => document.fonts.ready)
-  const summaries = page.locator("#journey summary")
-  await summaries.first().tap()
-  await summaries.nth(2).tap()
-  await expect(page.locator("#journey details[open]")).toHaveCount(3)
-  await summaries.first().tap()
-  await expect(page.locator("#journey details[open]")).toHaveCount(2)
+  const tabs = page.locator("#journey [role=tab]")
+  const panel = page.locator("#journey [role=tabpanel]:visible")
+  await expect(tabs.last()).toHaveAttribute("aria-selected", "true")
+  await tabs.first().tap()
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+  // The tapped tab looks selected (white name), not hovered (red): no sticky hover on touch.
+  await expect(tabs.first().locator("span").last()).toHaveCSS("color", "rgb(244, 241, 236)")
+  await expect(panel).toHaveCount(1)
+  await expect(panel.getByRole("heading")).toHaveText("Cognitive Science")
+  await tabs.nth(2).tap()
+  await expect(panel.getByRole("heading")).toHaveText("Data Scientist")
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
