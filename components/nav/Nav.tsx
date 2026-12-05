@@ -1,7 +1,7 @@
 import styles from "./Nav.module.css"
 
 const NAV_ITEMS = [
-  { label: "Projects", id: "projects" },
+  { label: "Work", id: "projects" },
   { label: "Expertise", id: "expertise" },
   { label: "Journey", id: "journey" },
   { label: "Contact", id: "contact" },

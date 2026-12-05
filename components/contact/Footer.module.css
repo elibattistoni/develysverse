@@ -1,0 +1,23 @@
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 96px;
+  padding-block: 8px 44px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 11px var(--mono);
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.footer a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
