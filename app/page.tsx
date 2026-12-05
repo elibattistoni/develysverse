@@ -1,4 +1,5 @@
 import ExpertiseSection from "@/components/expertise/ExpertiseSection"
+import HeroLens from "@/components/hero/HeroLens"
 import HeroSection from "@/components/hero/HeroSection"
 import ProjectsSection from "@/components/projects/ProjectsSection"
 import Nav from "@/components/nav/Nav"
@@ -23,6 +24,11 @@ export default function Home() {
         <ContactSection className={`${styles.section} site-container`} />
       </main>
       <Footer />
+      {/* The lens copy of the header and hero, drawn on top of them; decorative only. */}
+      <HeroLens>
+        <Nav decorative />
+        <HeroSection mirror />
+      </HeroLens>
       <IconTooltips />
     </div>
   )

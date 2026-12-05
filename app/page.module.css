@@ -1,4 +1,6 @@
 .app {
+  /* HeroLens is positioned from the top of the page. */
+  position: relative;
   isolation: isolate;
   overflow: clip;
   background: var(--bg);
