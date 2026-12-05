@@ -129,7 +129,8 @@ test("enlarged text at 320px keeps Selected work and Expertise inside the screen
   await page.goto("/")
   await ready(page)
   for (const title of disciplines) await page.getByRole("button", { name: `Details: ${title}`, exact: true }).click()
-  // The page wrapper clips overflow, so the page never gets wider: check each element's box instead.
+  // The page wrapper clips overflow, so the page never gets wider: check each element's box and the
+  // boxes of its text lines (a word can spill out of a box that itself stays inside the screen).
   await page.evaluate(() => {
     const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
     const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
@@ -140,8 +141,11 @@ test("enlarged text at 320px keeps Selected work and Expertise inside the screen
     const width = document.documentElement.clientWidth
     return [...document.querySelectorAll<HTMLElement>(":is(#projects, #expertise) :is(h2, h3, p, a, li, strong)")]
       .filter(element => {
-        const box = element.getBoundingClientRect()
-        return box.width > 0 && (box.left < -1 || box.right > width + 1)
+        const text = document.createRange()
+        text.selectNodeContents(element)
+        return [element.getBoundingClientRect(), ...text.getClientRects()].some(
+          box => box.width > 0 && (box.left < -1 || box.right > width + 1),
+        )
       })
       .map(element => `${element.tagName} ${element.textContent?.slice(0, 40)}`)
   })
