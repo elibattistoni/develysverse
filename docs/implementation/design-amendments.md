@@ -156,7 +156,7 @@ that Elisa combines three fields, confidently and without arrogance.
   moves on hover. The title is the project's main link and covers the whole row; further
   links (code, pull request) are small mono links under the description. The row under the
   pointer or with keyboard focus gets a red title.
-- Right (5 of 12): a sticky 16:11 preview frame showing the active row's image with a
+- Right (5 of 12): a sticky 16:10 preview frame showing the active row's image with a
   0.35 s cross-fade, and a mono caption "NN · Title". The first row is active at first.
 - No project is featured. Order: Notion Dashboard, Color Palette Manager, Color Picker,
   Brenta Wild Race (last). The list scales to more projects; ClueDiff and Hourglass follow
@@ -169,7 +169,9 @@ that Elisa combines three fields, confidently and without arrogance.
   `aria-hidden` (it repeats the active row), and the row images carry the alt text. Categories
   are in sentence case. Main links: Notion Dashboard the live demo, Color Palette Manager the
   Raycast store, Color Picker the pull request (it is a contribution), Brenta Wild Race the
-  website; secondary links "Pull request", "Raycast store" and "Code".
+  website; secondary links "Pull request", "Raycast store" and "Code". The preview frame is
+  16:10, the screenshots' own ratio, so none is cropped (the prototype's 16:11 frame cut about
+  4.5 % off each side).
 
 **Expertise.**
 

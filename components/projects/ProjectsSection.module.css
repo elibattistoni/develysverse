@@ -141,14 +141,15 @@
   top: 32px;
   /* In a short window the frame and caption still fit below the sticky offset (frame at most
      the window height minus 96px; the ratio sets the width). */
-  width: min(100%, calc((100svh - 96px) * 16 / 11));
+  width: min(100%, calc((100svh - 96px) * 16 / 10));
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .frame {
   position: relative;
-  aspect-ratio: 16 / 11;
+  /* The screenshots' own ratio, so none is cropped. */
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--surface);
