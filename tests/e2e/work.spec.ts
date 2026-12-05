@@ -49,7 +49,7 @@ async function ready(page: Page) {
     await Promise.all(
       [...document.querySelectorAll<HTMLImageElement>("#projects img")].map(image => {
         image.loading = "eager"
-        return image.decode().catch(() => {})
+        return image.decode()
       }),
     )
   })
@@ -118,18 +118,26 @@ for (const width of [320, 390, 900, 901, 1440]) {
   })
 }
 
-test("narrow screens don't download the hidden preview images", async ({ page }) => {
-  const requested: string[] = []
-  page.on("request", request => requested.push(new URL(request.url()).pathname))
-  await page.setViewportSize({ width: 390, height: 900 })
-  await page.goto("/")
-  const lastImage = rows(page).last().getByRole("img", { name: /.+/ })
-  await lastImage.scrollIntoViewIfNeeded()
-  await expect.poll(() => lastImage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
-  // Below 800px the Brenta Wild Race row uses its mobile image: only the preview uses the desktop one.
-  expect(requested.filter(path => path.endsWith("/project-brenta-mobile.webp"))).toHaveLength(1)
-  expect(requested.filter(path => path.endsWith("/project-brenta-desktop.webp"))).toEqual([])
-})
+for (const javaScriptEnabled of [true, false]) {
+  test(`narrow screens don't download the hidden preview images (JavaScript ${javaScriptEnabled ? "on" : "off"})`, async ({
+    browser,
+    baseURL,
+  }) => {
+    // Without JavaScript the browser ignores loading="lazy": row and preview must ask for the same files.
+    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 390, height: 900 } })
+    const page = await context.newPage()
+    const requested: string[] = []
+    page.on("request", request => requested.push(new URL(request.url()).pathname))
+    await page.goto(`${baseURL}/`)
+    const lastImage = rows(page).last().getByRole("img", { name: /.+/ })
+    await lastImage.scrollIntoViewIfNeeded()
+    await expect.poll(() => lastImage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    // Below 800px the Brenta Wild Race row uses its mobile image: only a stray preview would fetch the desktop one.
+    expect(requested.filter(path => path.endsWith("/project-brenta-mobile.webp")).length).toBeGreaterThan(0)
+    expect(requested.filter(path => path.endsWith("/project-brenta-desktop.webp"))).toEqual([])
+    await context.close()
+  })
+}
 
 test("hover and keyboard focus drive the preview, with a red title and a cross-fade", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -144,6 +152,9 @@ test("hover and keyboard focus drive the preview, with a red title and a cross-f
 
   await rows(page).nth(2).hover()
   await expect(caption(page)).toHaveText("03 · Color Picker")
+  expect(await activeImage(page).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(activeImage(page)).toHaveCSS("opacity", "1")
+  await expect(preview(page).locator("img").first()).toHaveCSS("opacity", "0")
   await expect(activeImage(page)).toHaveAttribute("src", /project-picker-v12\.webp$/)
   await expect(rows(page).nth(2).getByRole("heading")).toHaveCSS("color", RED)
   await expect(rows(page).nth(0).getByRole("heading")).not.toHaveCSS("color", RED)
@@ -210,16 +221,20 @@ test("the whole row opens the title link; a secondary link opens its own page", 
   expect(await opened(() => row.getByRole("link", { name: "Pull request" }).click())).toBe(ORDER[1].links[0][1])
 })
 
-test("the preview stays in view while the list scrolls", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 700 })
-  await page.goto("/")
-  await rows(page).last().scrollIntoViewIfNeeded()
-  await rows(page).last().hover()
-  await expect(caption(page)).toHaveText("04 · Brenta Wild Race")
-  await expect(preview(page)).toBeInViewport({ ratio: 1 })
-})
+for (const height of [700, 300]) {
+  test(`the preview stays fully in view while the list scrolls (window ${height}px tall)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height })
+    await page.goto("/")
+    for (const index of [1, ORDER.length - 1]) {
+      await rows(page).nth(index).scrollIntoViewIfNeeded()
+      await rows(page).nth(index).hover()
+      await expect(caption(page)).toHaveText(`0${index + 1} · ${ORDER[index].title}`)
+      await expect(preview(page)).toBeInViewport({ ratio: 1 })
+    }
+  })
+}
 
-test("reduced motion: no cross-fade and no arrow movement", async ({ page }) => {
+test("reduced motion: no cross-fade and no arrow animation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
