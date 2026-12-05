@@ -183,10 +183,15 @@ test("production metadata, original branding and static delivery are internally 
   )
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
   // Brand files: follow the URLs the page links to (not fixed paths), so a broken link fails too.
-  const href = async (selector: string, attribute = "href") => {
+  // A link must point where it is published from: the page's own origin, or the canonical domain for
+  // the social preview (scrapers fetch it from there). The file is then requested from the local
+  // preview server by its path and query.
+  const href = async (selector: string, attribute = "href", origin = new URL(page.url()).origin) => {
     const value = await page.locator(selector).getAttribute(attribute)
     expect(value, selector).toBeTruthy()
-    return new URL(value as string, page.url()).pathname
+    const url = new URL(value as string, page.url())
+    expect(url.origin, selector).toBe(origin)
+    return url.pathname + url.search
   }
   const manifestResponse = await request.get(await href('link[rel="manifest"]'))
   expect(manifestResponse.ok()).toBeTruthy()
@@ -198,7 +203,7 @@ test("production metadata, original branding and static delivery are internally 
   // Every PNG must be served as a PNG and decode in the browser at its exact size (a truncated or
   // wrong-sized file fails here, whatever its header or the manifest says).
   const pngs: [string, number, number][] = [
-    [await href('meta[property="og:image"]', "content"), 2400, 1260],
+    [await href('meta[property="og:image"]', "content", "https://develysverse.com"), 2400, 1260],
     [await href('link[rel="apple-touch-icon"]'), 180, 180],
     ["/icons/icon-192.png", 192, 192],
     ["/icons/icon-512.png", 512, 512],
