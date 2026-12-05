@@ -253,3 +253,22 @@ that Elisa combines three fields, confidently and without arrogance.
   line 2, which reads "with an engineer's" in dark text on red. Only that line is mirrored:
   with all three lines, the half-words at the lens edge were unreadable at thumbnail size.
   The path line, a hairline, the wordmark and the domain close the card.
+
+## 5 December 2026 — Hero subtitle, Scorcio, ClueDiff and Hourglass
+
+- **Hero subtitle.** "I spent years measuring where people look. Now I build the interfaces
+  they look at." read as frontend-only. It becomes "Years of research on visual perception and
+  attention taught me how people read a screen. Now I build what’s on it, end to end, and what
+  runs behind it." The first sentence stays, so the meta description and the social preview
+  don't change.
+- **Scorcio.** The Notion Dashboard project is renamed Scorcio (title, id, alt text). Link,
+  description and screenshot stay for now; the image file keeps its old name.
+- **Two more projects.** Selected work lists six projects, newest first: ClueDiff, Hourglass,
+  Scorcio, Color Palette Manager, Color Picker, Brenta Wild Race. ClueDiff and Hourglass link
+  to their product pages, with "Code" to their public repositories. Their screenshots are
+  the top of each product page at 1200 × 750 in dark mode, captured with Playwright and
+  converted to WebP with `sharp` (no metadata).
+- **Secondary link names.** With three "Code" links, each secondary link adds its project's
+  name for screen readers only ("Code for ClueDiff", "Pull request for Color Palette Manager");
+  the visible text stays short. ClueDiff's "ask why" is planned, so its description says it
+  comes next.
