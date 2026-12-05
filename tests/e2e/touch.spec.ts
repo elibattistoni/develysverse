@@ -181,26 +181,34 @@ test("touch: a width change during a drag ends the drag and puts the lens back a
   expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
 })
 
-test("native horizontal carousel swipe", async ({ page, context }) => {
+test("touch: Selected work has no preview, each row shows its image, a tap opens the project", async ({
+  page,
+  context,
+}) => {
+  await context.route(/^https:\/\//, route => route.fulfill({ contentType: "text/html", body: "<title>stub</title>" }))
   await page.goto("/")
-  await page.evaluate(() => document.fonts.ready)
-  const rail = page.locator("#projectRail")
-  await rail.scrollIntoViewIfNeeded()
-  await expect(page.getByRole("button", { name: "Scroll projects right" })).toBeVisible()
-  const box = (await rail.boundingBox())!
-  const client = await context.newCDPSession(page)
-  const y = box.y + Math.min(box.height / 2, 160)
-  const x = Math.min(box.x + box.width - 30, page.viewportSize()!.width - 30)
-  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] })
-  for (let step = 1; step <= 8; step++) {
-    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - step * 30, y }] })
-    await page.evaluate(() => new Promise(requestAnimationFrame))
+  const section = page.locator("#projects")
+  const rows = section.getByRole("listitem")
+  const preview = section.locator("[aria-hidden='true']").filter({ has: page.locator("img") })
+  // A wide touch screen (tablet in landscape) has no hover either: still no preview.
+  for (const width of [412, 1180]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(preview).toBeHidden()
+    for (const row of await rows.all()) await expect(row.getByRole("img", { name: /.+/ })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
+      false,
+    )
   }
-  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-  await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
-    false,
-  )
+  await page.setViewportSize({ width: 412, height: 900 })
+  const image = rows.first().getByRole("img", { name: /.+/ })
+  await image.scrollIntoViewIfNeeded()
+  // The row's link covers the image, so tap the point rather than the element.
+  const box = (await image.boundingBox())!
+  const popup = context.waitForEvent("page")
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  const tab = await popup
+  await tab.waitForLoadState()
+  expect(tab.url()).toBe("https://notion-dashboard-demo.develysverse.com/")
 })
 
 test("constellation touch rotates horizontally while vertical gestures scroll the page", async ({ page, context }) => {
