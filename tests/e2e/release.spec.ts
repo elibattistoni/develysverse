@@ -182,12 +182,31 @@ test("production metadata, original branding and static delivery are internally 
     /user-scalable=no|maximum-scale=1(?:,|$)/,
   )
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
-  const image = await request.get("/og-image.png")
-  expect(image.ok()).toBeTruthy()
-  expect(image.headers()["content-type"]).toBe("image/png")
+  // Every brand image the page or the manifest points to is served, as a PNG of the size declared
+  // (the width and height sit at bytes 16-23 of the PNG header).
+  const appleIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href")
+  const manifest = await (await request.get("/manifest.webmanifest")).json()
+  const pngs: [string, number, number][] = [
+    ["/og-image.png", 2400, 1260],
+    [appleIcon ?? "missing apple-touch-icon link", 180, 180],
+    ...manifest.icons.map(({ src, sizes }: { src: string; sizes: string }) => {
+      const [width, height] = sizes.split("x").map(Number)
+      return [src, width, height] as [string, number, number]
+    }),
+  ]
+  expect(pngs.map(([src]) => src)).toEqual(expect.arrayContaining(["/icons/icon-192.png", "/icons/icon-512.png"]))
+  for (const [src, width, height] of pngs) {
+    const response = await request.get(src)
+    expect(response.ok(), src).toBeTruthy()
+    expect(response.headers()["content-type"], src).toBe("image/png")
+    const body = await response.body()
+    expect([body.readUInt32BE(16), body.readUInt32BE(20)], src).toEqual([width, height])
+  }
   const icon = await request.get("/icon.svg")
   expect(icon.ok()).toBeTruthy()
   expect(icon.headers()["content-type"]).toBe("image/svg+xml")
+  // The favicon draws its letter as paths: a standalone SVG can't load the site's fonts.
+  expect(await icon.text()).not.toMatch(/<text|@font-face|@import/)
   expect((await readFile("out/CNAME", "utf8")).trim()).toBe("develysverse.com")
   for (const selector of ["main", "nav", "footer", "h1"]) await expect(page.locator(selector)).toHaveCount(1)
 })
