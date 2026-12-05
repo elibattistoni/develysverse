@@ -38,18 +38,21 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The tests serve `out/` and the retained v10 prototype at `/__reference/` on
-port 4174. Keep the baseline files read-only. New screenshots and traces go to
+Build first (`npm run build`): the tests serve `out/` on port 4174, so the normal preview can
+keep running on port 4173. To run the tests of two worktrees at the same time, give one of them
+another port, e.g. `E2E_PORT=4175 npm run test:e2e`. Screenshots and traces go to
 `test-results/revision-2026-11-20/`, and the HTML report goes to
-`playwright-report/revision-2026-11-20/`. The normal preview can run on port 4173.
+`playwright-report/revision-2026-11-20/`.
 
 ## Design references
 
-Use the [current design specification](docs/design-handoff/2026-11-20/DESIGN_UX_SPECIFICATION.md)
-and the [approved implementation decisions](docs/implementation/design-amendments.md).
-The [design references](docs/design-handoff/README.md) describe the prototype,
-test fixtures, and the source PNGs used to regenerate the Journey and project
-images. Historical reports and review screenshots are archived separately.
+The current design is the "L · Lens" redesign of 5 December 2026, described in the
+[approved implementation decisions](docs/implementation/design-amendments.md) (newer entries
+win). The [v10 design specification](docs/design-handoff/2026-11-20/DESIGN_UX_SPECIFICATION.md)
+still holds where the amendments don't change it (content, accessibility). The
+[design references](docs/design-handoff/README.md) describe the v10 prototype and the source
+PNGs that `node scripts/revision-images.mjs` crops into the two Raycast project screenshots.
+Historical reports and review screenshots are archived separately.
 
 GitHub Pages configuration and `public/CNAME` are retained. A push to `main`
 triggers deployment; do not push, merge or deploy without Elisa’s separate approval.
