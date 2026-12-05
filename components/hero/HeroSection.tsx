@@ -5,7 +5,7 @@ import styles from "./HeroSection.module.css"
 
 export default function HeroSection() {
   return (
-    <section id="top" className={`${styles.hero} site-container`} aria-labelledby="hero-headline">
+    <section className={`${styles.hero} site-container`} aria-labelledby="hero-headline">
       <div className={styles.heroText}>
         <div className={styles.eyebrow}>Elisa Battistoni</div>
         <h1 id="hero-headline">
