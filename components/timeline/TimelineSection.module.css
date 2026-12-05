@@ -1,224 +1,200 @@
-.journeyArea {
-  --year-width: 105px;
-  --summary-gap: 20px;
-  position: relative;
-  display: grid;
-  gap: 22px;
-  margin-top: 40px;
-  padding-left: 56px;
-}
-.journeyArea::before {
-  content: "";
-  position: absolute;
-  top: 39px;
-  bottom: 40px;
-  left: 20px;
-  width: 1px;
-  background: linear-gradient(#49536b, #222b3b);
-}
-.journeyItem {
-  position: relative;
-  background: linear-gradient(110deg, #131f31, #101925);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  transition: border-color 0.25s ease;
-}
-.journeyItem::before {
-  content: "";
-  position: absolute;
-  left: -43px;
-  top: 41px;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--accent2);
-  border-radius: 50%;
-  box-sizing: border-box;
-  background: var(--bg);
-  box-shadow: 0 0 0 5px var(--bg);
-}
-.journeyItem[open] {
-  border-color: #7774a6;
-}
-.journeyItem[open]::before {
-  background: var(--accent2);
-}
-.journeyItem summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: var(--summary-gap);
-  padding: 24px 28px;
-  min-height: 96px;
-  list-style: none;
-  border-radius: inherit;
-}
-.journeyItem summary::-webkit-details-marker {
-  display: none;
-}
-.journeyItem summary:focus-visible {
-  outline-offset: -4px;
-}
-.journeyYear {
-  color: var(--subtle);
-  min-width: var(--year-width);
-  font-size: 14px;
-}
-.journeyHeading {
-  flex: 1;
-  min-width: 0;
-}
-.journeyHeading .chapter {
-  display: block;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 7px;
-}
-.journeyHeading strong {
-  font: 800 22px/1.2 var(--display);
-  letter-spacing: -0.024em;
-}
-.journeyRole {
-  font-size: 15px;
-  color: var(--muted);
-  text-align: right;
-}
-.chevron {
-  width: 16px;
-  flex: none;
-  color: var(--accent2);
-  transition: transform 0.2s ease;
-}
-.journeyItem[open] .chevron {
-  transform: rotate(180deg);
-}
-@media (hover: hover) and (pointer: fine) {
-  .journeyItem:not([open]):has(> summary:hover) {
-    border-color: #535779;
-  }
-  .journeyItem:has(> summary:hover)::before {
-    box-shadow:
-      0 0 0 5px var(--bg),
-      0 0 12px var(--glow);
-  }
-}
-.journeyBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(200px, 16vw, 220px);
-  align-items: center;
-  gap: clamp(20px, 3vw, 38px);
-  padding: 0 28px 28px calc(28px + var(--year-width) + var(--summary-gap));
-}
-/* Text starts under the title; the chips sit at the bottom, level with the bottom of the image. */
-.journeyBody > :last-child {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: stretch;
+/* L · Lens "Journey": chapter tabs on the left, the selected chapter in full on the right
+   (docs/implementation/design-amendments.md, 5 December 2026). */
+.section {
   display: flex;
   flex-direction: column;
-  max-width: 70ch;
+  gap: 56px;
 }
-.journeyBody > :last-child > .journeyMeta {
-  margin-top: auto;
-  padding-top: 16px;
-}
-.journeyBody > .journeyVisual {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.journeyItem[open] > .journeyBody {
-  animation: journey-enter 0.18s ease-out both;
-}
-@keyframes journey-enter {
-  from {
-    opacity: 0.55;
-    transform: translateY(-3px);
-  }
-}
-.journeyBody p {
+.heading {
   margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.73;
+  font: 800 clamp(44px, 5.6vw, 84px) / 0.95 var(--display);
+  letter-spacing: -0.045em;
 }
-.journeyBody p + p {
-  margin-top: 10px;
-}
-.unbroken {
-  white-space: nowrap;
-}
-.journeyMeta {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-.journeyMeta span {
-  color: var(--muted);
-  font-size: 13px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  padding: 6px 10px;
+.journey {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 64px;
+  align-items: start;
 }
 
-@media (max-width: 1060px) {
-  .journeyArea {
-    --year-width: 100px;
+/* Tabs: year in mono and the chapter name, with a 2px left border that is red when selected. */
+.tablist {
+  display: flex;
+  flex-direction: column;
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 0 14px 20px;
+  border: 0;
+  border-left: 2px solid var(--line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tabYear {
+  color: var(--muted);
+  font: 400 12px / 1.4 var(--mono);
+}
+.tabName {
+  color: var(--inactive);
+  font: 800 26px / 1.1 var(--display);
+  letter-spacing: -0.035em;
+  transition: color 0.2s ease;
+}
+.tab[aria-selected="true"] {
+  border-color: var(--accent);
+}
+.tab[aria-selected="true"] .tabYear {
+  color: var(--accent);
+}
+.tab[aria-selected="true"] .tabName {
+  color: var(--text);
+}
+/* Only where the pointer really hovers: on touch screens :hover sticks to the last tapped tab. */
+@media (hover: hover) {
+  .tab:hover .tabName {
+    color: var(--accent);
   }
 }
-@media (max-width: 800px) {
-  .journeyArea {
-    padding-left: 25px;
-    margin-top: 30px;
-    gap: 16px;
+
+/* The selected chapter. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 430px;
+}
+.trackArea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.track {
+  position: relative;
+  height: 6px;
+  background: var(--line);
+}
+.track span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  transition:
+    left 0.4s ease,
+    width 0.4s ease;
+}
+.trackEnds {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 400 11px / 1.4 var(--mono);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 34px;
+}
+.panel:focus-visible {
+  outline-offset: 8px;
+}
+.label {
+  margin: 0;
+  color: var(--accent);
+  font: 400 12px / 1.4 var(--mono);
+}
+.role {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+.organization {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.paragraph {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--body-text);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tag {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--body-text);
+  font: 400 12px / 1.4 var(--mono);
+}
+
+/* Narrow screens: the tabs become a horizontal strip above the panel that scrolls sideways.
+   The strip's padding keeps the focus ring inside its scroll area. */
+@media (max-width: 900px) {
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
-  .journeyArea::before {
-    left: 5px;
-    top: 35px;
+  .tablist {
+    flex-direction: row;
+    margin: -6px;
+    padding: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    /* Its scrollbar would look like a second year track; the cut-off tab shows there is more. */
+    scrollbar-width: none;
   }
-  .journeyItem::before {
-    left: -27px;
-    top: 28px;
+  .tab {
+    flex: none;
+    width: auto;
+    padding: 12px 18px 14px;
+    border-left: 0;
+    border-bottom: 2px solid var(--line);
+    scroll-snap-align: start;
   }
-  .journeyItem summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 16px;
-    gap: 7px 8px;
-    padding: 17px;
+  .tab:focus-visible {
+    outline-offset: 2px;
   }
-  .journeyYear,
-  .journeyHeading,
-  .journeyRole {
-    grid-column: 1;
+  .tabName {
+    font-size: 20px;
+    white-space: nowrap;
   }
-  .journeyHeading .chapter {
-    font-size: 11px;
+  .detail {
+    min-height: 0;
   }
-  .journeyHeading strong {
-    font-size: 19px;
+}
+
+/* Without JavaScript the tabs can't work: every chapter is shown, one below the other. */
+@media (scripting: none) {
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .journeyRole {
-    text-align: start;
-    font-size: 14px;
+  .tablist,
+  .trackArea {
+    display: none;
   }
-  .chevron {
-    grid-column: 2;
-    grid-row: 1/4;
+  .panel[hidden] {
+    display: flex !important;
   }
-  .journeyBody {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 0 17px 15px;
+  .trackArea + .panel {
+    margin-top: 0;
   }
-  .journeyBody > .journeyVisual {
-    grid-column: 1;
-    grid-row: 2;
-    width: min(100%, clamp(180px, 52vw, 220px));
-    justify-self: center;
+  .panel + .panel {
+    padding-top: 34px;
+    border-top: 1px solid var(--line);
   }
 }

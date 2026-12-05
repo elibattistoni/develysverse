@@ -18,7 +18,8 @@ async function ready(page: Page) {
 }
 async function allDetails(page: Page) {
   for (const title of disciplines) await page.getByRole("button", { name: `Details: ${title}`, exact: true }).click()
-  for (let index = 0; index < 4; index++) await page.locator("#journey details").nth(index).locator("summary").click()
+  // Another Journey chapter than the one shown at first.
+  await page.getByRole("tab", { name: "2010–2015 The Origin", exact: true }).click()
 }
 async function audit(page: Page): Promise<AxeResults> {
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") })
@@ -107,8 +108,8 @@ for (const width of [320, 640, 720]) {
       fullPage: true,
     })
     await expect(page.getByRole("link", { name: "Back to top" })).toBeVisible()
-    for (const selector of ["#journey", "#contact"]) {
-      const clipped = await page
+    const clipped = (selector: string) =>
+      page
         .locator(selector)
         .evaluate(root =>
           [...root.querySelectorAll<HTMLElement>("p, strong, a, button")]
@@ -118,8 +119,12 @@ for (const width of [320, 640, 720]) {
             )
             .map(element => element.textContent),
         )
-      expect(clipped).toEqual([])
+    // Every Journey chapter, one tab at a time.
+    for (const tab of await page.locator("#journey [role=tab]").all()) {
+      await tab.click()
+      expect(await clipped("#journey")).toEqual([])
     }
+    expect(await clipped("#contact")).toEqual([])
   })
 }
 
