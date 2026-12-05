@@ -1,66 +1,97 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import { EXPERTISE } from "@/lib/data/expertise"
+import { EXPERTISE, TRACK_START, trackSegment, yearsLabel, type Expertise } from "@/lib/data/expertise"
 import ExpertiseCard from "../ExpertiseCard"
 
-const expertise = EXPERTISE[0]
+const [software, data, neuroscience] = EXPERTISE
 
-beforeAll(() => {
-  // Browser APIs that jsdom doesn't implement, used by the card's back face.
-  global.ResizeObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
-  })
-  Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } })
-  Element.prototype.scrollTo = () => {}
-})
-
-function renderCard() {
-  render(
-    <ExpertiseCard expertise={expertise}>
-      <p>Details</p>
-    </ExpertiseCard>,
-  )
-  const open = screen.getByRole("button", { name: `View details: ${expertise.title}` })
-  const back = screen.getByRole("group", { name: expertise.title, hidden: true })
-  return { open, back, front: open.parentElement! }
+function renderCard(expertise: Expertise = software) {
+  render(<ExpertiseCard expertise={expertise} currentYear={2026} />)
+  const toggle = screen.getByRole("button", { name: `Details: ${expertise.title}` })
+  const back = screen.getByRole("group", { name: `${expertise.title} details`, hidden: true })
+  const front = screen.getByRole("heading", { name: expertise.title, hidden: true }).parentElement!
+  return { toggle, back, front }
 }
 
-test("starts on the front face, with the back face out of the keyboard order", () => {
-  const { open, back, front } = renderCard()
-  expect(open).toHaveAttribute("aria-expanded", "false")
+test("starts closed: the front is usable and the back is out of the keyboard order", () => {
+  const { toggle, back, front } = renderCard()
+  expect(toggle).toHaveAttribute("aria-expanded", "false")
+  expect(toggle).toHaveAttribute("aria-controls", back.id)
+  expect(toggle).toHaveTextContent("+")
   expect(front).not.toHaveAttribute("inert")
   expect(back).toHaveAttribute("inert")
 })
 
-test("flipping moves focus to the back face and makes the front inert", async () => {
-  const { open, back, front } = renderCard()
+test("the button opens the back, keeps focus, and the next element in order is the back", async () => {
+  const { toggle, back, front } = renderCard()
+  toggle.focus()
+  await act(async () => fireEvent.click(toggle))
 
-  await act(async () => {
-    fireEvent.click(open)
-  })
-
-  expect(open).toHaveAttribute("aria-expanded", "true")
-  expect(back).toHaveFocus()
+  expect(toggle).toHaveAttribute("aria-expanded", "true")
+  expect(toggle).toHaveTextContent("×")
+  expect(toggle).toHaveFocus()
   expect(back).not.toHaveAttribute("inert")
   expect(front).toHaveAttribute("inert")
+  expect(toggle.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
-test("flipping back returns focus to the details button", async () => {
-  const { open, back } = renderCard()
-  await act(async () => {
-    fireEvent.click(open)
-  })
+test("the button closes the back again", async () => {
+  const { toggle, back, front } = renderCard()
+  await act(async () => fireEvent.click(toggle))
+  await act(async () => fireEvent.click(toggle))
 
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: `Back to overview: ${expertise.title}` }))
-  })
-
-  expect(open).toHaveFocus()
-  expect(open).toHaveAttribute("aria-expanded", "false")
+  expect(toggle).toHaveAttribute("aria-expanded", "false")
   expect(back).toHaveAttribute("inert")
+  expect(front).not.toHaveAttribute("inert")
+})
+
+test("Escape inside the back closes it and moves focus to the button", async () => {
+  const { toggle, back } = renderCard()
+  await act(async () => fireEvent.click(toggle))
+  const github = screen.getByRole("link", { name: "GitHub" })
+  github.focus()
+  await act(async () => fireEvent.keyDown(github, { key: "Escape" }))
+
+  expect(toggle).toHaveAttribute("aria-expanded", "false")
+  expect(toggle).toHaveFocus()
+  expect(back).toHaveAttribute("inert")
+})
+
+test("the back shows the field, its years, the description and the proof", () => {
+  const { back } = renderCard(neuroscience)
+  expect(back).toHaveTextContent("Cognitive NeurosciencePhD · 2010–2018")
+  expect(back).toHaveTextContent("Proof · 4 publications")
+  expect(back.querySelectorAll("strong")).toHaveLength(7)
+  const links = back.querySelectorAll("a")
+  expect(links).toHaveLength(4)
+  for (const link of links) {
+    expect(link.href).toMatch(/^https:\/\/doi\.org\//)
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+  }
+})
+
+test("a proof item without a link is plain text; a link to the page stays in the tab", () => {
+  renderCard(data)
+  expect(screen.getByText("BTData · JAKALA", { selector: "li" })).toBeInTheDocument()
+  expect(screen.queryAllByRole("link", { hidden: true })).toHaveLength(0)
+})
+
+test("the projects link points to the section above and opens in the same tab", () => {
+  renderCard()
+  const projects = screen.getByRole("link", { name: "The projects above", hidden: true })
+  expect(projects).toHaveAttribute("href", "#projects")
+  expect(projects).not.toHaveAttribute("target")
+})
+
+test("the track segment and labels are computed from the years", () => {
+  expect(TRACK_START).toBe(2010)
+  // 2010 → end of 2026 is 17 years.
+  const round = ({ left, width }: { left: number; width: number }) => [+left.toFixed(2), +width.toFixed(2)]
+  expect(round(trackSegment(software.years, 2026))).toEqual([64.71, 35.29])
+  expect(round(trackSegment(data.years, 2026))).toEqual([47.06, 29.41])
+  expect(round(trackSegment(neuroscience.years, 2026))).toEqual([0, 47.06])
+  // A year later the open-ended field grows and the others shrink.
+  expect(round(trackSegment(software.years, 2027))).toEqual([61.11, 38.89])
+  expect(yearsLabel(software.years)).toBe("2021–now")
+  expect(yearsLabel(data.years)).toBe("2018–2023")
 })
