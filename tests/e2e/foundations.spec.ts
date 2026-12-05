@@ -22,7 +22,7 @@ const firstFamily = (locator: Locator) =>
   locator.evaluate(el => getComputedStyle(el).fontFamily.split(",")[0].trim().replace(/["']/g, ""))
 
 for (const width of widths) {
-  test(`Lens container, header and footer at ${width}px`, async ({ page, context }, info) => {
+  test(`Lens container, header and footer at ${width}px`, async ({ page, context, baseURL }, info) => {
     await page.setViewportSize({ width, height: 1000 })
     const errors: string[] = [],
       external: string[] = [],
@@ -32,7 +32,7 @@ for (const width of widths) {
       if (response.status() >= 400) failed.push(response.url())
     })
     await context.route("**/*", route => {
-      if (new URL(route.request().url()).origin !== "http://127.0.0.1:4174") {
+      if (new URL(route.request().url()).origin !== new URL(baseURL!).origin) {
         external.push(route.request().url())
         return route.abort()
       }
@@ -152,10 +152,10 @@ test("Back to top and the wordmark bring the header back into view", async ({ pa
   }
 })
 
-test("static navigation works without JavaScript", async ({ browser }) => {
+test("static navigation works without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await page.goto("http://127.0.0.1:4174/")
+  await page.goto(`${baseURL}/`)
   await expect(page.locator("h1")).toBeVisible()
   await page.getByRole("link", { name: "Journey", exact: true }).click()
   await expect(page).toHaveURL(/#journey$/)
