@@ -1,11 +1,12 @@
 import { EXPERTISE, EXPERTISE_HEADING } from "@/lib/data/expertise"
+import { yearNow } from "@/lib/timeline"
 import ExpertiseCard from "./ExpertiseCard"
 import styles from "./ExpertiseSection.module.css"
 
 export default function ExpertiseSection({ className }: { className: string }) {
-  // The static export is built ahead of time: "now" on the tracks is the build year. Computed
-  // here, on the server, so the cards hydrate with the same value.
-  const currentYear = new Date().getFullYear()
+  // The static export is built ahead of time: "now" on the tracks is the end of the build year.
+  // Computed here, on the server, so the cards hydrate with the same value.
+  const trackEnd = yearNow()
   return (
     <section id="expertise" className={`${className} ${styles.section}`} aria-labelledby="expertise-h">
       <div className={styles.head}>
@@ -18,7 +19,7 @@ export default function ExpertiseSection({ className }: { className: string }) {
       </div>
       <div className={styles.cards}>
         {EXPERTISE.map(expertise => (
-          <ExpertiseCard key={expertise.id} expertise={expertise} currentYear={currentYear} />
+          <ExpertiseCard key={expertise.id} expertise={expertise} trackEnd={trackEnd} />
         ))}
       </div>
     </section>

@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import { EXPERTISE, TRACK_START, trackSegment, yearsLabel, type Expertise } from "@/lib/data/expertise"
+import { EXPERTISE, fieldSpan, yearsLabel, type Expertise } from "@/lib/data/expertise"
+import { TRACK_START } from "@/lib/timeline"
 import ExpertiseCard from "../ExpertiseCard"
 
 const [software, data, neuroscience] = EXPERTISE
 
 function renderCard(expertise: Expertise = software) {
-  render(<ExpertiseCard expertise={expertise} currentYear={2026} />)
+  render(<ExpertiseCard expertise={expertise} trackEnd={2027} />)
   const toggle = screen.getByRole("button", { name: `Details: ${expertise.title}` })
   const back = screen.getByRole("group", { name: `${expertise.title} details`, hidden: true })
   const front = screen.getByRole("heading", { name: expertise.title, hidden: true }).parentElement!
@@ -84,14 +85,14 @@ test("the projects link points to the section above and opens in the same tab", 
 })
 
 test("the track segment and labels are computed from the years", () => {
-  expect(TRACK_START).toBe(2010)
+  // The shared track starts with the earliest field.
+  expect(Math.min(...EXPERTISE.map(field => field.years.start))).toBe(TRACK_START)
   // 2010 → end of 2026 is 17 years.
-  const round = ({ left, width }: { left: number; width: number }) => [+left.toFixed(2), +width.toFixed(2)]
-  expect(round(trackSegment(software.years, 2026))).toEqual([64.71, 35.29])
-  expect(round(trackSegment(data.years, 2026))).toEqual([47.06, 29.41])
-  expect(round(trackSegment(neuroscience.years, 2026))).toEqual([0, 47.06])
+  expect(fieldSpan(software.years, 2027)).toEqual({ left: 64.71, width: 35.29 })
+  expect(fieldSpan(data.years, 2027)).toEqual({ left: 47.06, width: 29.41 })
+  expect(fieldSpan(neuroscience.years, 2027)).toEqual({ left: 0, width: 47.06 })
   // A year later the open-ended field grows and the others shrink.
-  expect(round(trackSegment(software.years, 2027))).toEqual([61.11, 38.89])
+  expect(fieldSpan(software.years, 2028)).toEqual({ left: 61.11, width: 38.89 })
   expect(yearsLabel(software.years)).toBe("2021–now")
   expect(yearsLabel(data.years)).toBe("2018–2023")
 })
