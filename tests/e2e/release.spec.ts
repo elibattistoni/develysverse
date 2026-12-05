@@ -182,31 +182,55 @@ test("production metadata, original branding and static delivery are internally 
     /user-scalable=no|maximum-scale=1(?:,|$)/,
   )
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
-  // Every brand image the page or the manifest points to is served, as a PNG of the size declared
-  // (the width and height sit at bytes 16-23 of the PNG header).
-  const appleIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href")
-  const manifest = await (await request.get("/manifest.webmanifest")).json()
+  // Brand files: follow the URLs the page links to (not fixed paths), so a broken link fails too.
+  const href = async (selector: string, attribute = "href") => {
+    const value = await page.locator(selector).getAttribute(attribute)
+    expect(value, selector).toBeTruthy()
+    return new URL(value as string, page.url()).pathname
+  }
+  const manifestResponse = await request.get(await href('link[rel="manifest"]'))
+  expect(manifestResponse.ok()).toBeTruthy()
+  expect(manifestResponse.headers()["content-type"]).toBe("application/manifest+json")
+  expect((await manifestResponse.json()).icons).toEqual([
+    { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+  ])
+  // Every PNG must be served as a PNG and decode in the browser at its exact size (a truncated or
+  // wrong-sized file fails here, whatever its header or the manifest says).
   const pngs: [string, number, number][] = [
-    ["/og-image.png", 2400, 1260],
-    [appleIcon ?? "missing apple-touch-icon link", 180, 180],
-    ...manifest.icons.map(({ src, sizes }: { src: string; sizes: string }) => {
-      const [width, height] = sizes.split("x").map(Number)
-      return [src, width, height] as [string, number, number]
-    }),
+    [await href('meta[property="og:image"]', "content"), 2400, 1260],
+    [await href('link[rel="apple-touch-icon"]'), 180, 180],
+    ["/icons/icon-192.png", 192, 192],
+    ["/icons/icon-512.png", 512, 512],
   ]
-  expect(pngs.map(([src]) => src)).toEqual(expect.arrayContaining(["/icons/icon-192.png", "/icons/icon-512.png"]))
   for (const [src, width, height] of pngs) {
     const response = await request.get(src)
     expect(response.ok(), src).toBeTruthy()
     expect(response.headers()["content-type"], src).toBe("image/png")
-    const body = await response.body()
-    expect([body.readUInt32BE(16), body.readUInt32BE(20)], src).toEqual([width, height])
+    const size = await page.evaluate(async url => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight]
+    }, src)
+    expect(size, src).toEqual([width, height])
   }
-  const icon = await request.get("/icon.svg")
+  // The favicon draws its letter as a path: a standalone SVG can't load the site's fonts.
+  const icon = await request.get(await href('link[rel="icon"]'))
   expect(icon.ok()).toBeTruthy()
   expect(icon.headers()["content-type"]).toBe("image/svg+xml")
-  // The favicon draws its letter as paths: a standalone SVG can't load the site's fonts.
-  expect(await icon.text()).not.toMatch(/<text|@font-face|@import/)
+  const iconSvg = await icon.text()
+  expect(iconSvg).not.toMatch(/@font-face|@import|url\(/)
+  const parsed = await page.evaluate(text => {
+    const svg = new DOMParser().parseFromString(text, "image/svg+xml")
+    return {
+      valid: svg.documentElement.localName === "svg" && !svg.querySelector("parsererror"),
+      textOrImages: svg.querySelectorAll("text, image, foreignObject").length,
+      longestPath: Math.max(0, ...[...svg.querySelectorAll("path")].map(path => path.getAttribute("d")?.length ?? 0)),
+    }
+  }, iconSvg)
+  expect(parsed).toEqual({ valid: true, textOrImages: 0, longestPath: expect.any(Number) })
+  expect(parsed.longestPath, "the glyph path of the favicon").toBeGreaterThan(200)
   expect((await readFile("out/CNAME", "utf8")).trim()).toBe("develysverse.com")
   for (const selector of ["main", "nav", "footer", "h1"]) await expect(page.locator(selector)).toHaveCount(1)
 })
