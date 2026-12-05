@@ -123,6 +123,31 @@ for (const width of [320, 640, 720]) {
   })
 }
 
+test("enlarged text at 320px keeps Selected work and Expertise inside the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await ready(page)
+  for (const title of disciplines) await page.getByRole("button", { name: `Details: ${title}`, exact: true }).click()
+  // The page wrapper clips overflow, so the page never gets wider: check each element's box instead.
+  await page.evaluate(() => {
+    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
+    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
+    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * 2}px`))
+  })
+  await page.evaluate(() => document.fonts.ready)
+  const outside = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    return [...document.querySelectorAll<HTMLElement>(":is(#projects, #expertise) :is(h2, h3, p, a, li, strong)")]
+      .filter(element => {
+        const box = element.getBoundingClientRect()
+        return box.width > 0 && (box.left < -1 || box.right > width + 1)
+      })
+      .map(element => `${element.tagName} ${element.textContent?.slice(0, 40)}`)
+  })
+  expect(outside).toEqual([])
+})
+
 test("production metadata, original branding and static delivery are internally consistent", async ({
   page,
   request,
