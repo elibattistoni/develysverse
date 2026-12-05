@@ -92,7 +92,9 @@ test("heading, count, order, categories and links", async ({ page }) => {
     const links = row.getByRole("link")
     await expect(links).toHaveCount(1 + project.links.length)
     for (const [label, href] of project.links) {
-      await expect(row.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href)
+      const link = row.getByRole("link", { name: `${label} for ${project.title}`, exact: true })
+      await expect(link).toHaveAttribute("href", href)
+      await expect(link).toContainText(label)
     }
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("target", "_blank")
@@ -196,17 +198,18 @@ test("Tab order goes title, then secondary links, row by row", async ({ page }, 
   await page.goto("/")
   await rows(page).nth(0).getByRole("heading").getByRole("link").focus()
   const tab = info.project.name === "webkit" ? "Alt+Tab" : "Tab"
+  // Secondary links add their project's name for screen readers; the visible text stays short.
   const expected = [
-    "Code",
+    "Code for ClueDiff",
     "Hourglass",
-    "Code",
+    "Code for Hourglass",
     "Scorcio",
     "Color Palette Manager",
-    "Pull request",
+    "Pull request for Color Palette Manager",
     "Color Picker",
-    "Raycast store",
+    "Raycast store for Color Picker",
     "Brenta Wild Race",
-    "Code",
+    "Code for Brenta Wild Race",
   ]
   for (const name of expected) {
     await page.keyboard.press(tab)

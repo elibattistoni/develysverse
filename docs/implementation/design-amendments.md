@@ -268,3 +268,7 @@ that Elisa combines three fields, confidently and without arrogance.
   to their product pages, with "Code" to their public repositories. Their screenshots are
   the top of each product page at 1200 × 750 in dark mode, captured with Playwright and
   converted to WebP with `sharp` (no metadata).
+- **Secondary link names.** With three "Code" links, each secondary link adds its project's
+  name for screen readers only ("Code for ClueDiff", "Pull request for Color Palette Manager");
+  the visible text stays short. ClueDiff's "ask why" is planned, so its description says it
+  comes next.

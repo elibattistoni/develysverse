@@ -53,6 +53,9 @@ export default function WorkIndex() {
                       key={link.href}
                       className={styles.link}
                       href={link.href}
+                      // Several rows have a "Code" link: the project name tells them apart in a
+                      // screen reader's list of links. The name starts with the visible label.
+                      aria-label={`${link.label} for ${project.title}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
