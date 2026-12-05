@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 import type { AxeResults } from "axe-core"
 import { readFile } from "node:fs/promises"
 
-const disciplines = ["Software Engineering", "Data Science", "Cognitive Neuroscience, PhD"]
+const disciplines = ["Software Engineering", "Data Science", "Cognitive Neuroscience"]
 async function ready(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -17,8 +17,7 @@ async function ready(page: Page) {
   })
 }
 async function allDetails(page: Page) {
-  for (const title of disciplines)
-    await page.getByRole("button", { name: `View details: ${title}`, exact: true }).click()
+  for (const title of disciplines) await page.getByRole("button", { name: `Details: ${title}`, exact: true }).click()
   for (let index = 0; index < 4; index++) await page.locator("#journey details").nth(index).locator("summary").click()
 }
 async function audit(page: Page): Promise<AxeResults> {
@@ -41,10 +40,7 @@ for (const width of [320, 390, 900, 1440]) {
     await page.goto("/")
     await ready(page)
     for (const state of ["initial", "expanded", "copy-fallback"] as const) {
-      if (state === "expanded") {
-        await allDetails(page)
-        if (width <= 800) await page.getByRole("button", { name: "Skills Constellation", exact: true }).click()
-      }
+      if (state === "expanded") await allDetails(page)
       if (state === "copy-fallback") {
         await page.evaluate(() =>
           Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }),
@@ -127,6 +123,35 @@ for (const width of [320, 640, 720]) {
   })
 }
 
+test("enlarged text at 320px keeps Selected work and Expertise inside the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await ready(page)
+  for (const title of disciplines) await page.getByRole("button", { name: `Details: ${title}`, exact: true }).click()
+  // The page wrapper clips overflow, so the page never gets wider: check each element's box and the
+  // boxes of its text lines (a word can spill out of a box that itself stays inside the screen).
+  await page.evaluate(() => {
+    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
+    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
+    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * 2}px`))
+  })
+  await page.evaluate(() => document.fonts.ready)
+  const outside = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    return [...document.querySelectorAll<HTMLElement>(":is(#projects, #expertise) :is(h2, h3, p, a, li, strong)")]
+      .filter(element => {
+        const text = document.createRange()
+        text.selectNodeContents(element)
+        return [element.getBoundingClientRect(), ...text.getClientRects()].some(
+          box => box.width > 0 && (box.left < -1 || box.right > width + 1),
+        )
+      })
+      .map(element => `${element.tagName} ${element.textContent?.slice(0, 40)}`)
+  })
+  expect(outside).toEqual([])
+})
+
 test("production metadata, original branding and static delivery are internally consistent", async ({
   page,
   request,
@@ -158,42 +183,40 @@ test("production metadata, original branding and static delivery are internally 
   for (const selector of ["main", "nav", "footer", "h1"]) await expect(page.locator(selector)).toHaveCount(1)
 })
 
-test("screen-reader structure exposes the active face and complete skills alternative", async ({
-  page,
-  context,
-  browserName,
-}) => {
+test("screen-reader structure exposes only the face that is shown", async ({ page, context, browserName }) => {
   await page.goto("/")
   await ready(page)
   const accessibility = browserName === "chromium" ? await context.newCDPSession(page) : null
   for (const title of disciplines) {
-    const button = page.getByRole("button", { name: `View details: ${title}`, exact: true })
+    const button = page.getByRole("button", { name: `Details: ${title}`, exact: true })
     await button.click()
-    const back = page.getByRole("button", { name: `Back to overview: ${title}`, exact: true })
-    await expect(back).toBeVisible()
-    const card = page.locator("#expertise article").filter({ has: back })
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+    // Safari doesn't focus a button on click.
+    if (browserName !== "webkit") await expect(button).toBeFocused()
+    const card = page.getByRole("article", { name: title, exact: true })
     await expect(card.locator("[inert]")).toHaveCount(1)
     await expect(card.locator("[inert] h3")).toHaveText(title)
-    const details = card.getByRole("group", { name: title, exact: true })
-    await expect(details).toBeFocused()
-    await expect(card.locator("[inert] button")).toHaveCount(1)
+    await expect(card.getByRole("group", { name: `${title} details`, exact: true })).toBeVisible()
+    if (accessibility) {
+      const tree = await accessibility.send("Accessibility.getFullAXTree")
+      const exposed = (role: string, name: string) =>
+        tree.nodes.filter(node => !node.ignored && node.role?.value === role && node.name?.value === name)
+      expect(exposed("heading", title)).toHaveLength(0)
+      expect(exposed("group", `${title} details`)).toHaveLength(1)
+    }
+    await button.click()
+    await expect(button).toHaveAttribute("aria-expanded", "false")
+    if (browserName !== "webkit") await expect(button).toBeFocused()
+    await expect(card.locator("[inert]")).toHaveCount(1)
+    await expect(card.getByRole("heading", { name: title, exact: true })).toBeVisible()
     if (accessibility) {
       const tree = await accessibility.send("Accessibility.getFullAXTree")
       expect(
-        tree.nodes.filter(node => !node.ignored && node.role?.value === "heading" && node.name?.value === title),
+        tree.nodes.filter(
+          node => !node.ignored && node.role?.value === "group" && node.name?.value === `${title} details`,
+        ),
       ).toHaveLength(0)
-      expect(
-        tree.nodes.filter(node => !node.ignored && node.role?.value === "group" && node.name?.value === title),
-      ).toHaveLength(1)
     }
-    await back.click()
-    await expect(button).toBeFocused()
   }
-  const skills = page.getByRole("region", { name: "Skills by discipline" })
-  await expect(skills.getByRole("list")).toHaveCount(3)
-  await expect(skills.getByRole("listitem")).toHaveCount(18)
-  const snapshot = await skills.ariaSnapshot()
-  expect(snapshot).toContain("Frontend Architecture")
-  expect(snapshot).toContain("Eye Tracking")
   await expect(page.getByRole("status")).toHaveCount(1)
 })

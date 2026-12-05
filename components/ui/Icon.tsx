@@ -1,13 +1,7 @@
 import type { SVGProps } from "react"
 
-export type IconName =
-  "external" | "chevron-right" | "details-right" | "arrow-left" | "arrow-up" | "mail" | "github" | "linkedin"
+export type IconName = "mail" | "github" | "linkedin"
 const PATHS: Record<IconName, string> = {
-  "details-right": "M5 12h14m-6-6 6 6-6 6",
-  "arrow-left": "M19 12H5m6-6-6 6 6 6",
-  "arrow-up": "M12 19V5m-6 6 6-6 6 6",
-  external: "M7 17 17 7M8 7h9v9",
-  "chevron-right": "m9 5 7 7-7 7",
   mail: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-2 3 10 6 10-6",
   // Brand marks from Simple Icons (CC0), drawn filled instead of stroked.
   github:
@@ -25,9 +19,7 @@ export default function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { nam
       {...(FILLED.includes(name)
         ? { fill: "currentColor", stroke: "none" }
         : { fill: "none", stroke: "currentColor", strokeWidth: "1.8" })}
-      {...(["external", "details-right", "arrow-left", "arrow-up", "mail"].includes(name)
-        ? ({ strokeLinecap: "round", strokeLinejoin: "round" } as const)
-        : {})}
+      {...(name === "mail" ? ({ strokeLinecap: "round", strokeLinejoin: "round" } as const) : {})}
       {...props}
     >
       <path d={PATHS[name]} />
