@@ -9,7 +9,7 @@ const MARGIN = 8
 /**
  * Behaviour for the icon-action tooltips (IconAction.module.css). Mounted once per page; renders nothing.
  * - Keeps each tooltip centred over its icon, but shifts it sideways (--tip-shift) when centring would
- *   push it past the screen edge or the edge of a scrolling container such as the project rail.
+ *   push it past the screen edge or the edge of a scrolling container.
  *   Open tooltips are placed again on resize, zoom and scroll.
  * - Escape hides the tooltip of the focused or hovered icon without moving focus (WCAG 1.4.13). It comes
  *   back once the pointer and focus have both left the icon.

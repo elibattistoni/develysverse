@@ -1,165 +1,212 @@
-.projectLinks {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sectionHead {
-  margin-bottom: 36px;
-}
-
-.railControls {
-  display: flex;
-  justify-content: end;
-  gap: 8px;
-  margin-top: 16px;
-}
-.railButton {
-  display: inline-grid;
-  place-items: center;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--edge);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-.railButton {
-  width: 44px;
-}
-.railButton svg {
-  width: 17px;
-  height: 17px;
-}
-.railButton:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-.railButton:enabled:hover {
-  border-color: var(--accent);
-}
-.projectRail {
-  --rail-gutter: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px;
-  padding: var(--rail-gutter);
-  margin: calc(-1 * var(--rail-gutter));
-}
-.projectCard {
+/* L · Lens "Selected work": a numbered index, with a sticky preview on wide screens that hover
+   (docs/implementation/design-amendments.md, 5 December 2026). */
+.section {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--surface);
-  scroll-snap-align: start;
-  transition:
-    border-color 0.24s ease,
-    box-shadow 0.24s ease;
+  gap: 56px;
 }
-.projectCard:focus-within {
-  border-color: #a9a4da;
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
 }
-.projectVisual {
-  aspect-ratio: 8 / 5;
+.heading {
+  margin: 0;
+  font: 800 clamp(44px, 5.6vw, 84px) / 0.95 var(--display);
+  letter-spacing: -0.045em;
+}
+.count {
+  margin: 0;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: start;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  /* The title link's ::after is positioned against the row. */
   position: relative;
-  overflow: hidden;
-  border-radius: 11px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
 }
-.projectVisual::after {
+.number {
+  padding-top: 10px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.title {
+  margin: 0;
+  color: var(--text);
+  font: 800 clamp(26px, 2.8vw, 38px) / 1 var(--display);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+.mainLink {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole row is the title's link. The focus ring goes round the row, not only the title. */
+.mainLink::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: inherit;
-  pointer-events: none;
 }
-.projectVisual picture {
-  display: block;
-  width: 100%;
-  height: 100%;
+.mainLink:focus-visible {
+  outline: none;
 }
-.projectVisual img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.mainLink:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.projectVisual.brentaVisual img {
-  background: #1d1d1b;
-}
-.projectVisual.paletteVisual img {
-  background: #141618;
-}
-@media (hover: hover) and (pointer: fine) {
-  .projectCard:hover {
-    border-color: #807eaf;
-    box-shadow: 0 5px 20px var(--glow);
-  }
-}
-.projectInfo {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding-top: 32px;
-}
-.projectType {
+.category {
+  margin: 0;
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
+  font: 400 11.5px / 1.4 var(--mono);
 }
-.projectTitle {
-  margin: 12px 0 16px;
-  font: 800 clamp(24px, 2.15vw, 28px)/1.18 var(--display);
-  letter-spacing: -0.026em;
+.description {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--body-text);
+  font-size: 15.5px;
+  line-height: 1.55;
 }
-.projectDescription {
-  margin: 0 0 24px;
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 4px 0 0;
+  font: 400 12px / 16px var(--mono);
+}
+/* Above the row's link layer, and 24px tall (WCAG 2.2 target size). */
+.link {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 4px 0 3px;
+  border-bottom: 1px solid var(--line-stronger);
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.6;
+  text-decoration: none;
 }
-.projectLinks {
-  margin-top: auto;
-  gap: 8px 10px;
+.link:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
 }
-@media (max-width: 800px) {
-  .sectionHead {
-    margin-bottom: 26px;
+/* Bricolage has no ↗: the arrow stays in Geist. */
+.arrow {
+  padding-top: 4px;
+  color: var(--muted);
+  font: 400 22px / 1 var(--body);
+  transition:
+    transform 0.25s ease,
+    color 0.25s ease;
+}
+.row:hover .title,
+.row:focus-within .title {
+  color: var(--accent);
+}
+.row:hover .arrow,
+.row:focus-within .arrow {
+  color: var(--accent);
+  transform: translate(4px, -4px);
+}
+.rowImage {
+  display: none;
+}
+.preview {
+  position: sticky;
+  top: 32px;
+  /* In a short window the frame and caption still fit below the sticky offset (frame at most
+     the window height minus 96px; the ratio sets the width). */
+  width: min(100%, calc((100svh - 96px) * 16 / 11));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.frame img[data-active] {
+  opacity: 1;
+}
+.caption {
+  margin: 0;
+  color: var(--muted);
+  font: 400 11.5px var(--mono);
+}
+/* With the preview, its row keeps the red title after the pointer leaves. Ranges, not min/max-width,
+   so a fractional width such as 900.5px falls in exactly one of the two layouts. */
+@media (width > 900px) and (hover: hover) {
+  .row[data-active] .title {
+    color: var(--accent);
   }
-  .projectRail {
-    grid-template-columns: none;
-    grid-template-rows: repeat(5, auto);
-    grid-auto-flow: column;
-    grid-auto-columns: min(84%, 390px);
-    gap: 0 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--rail-gutter);
-    overscroll-behavior-inline: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #63708a transparent;
+}
+/* Touch and narrow screens: no preview, each row shows its own image above its text. */
+@media (width <= 900px), (hover: none) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
   }
-  /* The rail sizes each row to its tallest card content at the current width. */
-  .projectCard {
-    display: grid;
-    grid-row: 1 / -1;
-    grid-template-rows: subgrid;
-    gap: 0;
-    padding: 20px;
+  .preview {
+    display: none;
   }
-  .projectInfo {
-    display: grid;
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    padding-top: 24px;
+  .number,
+  .body,
+  .arrow {
+    grid-row: 2;
   }
-  .projectType {
-    line-height: 20px;
+  .rowImage {
+    display: block;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    max-width: 720px;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .rowImage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 16px 12px;
   }
 }
