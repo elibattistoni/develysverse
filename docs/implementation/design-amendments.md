@@ -187,6 +187,17 @@ that Elisa combines three fields, confidently and without arrogance.
 - The hidden face is `inert`, focus moves to the right place after opening and closing,
   and without JavaScript the back text is shown below the front.
 - **The skills constellation is retired**, with its data and tests.
+- Details agreed while building it (5 December 2026): one toggle button per card, named
+  "Details: <field>" with `aria-expanded`, sits between the two faces in the page order. Focus
+  stays on it after opening and closing, so the next Tab goes into the open back; Escape inside
+  the back closes it and returns focus to the button. When closing, the button turns red only
+  once the shrinking circle has left it. The two faces share one grid cell, so a card is as
+  tall as its taller face and the back never scrolls inside it (all three cards in a row get
+  the tallest height). The track runs from the earliest field's start to the end of the build
+  year; an end year counts up to its start (2018–2023 is 5 of 17 years in 2026). Up to
+  1180 px the three columns use 24 px padding, a smaller title and a button 16 px from the
+  corner. Up to 900 px the cards stack in one column, at least 360 px tall, with the title
+  56 px below the label. Without JavaScript the hint is hidden (there is nothing to open).
 
 **Journey.**
 
