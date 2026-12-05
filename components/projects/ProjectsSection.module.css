@@ -136,6 +136,9 @@
 .preview {
   position: sticky;
   top: 32px;
+  /* In a short window the frame and caption still fit below the sticky offset (frame at most
+     the window height minus 96px; the ratio sets the width). */
+  width: min(100%, calc((100svh - 96px) * 16 / 11));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -164,14 +167,15 @@
   color: var(--muted);
   font: 400 11.5px var(--mono);
 }
-/* With the preview, its row keeps the red title after the pointer leaves. */
-@media (min-width: 901px) and (hover: hover) {
+/* With the preview, its row keeps the red title after the pointer leaves. Ranges, not min/max-width,
+   so a fractional width such as 900.5px falls in exactly one of the two layouts. */
+@media (width > 900px) and (hover: hover) {
   .row[data-active] .title {
     color: var(--accent);
   }
 }
 /* Touch and narrow screens: no preview, each row shows its own image above its text. */
-@media (max-width: 900px), (hover: none) {
+@media (width <= 900px), (hover: none) {
   .work {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -74,17 +74,7 @@ export default function WorkIndex() {
       <div className={styles.preview} aria-hidden="true">
         <div className={styles.frame}>
           {projects.map((project, index) => (
-            <img
-              key={project.id}
-              src={assetUrl(project.image)}
-              width={project.width}
-              height={project.height}
-              alt=""
-              // Lazy: a hidden lazy image never loads, so touch and narrow screens skip these.
-              loading="lazy"
-              decoding="async"
-              data-active={index === active ? "" : undefined}
-            />
+            <ProjectPicture key={project.id} project={project} alt="" active={index === active} />
           ))}
         </div>
         <p className={styles.caption}>
@@ -97,26 +87,35 @@ export default function WorkIndex() {
 
 /** Shown only on touch and narrow screens, where there is no preview. */
 function RowImage({ project }: { project: Project }) {
+  return (
+    <div className={styles.rowImage}>
+      <ProjectPicture project={project} alt={project.alt} />
+    </div>
+  )
+}
+
+/**
+ * One project image, used by both the row and the preview. Both pick the same file at every screen
+ * width, so the hidden one never adds a download, even when lazy loading is off (no JavaScript).
+ */
+function ProjectPicture({ project, alt, active }: { project: Project; alt: string; active?: boolean }) {
   const image = (
     <img
       src={assetUrl(project.image)}
       width={project.width}
       height={project.height}
-      alt={project.alt}
+      alt={alt}
       loading="lazy"
       decoding="async"
+      data-active={active ? "" : undefined}
     />
   )
-  return (
-    <div className={styles.rowImage}>
-      {project.mobileImage ? (
-        <picture>
-          <source media="(max-width: 800px)" srcSet={assetUrl(project.mobileImage)} />
-          {image}
-        </picture>
-      ) : (
-        image
-      )}
-    </div>
+  return project.mobileImage ? (
+    <picture>
+      <source media="(max-width: 800px)" srcSet={assetUrl(project.mobileImage)} />
+      {image}
+    </picture>
+  ) : (
+    image
   )
 }
