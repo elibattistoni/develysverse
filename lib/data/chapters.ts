@@ -6,11 +6,14 @@ export interface Chapter {
   organization: string
   paragraphs: readonly string[]
   tags: readonly string[]
-  /** The present-day chapter, shown expanded on first load. */
+  /** The present-day chapter, selected on first load. */
   current?: boolean
 }
 
-// Approved v10 copy, in chronological order. The chapter marked current is initially expanded.
+export const JOURNEY_HEADING = "A non-linear journey"
+
+// Approved v10 copy, in chronological order; each `year` starts with the chapter's first year,
+// which places it on the 2010 → now track. The chapter marked current is selected at first.
 export const CHAPTERS: readonly Chapter[] = [
   {
     num: "01",
