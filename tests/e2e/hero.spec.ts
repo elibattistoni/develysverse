@@ -209,22 +209,56 @@ test("the lens hides while a header link has keyboard focus, so the focus ring s
   await expect(stage(page)).toHaveCSS("visibility", "visible")
 })
 
-test("with text enlarged to 200% the headline reflows instead of being clipped", async ({ page }) => {
+// Analogue of browser text-only zoom (as in release.spec.ts): scale every computed font size.
+async function enlargeText(page: Page, factor: number) {
+  await page.evaluate(factor => {
+    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
+    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
+    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * factor}px`))
+  }, factor)
+}
+
+for (const width of [320, 720]) {
+  test(`with text enlarged to 200% the headline reflows instead of being clipped at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    await ready(page)
+    await enlargeText(page, 2)
+    const result = await page.evaluate(() => {
+      const words = [...document.querySelectorAll("#hero-headline [data-word]")].map(w => w.getBoundingClientRect())
+      return {
+        left: Math.min(...words.map(r => r.left)),
+        right: Math.max(...words.map(r => r.right)),
+        width: document.documentElement.clientWidth,
+      }
+    })
+    expect(result.left).toBeGreaterThanOrEqual(0)
+    expect(result.right).toBeLessThanOrEqual(result.width)
+  })
+}
+
+test("the lens hides while the mirror headline wraps differently from the real one", async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 900 })
   await page.goto("/")
   await ready(page)
-  // Same analogue of text-only zoom as release.spec.ts: double every computed font size.
-  const result = await page.evaluate(() => {
-    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
-    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
-    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * 2}px`))
-    const words = [...document.querySelectorAll("#hero-headline [data-word]")].map(w => w.getBoundingClientRect())
-    return {
-      left: Math.min(...words.map(r => r.left)),
-      right: Math.max(...words.map(r => r.right)),
-      width: document.documentElement.clientWidth,
-    }
-  })
-  expect(result.left).toBeGreaterThanOrEqual(0)
-  expect(result.right).toBeLessThanOrEqual(result.width)
+  await expect(stage(page)).toHaveCSS("visibility", "visible")
+  const lineCounts = () =>
+    page.evaluate(() => {
+      const count = (words: Element[]) => new Set(words.map(w => Math.round(w.getBoundingClientRect().top))).size
+      return [
+        count([...document.querySelectorAll("#hero-headline [data-word]")]),
+        count([...document.querySelectorAll("[data-hero-lens] [data-word]")]),
+      ]
+    })
+  // Force the mirror headline to wrap: the lens hides; undo it: the lens is back.
+  const copyHeadline = stage(page).locator("[data-word]").first().locator("xpath=../..")
+  await copyHeadline.evaluate((el: HTMLElement) => (el.style.maxWidth = "200px"))
+  await expect(stage(page)).toHaveCSS("visibility", "hidden")
+  await copyHeadline.evaluate((el: HTMLElement) => (el.style.maxWidth = ""))
+  await expect(stage(page)).toHaveCSS("visibility", "visible")
+  // At 155% text the two headlines may break differently: the lens shows only if they match.
+  await enlargeText(page, 1.55)
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  const [real, copy] = await lineCounts()
+  await expect(stage(page)).toHaveCSS("visibility", real === copy ? "visible" : "hidden")
 })

@@ -119,9 +119,61 @@ test("touch: switching on reduced motion during the automatic pass stops it", as
   await expect(stage).toHaveClass(/glide/, { timeout: 3000 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect(stage).not.toHaveClass(/glide/)
-  expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
-  // No queued stop moves it later.
-  await page.waitForTimeout(3500)
+  // No queued stop moves it later: sample through the whole rest of the pass (3.2 s).
+  const samples = await stage.evaluate(
+    el =>
+      new Promise<string[]>(resolve => {
+        const seen: string[] = []
+        const timer = setInterval(() => {
+          seen.push(`${el.style.getPropertyValue("--x")}|${el.className.includes("glide")}`)
+          if (seen.length === 18) {
+            clearInterval(timer)
+            resolve(seen)
+          }
+        }, 200)
+      }),
+  )
+  expect(new Set(samples)).toEqual(new Set(["|false"]))
+})
+
+test("touch-first device with a mouse: the lens stays below the header, so the nav still works", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const work = page.getByRole("link", { name: "Work", exact: true })
+  const box = (await work.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect
+    .poll(() => page.locator("[data-hero-lens]").evaluate(el => el.style.getPropertyValue("--x")))
+    .not.toBe("")
+  const ringTop = await page
+    .locator("[data-hero-lens] > div")
+    .last()
+    .evaluate(ring => ring.getBoundingClientRect().top)
+  const headerBottom = await page.getByRole("banner").evaluate(header => header.getBoundingClientRect().bottom)
+  expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page).toHaveURL(/#projects$/)
+})
+
+test("touch: a width change during a drag ends the drag and puts the lens back at rest", async ({ page, context }) => {
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const stage = page.locator("[data-hero-lens]")
+  const client = await context.newCDPSession(page)
+  const start = await lensCentre(page)
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] })
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x - 40, y: start.y }] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue("--x"))).not.toBe("")
+  const { width, height } = page.viewportSize()!
+  await page.setViewportSize({ width: width - 40, height })
+  await expect.poll(() => stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
+  // The finger keeps moving: the old drag must not pull the lens back.
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x - 80, y: start.y }] })
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
   expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
 })
 
