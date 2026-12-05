@@ -4,7 +4,7 @@ import JourneyTabs from "./JourneyTabs"
 import styles from "./TimelineSection.module.css"
 
 export default function TimelineSection({ className }: { className: string }) {
-  // Computed when the static site is built: "now" on the track is the end of the build's month.
+  // Computed when the static site is built: "now" on the track is the end of the build's year.
   const spans = consecutiveSpans(
     CHAPTERS.map(chapter => startYear(chapter.year)),
     yearNow(),

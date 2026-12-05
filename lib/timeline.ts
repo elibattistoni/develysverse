@@ -10,9 +10,12 @@ export interface TrackSpan {
   width: number
 }
 
-/** "Now" as a fractional year: the end of the current month, e.g. 2027 in December 2026. */
+/**
+ * "Now" on the track: the end of the current year, e.g. 2027 all through 2026. Same rule as the
+ * Expertise tracks (`trackSegment` in `lib/data/expertise.ts`), so the bars on the page agree.
+ */
 export function yearNow(date: Date = new Date()): number {
-  return date.getFullYear() + (date.getMonth() + 1) / 12
+  return date.getFullYear() + 1
 }
 
 /** The first year in a label such as "2010–2015" or "2024–Present". */

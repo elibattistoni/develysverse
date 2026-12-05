@@ -215,7 +215,8 @@ that Elisa combines three fields, confidently and without arrogance.
   End; only the selected tab is in the Tab order, and the panel is the next Tab stop. The
   track is computed from the data: each chapter runs from its start year to the next
   chapter's start (so 2021–2023 reaches 2024, as in the prototype), the last one to "now",
-  the end of the month the site is built. The intro paragraph is dropped (H2 only). "Narrow"
+  the end of the year the site is built (the same rule as the Expertise tracks, so the bars
+  agree). The intro paragraph is dropped (H2 only). "Narrow"
   means up to 900 px: the strip scrolls sideways without a scrollbar (it would look like a
   second track), chapter names are 20 px, the selected tab has a red bottom border and is kept
   in view. The server renders the JavaScript state (one panel shown); without JavaScript a

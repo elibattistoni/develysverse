@@ -2,9 +2,10 @@ import { CHAPTERS } from "@/lib/data/chapters"
 import { consecutiveSpans, startYear, trackSpan, yearNow } from "@/lib/timeline"
 
 describe("yearNow", () => {
-  it("is the end of the current month as a fractional year", () => {
+  it("is the end of the current year, like the Expertise tracks", () => {
+    expect(yearNow(new Date(2026, 0, 1))).toBe(2027)
     expect(yearNow(new Date(2026, 11, 5))).toBe(2027)
-    expect(yearNow(new Date(2027, 0, 20))).toBeCloseTo(2027 + 1 / 12)
+    expect(yearNow(new Date(2027, 0, 20))).toBe(2028)
   })
 })
 
