@@ -94,6 +94,7 @@ Defined on `:root` in `app/globals.css`. Use the variables, never hard-coded col
 
 ```bash
 npm ci                 # install exactly what package-lock.json says
+npm run hooks          # once per clone: turn on the pre-commit hook (.githooks/)
 npm run dev            # local dev server
 npm run typecheck      # tsc --noEmit
 npm run lint           # ESLint
@@ -137,7 +138,7 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 - **This repository is public.** Never commit secrets, `.env` files, personal data beyond what the
   site already shows, or security findings. Security reviews and notes live outside the repo;
   commit messages and PR descriptions for security fixes stay neutral.
-- A pre-commit hook (`.githooks/pre-commit`, switched on by `npm ci`) runs gitleaks, ESLint and
+- A pre-commit hook (`.githooks/pre-commit`, switched on once per clone by `npm run hooks`) runs gitleaks, ESLint and
   Prettier on the staged files. Never bypass it with `--no-verify`; fix the finding instead.
 - Before a commit, run the `aw-review` skill in `diff` mode; before a push or PR, in `branch`
   mode. It is installed per user (not part of this repo), reads project facts from `REVIEW.md`,
