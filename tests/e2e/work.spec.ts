@@ -17,7 +17,7 @@ const ORDER = [
   {
     title: "Scorcio",
     category: "Web app · end-to-end",
-    href: "https://notion-dashboard-demo.develysverse.com/",
+    href: "https://scorcio.develysverse.com/",
     links: [],
   },
   {

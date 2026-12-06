@@ -272,3 +272,9 @@ that Elisa combines three fields, confidently and without arrogance.
   name for screen readers only ("Code for ClueDiff", "Pull request for Color Palette Manager");
   the visible text stays short. ClueDiff's "ask why" is planned, so its description says it
   comes next.
+
+## 6 December 2026 — Scorcio link
+
+- **Scorcio.** The project moved to https://scorcio.develysverse.com/ (product page at `/`, the
+  demo at `/demo/`); the old notion-dashboard-demo address no longer serves it. The title links
+  to the product page, like ClueDiff and Hourglass. Description and screenshot stay for now.

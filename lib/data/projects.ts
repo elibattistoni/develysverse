@@ -59,7 +59,7 @@ export const PROJECTS = [
     category: "Web app · end-to-end",
     description:
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
-    href: "https://notion-dashboard-demo.develysverse.com/",
+    href: "https://scorcio.develysverse.com/",
     links: [],
     image: "/assets/images/project-notion-dashboard.webp",
     alt: "Scorcio demo showing tasks by status in a donut chart, with high-priority and due-soon task lists",
