@@ -7,6 +7,8 @@ const baseURL = `http://127.0.0.1:${port}`
 export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "test-results/revision-2026-11-20",
+  // In CI a leftover test.only fails the run instead of skipping every other test.
+  forbidOnly: !!process.env.CI,
   fullyParallel: true,
   workers: 3,
   reporter: [

@@ -66,9 +66,10 @@ for (const width of widths) {
     for (const link of await profiles(page).all()) {
       const linkBox = (await link.boundingBox())!
       expect(linkBox.height).toBeGreaterThanOrEqual(44)
-      // Up to 520px: full-width pill, links on the row below. Just above 520px the row is too short and the
-      // links still wrap below the pill; from about 580px they sit on the pill's row, centred on it.
-      if (width <= 521) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
+      // Up to 520px: full-width pill, links on the row below. Between 521 and about 580px they wrap below
+      // the pill only when the row is too short, which depends on font rendering (macOS wraps at 521px,
+      // Linux doesn't), so 521px isn't checked here. From 700px they sit on the pill's row, centred on it.
+      if (width <= 520) expect(linkBox.y).toBeGreaterThanOrEqual(box.y + box.height)
       if (width >= 700) expect(Math.abs(linkBox.y + linkBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(2)
     }
     // Full width only up to 520px; from 521px the pill is as wide as its text.
