@@ -90,6 +90,11 @@ the Apple touch icon and the two manifest icons; the font subsetting notes are i
 
 See [SECURITY.md](SECURITY.md) for how to report a problem privately.
 
+`package.json` has npm `overrides` that pin the `glob` and `minimatch` copies under Jest to
+exact versions. Neither Dependabot nor `npm update` can move a pinned version: when an alert
+asks for a newer `glob` or `minimatch`, raise the version in `overrides`, run `npm install`,
+and check with `npm ls minimatch --all`.
+
 ## License
 
 - **Code:** GNU GPL v3.0, see [LICENSE](LICENSE).
