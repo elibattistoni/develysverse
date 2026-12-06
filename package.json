@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "preview": "node scripts/serve-static.mjs",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "hooks": "sh .githooks/install.sh"
   },
   "dependencies": {
     "next": "16.4.6",
