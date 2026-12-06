@@ -9,11 +9,15 @@ With nvm: `nvm install && nvm use`, then `npm install --global npm@12.2.3`.
 
 ```sh
 npm ci
+npm run hooks   # once per clone: turn on the pre-commit hook
 npm run dev
 ```
 
-`npm ci` also switches on the pre-commit hook in `.githooks/`: before each commit it
-scans the staged files for secrets (gitleaks, `brew install gitleaks`) and runs ESLint on them.
+`npm run hooks` points git's `core.hooksPath` at `.githooks/`. The setting goes into the
+repo's git config, which all worktrees share, so one run per clone is enough. If git already
+uses another hook path, or has active hooks in `.git/hooks`, it changes nothing and says why.
+Before each commit the hook scans the staged files for secrets (gitleaks,
+`brew install gitleaks`) and runs ESLint and Prettier on them.
 
 TypeScript 7 provides the `tsc` CLI through `@typescript/native`. The `typescript`
 alias supplies Microsoft’s TypeScript 6 compatibility API for ESLint/Next/Jest.
