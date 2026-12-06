@@ -111,6 +111,9 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
   server starts returning 404s.
 - Build before `npm run test:e2e`: it serves `./out`. To run two worktrees' e2e at the same time,
   give one another port: `E2E_PORT=4175 npm run test:e2e`.
+- Before a PR that changes the UI, run `npm run build` and `npm run test:e2e` locally. CI runs
+  only the `chromium` and `webkit` projects; `touch-chromium` (and `firefox`, where it starts)
+  run only locally.
 - After real changes, run typecheck, lint and test, then review your own diff.
 
 ## Deployment
