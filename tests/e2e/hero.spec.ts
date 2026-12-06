@@ -4,8 +4,11 @@ import { expect, test, type Page } from "@playwright/test"
 const HEADLINE = "Building software with a scientist's mindset."
 const MIRROR = ["Testing", "hypotheses", "with an", "engineer's", "discipline."]
 
+// The lens stage stays display: none until its script marks <html> with data-lens-ready after
+// hydration; on a slow machine (CI) that comes after the fonts.
 async function ready(page: Page) {
   await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator("html")).toHaveAttribute("data-lens-ready", "")
 }
 
 const stage = (page: Page) => page.locator("[data-hero-lens]")
