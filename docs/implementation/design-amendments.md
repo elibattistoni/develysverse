@@ -278,3 +278,11 @@ that Elisa combines three fields, confidently and without arrogance.
 - **Scorcio.** The project moved to https://scorcio.develysverse.com/ (product page at `/`, the
   demo at `/demo/`); the old notion-dashboard-demo address no longer serves it. The title links
   to the product page, like ClueDiff and Hourglass. Description and screenshot stay for now.
+
+## 7 December 2026 — Scorcio preview
+
+- **Scorcio.** The screenshot shows the product page the row links to, not the dashboard:
+  the top of https://scorcio.develysverse.com/ at 1200 × 750, captured with Playwright and
+  converted to WebP with `sharp` (no metadata), as `project-scorcio.webp`. The product page
+  has no dark theme, so the capture is light. The old dashboard screenshot
+  (`project-notion-dashboard.webp`) is removed. The description stays.
