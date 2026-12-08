@@ -286,3 +286,10 @@ that Elisa combines three fields, confidently and without arrogance.
   converted to WebP with `sharp` (no metadata), as `project-scorcio.webp`. The product page
   has no dark theme, so the capture is light. The old dashboard screenshot
   (`project-notion-dashboard.webp`) is removed. The description stays.
+
+## 8 December 2026 — WattFrame
+
+- **WattFrame.** New first row in Selected work (newest first): the Android indoor cycling
+  app, linking its product page https://wattframe.app/ and its code. The screenshot is the
+  top of the product page at 1200 × 750 in dark mode, captured with Playwright and converted
+  to WebP with `sharp` (no metadata), as `project-wattframe.webp`.
