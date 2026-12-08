@@ -28,6 +28,19 @@ export const PROJECTS_HEADING = {
 /** Newest first. No project is featured; Brenta Wild Race stays last. */
 export const PROJECTS = [
   {
+    id: "wattframe",
+    title: "WattFrame",
+    category: "Android app · end-to-end",
+    description:
+      "An indoor cycling app with nothing on screen but the ride: no video, no coaching. Build a workout from power zones, let the smart trainer hold the watts, then review power, heart rate and cadence block by block.",
+    href: "https://wattframe.app/",
+    links: [{ label: "Code", href: "https://github.com/elibattistoni/wattframe" }],
+    image: "/assets/images/project-wattframe.webp",
+    alt: "WattFrame product page with the headline “Nothing on screen but the ride.” above a power number of 232 watts and a workout profile coloured by zone",
+    width: 1200,
+    height: 750,
+  },
+  {
     id: "cluediff",
     title: "ClueDiff",
     category: "Desktop app · end-to-end",

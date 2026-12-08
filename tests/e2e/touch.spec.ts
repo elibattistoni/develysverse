@@ -208,7 +208,7 @@ test("touch: Selected work has no preview, each row shows its image, a tap opens
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   const tab = await popup
   await tab.waitForLoadState()
-  expect(tab.url()).toBe("https://cluediff.com/")
+  expect(tab.url()).toBe("https://wattframe.app/")
 })
 
 test("touch: a tap on the round button opens an Expertise card and a second tap closes it", async ({ page }) => {
