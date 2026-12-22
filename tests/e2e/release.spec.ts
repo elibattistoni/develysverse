@@ -181,8 +181,8 @@ test("production metadata, original branding and static delivery are internally 
     'meta[name="twitter:description"]',
   ])
     await expect(page.locator(selector)).toHaveAttribute("content", description)
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://develysverse.com")
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://develysverse.com")
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://develysverse.com/")
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://develysverse.com/")
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /width=device-width/)
   expect(await page.locator('meta[name="viewport"]').getAttribute("content")).not.toMatch(
     /user-scalable=no|maximum-scale=1(?:,|$)/,
