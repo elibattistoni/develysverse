@@ -1,4 +1,7 @@
+import { assetUrl } from "@/lib/assets"
+import { doorLine, NEUROLAB, NEUROLAB_PROJECTS } from "@/lib/data/neurolab"
 import { PROJECTS, PROJECTS_HEADING } from "@/lib/data/projects"
+import Door from "./Door"
 import WorkIndex from "./WorkIndex"
 import styles from "./ProjectsSection.module.css"
 
@@ -14,6 +17,16 @@ export default function ProjectsSection({ className }: { className: string }) {
         </p>
       </div>
       <WorkIndex />
+      <section aria-label="Pages of their own">
+        <Door
+          label={NEUROLAB.door.label}
+          title={NEUROLAB.name}
+          href={assetUrl(NEUROLAB.path)}
+          description={NEUROLAB.door.description}
+          note={doorLine(NEUROLAB_PROJECTS)}
+          disc={["Look", "closer"]}
+        />
+      </section>
     </section>
   )
 }

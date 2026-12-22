@@ -100,7 +100,11 @@ test("heading, count, order, categories and links", async ({ page }) => {
     section(page).getByText(`${ORDER.length} projects · newest first in each group`, { exact: true }),
   ).toBeVisible()
   await expect(rows(page)).toHaveCount(ORDER.length)
-  await expect(section(page).getByRole("heading", { level: 3 })).toHaveText(GROUPS.map(group => group.name))
+  // The groups, then the NeuroLab door: a page of its own, not one of the counted projects.
+  await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
+    ...GROUPS.map(group => group.name),
+    "NeuroLab",
+  ])
   for (const group of GROUPS) {
     const list = section(page).getByRole("list", { name: group.name, exact: true })
     // Explicit, because WebKit drops the list role of an unstyled list for VoiceOver.

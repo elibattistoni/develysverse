@@ -20,6 +20,7 @@
   --on-accent: #14060a;
   --on-accent-line: rgba(20, 6, 10, 0.35);
   --accent-ring: rgba(255, 77, 109, 0.6);
+  --accent-halo: rgba(255, 77, 109, 0.12);
   /* Type */
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --body: Geist, system-ui, sans-serif;
