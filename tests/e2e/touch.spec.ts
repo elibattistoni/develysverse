@@ -181,7 +181,7 @@ test("touch: a width change during a drag ends the drag and puts the lens back a
   expect(await stage.evaluate(el => el.style.getPropertyValue("--x"))).toBe("")
 })
 
-test("touch: Selected work has no preview, each row shows its image, a tap opens the project", async ({
+test("touch: Selected work has no preview, each group's first row shows its image, a tap opens the project", async ({
   page,
   context,
 }) => {
@@ -194,7 +194,12 @@ test("touch: Selected work has no preview, each row shows its image, a tap opens
   for (const width of [412, 1180]) {
     await page.setViewportSize({ width, height: 900 })
     await expect(preview).toBeHidden()
-    for (const row of await rows.all()) await expect(row.getByRole("img", { name: /.+/ })).toBeVisible()
+    // The first row of each group (ClueDiff, WattFrame), also on a screen wider than 900px.
+    await expect(section.getByRole("img", { name: /.+/ })).toHaveCount(2)
+    for (const index of [0, 5]) {
+      await expect(rows.nth(index).getByRole("img", { name: /.+/ })).toBeVisible()
+      await expect(rows.nth(index).getByText(/\.$/).last()).toBeVisible()
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
       false,
     )
@@ -208,7 +213,7 @@ test("touch: Selected work has no preview, each row shows its image, a tap opens
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   const tab = await popup
   await tab.waitForLoadState()
-  expect(tab.url()).toBe("https://wattframe.app/")
+  expect(tab.url()).toBe("https://cluediff.com/")
 })
 
 test("touch: a tap on the round button opens an Expertise card and a second tap closes it", async ({ page }) => {

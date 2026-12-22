@@ -7,10 +7,16 @@ async function ready(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready
     await Promise.all(
-      [...document.querySelectorAll<HTMLImageElement>("img")].map(image => {
-        image.loading = "eager"
-        return image.decode()
-      }),
+      [...document.querySelectorAll<HTMLImageElement>("img")]
+        // Selected work's preview images have no source on screens without a preview.
+        .filter(image => {
+          const source = image.parentElement!.querySelector("source[media]")
+          return !source || matchMedia(source.getAttribute("media")!).matches
+        })
+        .map(image => {
+          image.loading = "eager"
+          return image.decode()
+        }),
     )
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
@@ -146,7 +152,7 @@ test("enlarged text at 320px keeps Selected work, Expertise and Contact inside t
     const width = document.documentElement.clientWidth
     return [
       ...document.querySelectorAll<HTMLElement>(
-        ":is(#projects, #expertise, #contact) :is(h2, h3, p, a, li, strong, button)",
+        ":is(#projects, #expertise, #contact) :is(h2, h3, h4, p, a, li, strong, button)",
       ),
     ]
       .filter(element => {
