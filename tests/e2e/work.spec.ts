@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test"
+import { REAL_NOTES } from "./notes-sites"
 
 // L · Lens "Selected work" (docs/implementation/design-amendments.md, 5 December 2026).
 const ORDER = [
@@ -100,10 +101,11 @@ test("heading, count, order, categories and links", async ({ page }) => {
     section(page).getByText(`${ORDER.length} projects · newest first in each group`, { exact: true }),
   ).toBeVisible()
   await expect(rows(page)).toHaveCount(ORDER.length)
-  // The groups, then the NeuroLab door: a page of its own, not one of the counted projects.
+  // The groups, then the doors: pages of their own, not among the counted projects.
   await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
     ...GROUPS.map(group => group.name),
     "NeuroLab",
+    ...(REAL_NOTES > 0 ? [/me and AI$/] : []),
   ])
   for (const group of GROUPS) {
     const list = section(page).getByRole("list", { name: group.name, exact: true })

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { readFile, readdir } from "node:fs/promises"
+import { MENU } from "./notes-sites"
 
 // L · Lens foundations (design amendment of 5 December 2026): container, header, footer,
 // tokens and self-hosted fonts.
@@ -62,10 +63,10 @@ for (const width of widths) {
     await expect(page.getByRole("main")).toHaveCount(1)
     await expect(page.getByRole("navigation")).toHaveCount(1)
     const nav = page.getByRole("navigation")
-    await expect(nav.getByRole("link")).toHaveText(["develysverse.", "Work", "Expertise", "Journey", "Contact"])
+    await expect(nav.getByRole("link")).toHaveText(["develysverse.", ...MENU])
     for (const link of await nav.getByRole("link").all()) {
       const href = await link.getAttribute("href")
-      await expect(page.locator(href!)).toHaveCount(1)
+      if (href!.startsWith("#")) await expect(page.locator(href!)).toHaveCount(1)
       // Touch targets stay at least 44px high.
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }
@@ -78,10 +79,10 @@ for (const width of widths) {
       expect(box.x + box.width).toBeLessThanOrEqual(clientWidth)
       expect(box.height).toBeGreaterThanOrEqual(44)
     }
-    // Narrow screens: the four links wrap onto their own row below the wordmark.
+    // Narrow screens: the links wrap onto their own row below the wordmark.
     if (width <= 390) {
       const brand = (await nav.getByRole("link", { name: "develysverse home" }).boundingBox())!
-      for (const name of ["Work", "Expertise", "Journey", "Contact"]) {
+      for (const name of MENU) {
         const link = (await nav.getByRole("link", { name, exact: true }).boundingBox())!
         expect(link.y, name).toBeGreaterThanOrEqual(brand.y + brand.height - 1)
       }

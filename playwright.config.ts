@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
+import { SITE_WITH_NOTES } from "./tests/e2e/notes-sites"
 
 // One port per worktree: set E2E_PORT to run two worktrees' e2e at the same time.
 const port = process.env.E2E_PORT || "4174"
@@ -35,10 +36,20 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], browserName: "chromium", reducedMotion: "reduce" },
     },
   ],
-  webServer: {
-    command: "node scripts/serve-static.mjs",
-    env: { PORT: port },
-    url: baseURL,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "node scripts/serve-static.mjs",
+      env: { PORT: port },
+      url: baseURL,
+      reuseExistingServer: false,
+    },
+    // Two temporary copies of the site, built with 1 and 3 sample notes, for notes.spec.ts.
+    ...Object.entries(SITE_WITH_NOTES).map(([notes, url]) => ({
+      command: `node scripts/serve-with-notes.mjs ${notes}`,
+      env: { PORT: new URL(url).port },
+      url,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    })),
+  ],
 })

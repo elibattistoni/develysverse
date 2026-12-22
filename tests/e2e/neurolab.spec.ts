@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
-import type { AxeResults } from "axe-core"
+import { auditPage, box, enlargeText, noOverflow } from "./checks"
+import { MENU, REAL_NOTES } from "./notes-sites"
 
 // The NeuroLab page and its door on the homepage (docs/implementation/design-amendments.md, 22 December 2026).
 const RED = "rgb(255, 77, 109)"
@@ -12,31 +13,12 @@ const PROJECTS = [
 ] as const
 
 const doors = (page: Page) => page.locator("#projects").getByRole("region", { name: "Pages of their own" })
-const door = (page: Page) => doors(page).locator("> div")
+const door = (page: Page) => doors(page).locator("> div").first()
 const doorLink = (page: Page) => doors(page).getByRole("link", { name: "NeuroLab", exact: true })
-const box = async (locator: ReturnType<Page["locator"]>) => (await locator.boundingBox())!
-
-async function noOverflow(page: Page) {
-  // The page clips horizontal overflow: check each element's box too.
-  const outside = await page.evaluate(() => {
-    const width = document.documentElement.clientWidth
-    return [...document.querySelectorAll<HTMLElement>("header a, main *:not(svg *), footer *")]
-      .filter(element => {
-        const text = document.createRange()
-        text.selectNodeContents(element)
-        const boxes = element.closest("svg") ? [] : [...text.getClientRects()]
-        return [element.getBoundingClientRect(), ...boxes].some(
-          rect => rect.width > 0 && (rect.left < -1 || rect.right > width + 1),
-        )
-      })
-      .map(element => `${element.tagName} ${element.textContent?.slice(0, 40)}`)
-  })
-  expect(outside).toEqual([])
-}
 
 test("the door opens the page, and every way back leads to Selected work", async ({ page }) => {
   await page.goto("/")
-  await expect(doors(page).getByRole("link")).toHaveCount(1)
+  await expect(doors(page).getByRole("link")).toHaveCount(REAL_NOTES > 0 ? 2 : 1)
   await expect(door(page)).toContainText("5 projects in progress")
   // The whole door is the link: click far from the title, on the disc.
   const area = await box(door(page))
@@ -61,6 +43,7 @@ test("the header links open the homepage and its sections", async ({ page }) => 
     ["Work", "/#projects"],
     ["Expertise", "/#expertise"],
     ["Journey", "/#journey"],
+    ...(MENU.includes("Notes") ? [["Notes", "/notes/"] as const] : []),
     ["Contact", "/#contact"],
   ] as const
   await expect(nav.getByRole("link")).toHaveCount(targets.length)
@@ -109,7 +92,7 @@ test("the page is complete without JavaScript", async ({ browser, baseURL }) => 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   const page = await context.newPage()
   await page.goto("/neurolab/")
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(5)
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(1 + MENU.length)
   await expect(page.getByRole("main").getByRole("link")).toHaveText([/Selected work$/, /Back to Selected work$/])
   for (const [index, [, question]] of PROJECTS.entries()) {
     const row = page.getByRole("article").nth(index)
@@ -159,11 +142,7 @@ for (const [width, layout] of [
 test("enlarged text at 320px stays inside the screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1000 })
   await page.goto("/neurolab/")
-  await page.evaluate(() => {
-    const elements = [...document.querySelectorAll<HTMLElement>("body, body *:not(svg):not(svg *)")]
-    const sizes = elements.map(element => parseFloat(getComputedStyle(element).fontSize))
-    elements.forEach((element, index) => (element.style.fontSize = `${sizes[index] * 2}px`))
-  })
+  await enlargeText(page)
   await page.evaluate(() => document.fonts.ready)
   await noOverflow(page)
 })
@@ -176,6 +155,7 @@ for (const [width, disc, padding] of [
   [390, 80, 24],
 ] as const) {
   test(`the door is alone at full width at ${width}px`, async ({ page }) => {
+    test.skip(REAL_NOTES > 0, "With a note there are two doors: see notes.spec.ts.")
     await page.setViewportSize({ width, height: 1000 })
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/")
@@ -216,14 +196,6 @@ for (const width of [320, 820, 1440]) {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/neurolab/")
     await page.evaluate(() => document.fonts.ready)
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") })
-    const result: AxeResults = await page.evaluate(() =>
-      (window as typeof window & { axe: typeof import("axe-core") }).axe.run(document, {
-        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
-      }),
-    )
-    expect(result.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)])).toEqual([])
-    for (const selector of ["main", "nav", "footer", "h1", "#top", "#main"])
-      await expect(page.locator(selector)).toHaveCount(1)
+    await auditPage(page)
   })
 }
