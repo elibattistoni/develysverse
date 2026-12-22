@@ -1,11 +1,15 @@
+import NotesName from "@/components/notes/NotesName"
 import { assetUrl } from "@/lib/assets"
 import { doorLine, NEUROLAB, NEUROLAB_PROJECTS } from "@/lib/data/neurolab"
+import { NOTES } from "@/lib/data/notes"
 import { PROJECTS, PROJECTS_HEADING } from "@/lib/data/projects"
+import { getNotes } from "@/lib/notes"
 import Door from "./Door"
 import WorkIndex from "./WorkIndex"
 import styles from "./ProjectsSection.module.css"
 
 export default function ProjectsSection({ className }: { className: string }) {
+  const latestNote = getNotes().at(0)
   return (
     <section id="projects" className={`${className} ${styles.section}`} aria-labelledby="projects-h">
       <div className={styles.head}>
@@ -17,7 +21,7 @@ export default function ProjectsSection({ className }: { className: string }) {
         </p>
       </div>
       <WorkIndex />
-      <section aria-label="Pages of their own">
+      <section className={styles.doors} aria-label="Pages of their own">
         <Door
           label={NEUROLAB.door.label}
           title={NEUROLAB.name}
@@ -25,7 +29,19 @@ export default function ProjectsSection({ className }: { className: string }) {
           description={NEUROLAB.door.description}
           note={doorLine(NEUROLAB_PROJECTS)}
           disc={["Look", "closer"]}
+          paired={!!latestNote}
         />
+        {latestNote && (
+          <Door
+            label={NOTES.door.label}
+            title={<NotesName />}
+            href={assetUrl(NOTES.path)}
+            description={NOTES.intro}
+            note={`Latest: ${latestNote.title}`}
+            disc={["Read", "on"]}
+            paired
+          />
+        )}
       </section>
     </section>
   )

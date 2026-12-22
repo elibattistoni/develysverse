@@ -1,4 +1,4 @@
-/* The door at the end of "Selected work", alone at full width
+/* A door at the end of "Selected work": alone at full width, or one of two in a row (.paired)
    (docs/implementation/design-amendments.md, 22 December 2026). */
 .door {
   /* The title link's ::after is positioned against the door. */
@@ -75,6 +75,19 @@
   pointer-events: none;
   transition: transform 0.25s ease;
 }
+.paired {
+  gap: 28px;
+  padding: 36px;
+}
+.paired .title {
+  font-size: clamp(32px, 3.8vw, 54px);
+}
+.paired .disc {
+  width: 112px;
+  height: 112px;
+  box-shadow: 0 0 0 8px var(--accent-halo);
+  font-size: 12px;
+}
 .door:has(a:focus-visible) .title a {
   color: var(--accent);
 }
@@ -95,7 +108,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 24px;
   }
-  .disc {
+  .door .disc {
     order: -1;
     width: 80px;
     height: 80px;
