@@ -30,12 +30,25 @@ function filesWith(folder: string, text: string) {
 
 test.describe("the real build", () => {
   test("holds no sample note", () => {
-    // Titles and addresses, not single words: a real note may well write about "sample-notes".
-    for (const text of [FIRST, SECOND, LATEST, "notes/sample-1", "notes/sample-2", "notes/sample-3"])
-      expect(filesWith("out", text), text).toEqual([])
+    // Whole titles, not single words: a real note may well write about "sample-notes".
+    for (const title of [FIRST, SECOND, LATEST]) expect(filesWith("out", title), title).toEqual([])
     // The same search does find them in a copy built with samples.
     expect(filesWith("test-results/site-with-notes-1/out", FIRST)).toContain("notes/index.html")
-    expect(filesWith("test-results/site-with-notes-1/out", "notes/sample-1")).toContain("sitemap.xml")
+    // Every published address under /notes/ belongs to a real note.
+    const real = existsSync("content/notes")
+      ? readdirSync("content/notes")
+          .filter(file => file.endsWith(".md"))
+          .map(file => file.replace(/\.md$/, ""))
+      : []
+    const published = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/\/notes\/([^/<]+)\/<\/loc>/g)]
+    expect(published.map(match => match[1]).sort()).toEqual(real.sort())
+    const pages = existsSync("out/notes") ? readdirSync("out/notes", { withFileTypes: true }) : []
+    expect(
+      pages
+        .filter(entry => existsSync(join("out/notes", entry.name, "index.html")))
+        .map(entry => entry.name)
+        .sort(),
+    ).toEqual(real)
   })
 
   test("without a note has no notes page, door, menu link or sitemap entry", async ({ page, request }) => {
@@ -289,8 +302,12 @@ test("a long word in the newest note's title stays inside the door", async ({ pa
   await page.goto(`${THREE}/`)
   const line = doors(page).getByText(`Latest: ${LATEST}`, { exact: true })
   await line.evaluate(element => (element.textContent = `Latest: ${"long_identifier_".repeat(8)}`))
-  const text = doors(page).getByText("long_identifier_")
-  expect(await text.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
+  const [text, door] = [
+    await box(doors(page).getByText("long_identifier_")),
+    await box(doors(page).locator("> div").nth(1)),
+  ]
+  // 24px of padding and the border.
+  expect(text.x + text.width).toBeLessThanOrEqual(door.x + door.width - 24.5)
 })
 
 for (const width of [320, 1440]) {
