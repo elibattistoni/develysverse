@@ -1,0 +1,14 @@
+.sound {
+  color: var(--accent);
+  /* Geist Mono has no ɪ: that letter comes from the system's own monospace font. */
+  font: 400 0.6em var(--mono);
+  letter-spacing: -0.06em;
+  vertical-align: 0.14em;
+}
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
