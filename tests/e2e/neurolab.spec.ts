@@ -109,7 +109,20 @@ test("the page is complete without JavaScript", async ({ browser, baseURL }) => 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   const page = await context.newPage()
   await page.goto("/neurolab/")
-  for (const [, question] of PROJECTS) await expect(page.getByText(question, { exact: true })).toBeVisible()
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(5)
+  await expect(page.getByRole("main").getByRole("link")).toHaveText([/Selected work$/, /Back to Selected work$/])
+  for (const [index, [, question]] of PROJECTS.entries()) {
+    const row = page.getByRole("article").nth(index)
+    await expect(row.getByText(question, { exact: true })).toBeVisible()
+    await expect(row.getByRole("img")).toBeVisible()
+    // The kind, what it does and the status, then the two texts of the evidence.
+    await expect(row.locator("p")).toHaveCount(3)
+    await expect(row.getByRole("definition")).toHaveCount(2)
+    for (const text of await row.locator("p, dd").all()) {
+      await expect(text).toBeVisible()
+      await expect(text).toHaveText(/\S/)
+    }
+  }
   await context.close()
 })
 

@@ -22,6 +22,7 @@ test("public links open in a new tab and name their project", () => {
     "Open demo for NeuroGaze",
     "Source for NeuroGaze",
   ])
+  expect(links.map(link => link.getAttribute("href"))).toEqual(project.links!.map(link => link.href))
   for (const link of links) {
     expect(link).toHaveAttribute("target", "_blank")
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
