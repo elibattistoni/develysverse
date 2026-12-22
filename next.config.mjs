@@ -8,7 +8,9 @@ const development = process.env.NODE_ENV === "development"
 // something to show, so a build without notes has no /notes/ at all. Samples: see lib/notes.ts.
 const notesFolder = new URL("content/notes/", import.meta.url)
 const hasNotes = existsSync(notesFolder) && readdirSync(notesFolder).some(file => file.endsWith(".md"))
-const hasSamples = development && process.env.NOTES_SAMPLES !== "0"
+const samples = process.env.NOTES_SAMPLES ?? "3"
+if (development && !/^[0-3]$/.test(samples)) throw new Error(`NOTES_SAMPLES must be 0, 1, 2 or 3, not "${samples}"`)
+const hasSamples = development && samples !== "0"
 
 // This computer's own addresses, so a phone on the same network can open the development site.
 const ownAddresses = () =>

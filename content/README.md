@@ -58,4 +58,4 @@ the safety list in the project brief.
 
 `content/sample-notes/` holds three placeholders. They appear only with `npm run dev` and only until
 there is a real note; `NOTES_SAMPLES=1 npm run dev` (or `0`, `2`, `3`) sets how many. They are never
-published on the site.
+published on the site. After `NOTES_SAMPLES=0`, restart the server when you add the first note.
