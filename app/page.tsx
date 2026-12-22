@@ -3,6 +3,7 @@ import HeroLens from "@/components/hero/HeroLens"
 import HeroSection from "@/components/hero/HeroSection"
 import ProjectsSection from "@/components/projects/ProjectsSection"
 import Nav from "@/components/nav/Nav"
+import SkipLink from "@/components/nav/SkipLink"
 import TimelineSection from "@/components/timeline/TimelineSection"
 import ContactSection from "@/components/contact/ContactSection"
 import Footer from "@/components/contact/Footer"
@@ -11,9 +12,7 @@ import styles from "./page.module.css"
 export default function Home() {
   return (
     <div className={styles.app}>
-      <a className={styles.skipLink} href="#main">
-        Skip to content
-      </a>
+      <SkipLink />
       <Nav />
       <main id="main" tabIndex={-1}>
         <HeroSection />
