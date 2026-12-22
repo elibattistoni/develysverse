@@ -1,0 +1,55 @@
+/** The kinds of note, in the order of the count line, with the plural used there. */
+export const NOTE_KINDS = {
+  thought: { name: "Thought", plural: "Thoughts" },
+  experiment: { name: "Experiment", plural: "Experiments" },
+  blooper: { name: "Blooper", plural: "Bloopers" },
+} as const
+
+export type NoteKind = keyof typeof NOTE_KINDS
+
+export interface Note {
+  /** The file name without ".md": the page is /notes/<slug>/. */
+  slug: string
+  title: string
+  kind: NoteKind
+  /** YYYY-MM-DD */
+  date: string
+  /** One or two sentences: under the title on both pages, and the page's description. */
+  summary: string
+  minutes: number
+  /** The text, already turned into HTML. */
+  html: string
+}
+
+export const NOTES = {
+  /** For screen readers, the browser tab and the links; on screen, NotesName draws the "I" as /aɪ/. */
+  name: "I, me and AI",
+  path: "/notes/",
+  eyebrow: "Elisa Battistoni · Notes on AI-assisted coding",
+  intro: "My experiments, thoughts, trials and errors with AI-assisted coding. Bloopers included.",
+  /** The door on the homepage, at the end of Selected work. */
+  door: { label: "Notes on AI-assisted coding · its own page" },
+} as const
+
+export const notePath = (note: Pick<Note, "slug">) => `${NOTES.path}${note.slug}/`
+
+/** "Notes" joins the header menu from the third note. */
+export const inMenu = (notes: readonly Note[]) => notes.length >= 3
+
+/** "3 notes" */
+export const notesCount = (notes: readonly Note[]) => `${notes.length} ${notes.length === 1 ? "note" : "notes"}`
+
+/** The kinds present, each once: "Thoughts · Bloopers". */
+export function noteKindsLine(notes: readonly Note[]) {
+  return Object.entries(NOTE_KINDS)
+    .filter(([kind]) => notes.some(note => note.kind === kind))
+    .map(([, { plural }]) => plural)
+    .join(" · ")
+}
+
+/** "2027-02-11" as "11 Feb 2027". */
+export function noteDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number)
+  const name = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })
+  return `${day} ${name} ${year}`
+}
