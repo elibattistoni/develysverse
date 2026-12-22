@@ -293,3 +293,21 @@ that Elisa combines three fields, confidently and without arrogance.
   app, linking its product page https://wattframe.app/ and its code. The screenshot is the
   top of the product page at 1200 × 750 in dark mode, captured with Playwright and converted
   to WebP with `sharp` (no metadata), as `project-wattframe.webp`.
+
+## 22 December 2026 — Selected work in two groups
+
+- **Groups.** "Work tools" (ClueDiff, Hourglass, Scorcio, Color Palette Manager, Color Picker)
+  and "Sport" (WattFrame, Brenta Wild Race), newest first in each, numbered across both. Each
+  has its name and count over it. The note on the right reads "7 projects · newest first in each
+  group".
+- **Compact rows.** Two lines: title and category, then a one-line summary and the secondary
+  links; one column up to 700 px. The summaries are drafts for Elisa to rewrite.
+- **Preview.** Under the screenshot, the number and title and the project's full description. It
+  keeps the last project when the pointer or focus leaves the list; only the row under the pointer
+  or with focus is red.
+- **Narrow and touch** (up to 900 px, or no hover). No preview; only the first row of each group
+  shows its screenshot (at most 720 px wide) and its full description in place of the summary.
+  The other rows carry the full description for screen readers only.
+- **Removed.** Brenta Wild Race's mobile screenshot (`project-brenta-mobile.webp`): no row
+  shows it any more.
+- **Not yet.** The NeuroLab and "I, me and AI" doors under the list come with their own pages.
