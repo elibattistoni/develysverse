@@ -85,7 +85,7 @@ run as the `playwright-report` artifact. `touch-chromium` runs only locally for 
 
 The real site may have no note, so `notes.spec.ts` checks the notes pages on two temporary copies:
 `scripts/serve-with-notes.mjs` builds the site with 1 and with 3 sample notes in `test-results/` and
-serves them on the test port + 10 and + 11 (4184 and 4185). The other tests follow the notes in
+serves them on the test port + 100 and + 200 (4274 and 4374). The other tests follow the notes in
 `content/notes/`, so they keep passing when one is added; build again after adding one.
 
 ## Design references

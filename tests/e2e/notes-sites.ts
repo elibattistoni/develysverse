@@ -2,10 +2,13 @@ import { existsSync, readdirSync } from "node:fs"
 
 const port = Number(process.env.E2E_PORT || 4174)
 
-/** The two copies of the site with sample notes, served by scripts/serve-with-notes.mjs. */
+/**
+ * The two copies of the site with sample notes, served by scripts/serve-with-notes.mjs. Far from the
+ * test port, so worktrees with ports next to each other don't collide.
+ */
 export const SITE_WITH_NOTES = {
-  1: `http://127.0.0.1:${port + 10}`,
-  3: `http://127.0.0.1:${port + 11}`,
+  1: `http://127.0.0.1:${port + 100}`,
+  3: `http://127.0.0.1:${port + 200}`,
 } as const
 
 /** How many real notes ./out was built with: the tests of the real site follow it. */

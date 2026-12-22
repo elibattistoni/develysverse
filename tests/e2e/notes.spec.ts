@@ -30,12 +30,12 @@ function filesWith(folder: string, text: string) {
 
 test.describe("the real build", () => {
   test("holds no sample note", () => {
-    for (const text of ["[Sample]", "sample-1", "sample-notes"]) {
+    // Titles and addresses, not single words: a real note may well write about "sample-notes".
+    for (const text of [FIRST, SECOND, LATEST, "notes/sample-1", "notes/sample-2", "notes/sample-3"])
       expect(filesWith("out", text), text).toEqual([])
-    }
     // The same search does find them in a copy built with samples.
-    expect(filesWith("test-results/site-with-notes-1/out", "[Sample]")).toContain("notes/index.html")
-    expect(filesWith("test-results/site-with-notes-1/out", "sample-1")).toContain("sitemap.xml")
+    expect(filesWith("test-results/site-with-notes-1/out", FIRST)).toContain("notes/index.html")
+    expect(filesWith("test-results/site-with-notes-1/out", "notes/sample-1")).toContain("sitemap.xml")
   })
 
   test("without a note has no notes page, door, menu link or sitemap entry", async ({ page, request }) => {
@@ -281,6 +281,34 @@ for (const width of [1440, 901, 900, 641, 640, 390, 320]) {
     // The code scrolls inside its box: wrap it, then nothing may be outside the screen.
     await article.locator("pre").evaluate(element => (element.style.whiteSpace = "pre-wrap"))
     await noOverflow(page)
+  })
+}
+
+test("a long word in the newest note's title stays inside the door", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await page.goto(`${THREE}/`)
+  const line = doors(page).getByText(`Latest: ${LATEST}`, { exact: true })
+  await line.evaluate(element => (element.textContent = `Latest: ${"long_identifier_".repeat(8)}`))
+  const text = doors(page).getByText("long_identifier_")
+  expect(await text.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
+})
+
+for (const width of [320, 1440]) {
+  test(`enlarged text at ${width}px keeps the kind inside its disc`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 })
+    for (const path of ["/notes/", "/notes/sample-3/"]) {
+      await page.goto(THREE + path)
+      await enlargeText(page)
+      await page.evaluate(() => document.fonts.ready)
+      const disc = main(page).locator("article [aria-hidden]", { hasText: /^experiment$/ })
+      const [word, circle] = await disc.evaluate(element => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return [range.getBoundingClientRect().width, element.getBoundingClientRect().width]
+      })
+      expect(word).toBeGreaterThan(130)
+      expect(word).toBeLessThan(circle)
+    }
   })
 }
 
