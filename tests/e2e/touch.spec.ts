@@ -198,7 +198,8 @@ test("touch: Selected work has no preview, each group's first row shows its imag
     await expect(section.getByRole("img", { name: /.+/ })).toHaveCount(2)
     for (const index of [0, 5]) {
       await expect(rows.nth(index).getByRole("img", { name: /.+/ })).toBeVisible()
-      await expect(rows.nth(index).getByText(/\.$/).last()).toBeVisible()
+      // toBeVisible() also accepts the 1px clipped box, so check the size.
+      expect((await rows.nth(index).getByText(/\.$/).last().boundingBox())!.width).toBeGreaterThan(100)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
       false,

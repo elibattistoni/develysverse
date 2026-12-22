@@ -210,12 +210,17 @@
 .captions {
   display: grid;
 }
+/* Hidden too, so an inactive caption on top can't take a text selection. */
 .caption {
   grid-area: 1 / 1;
+  visibility: hidden;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
 }
 .caption[data-active] {
+  visibility: visible;
   opacity: 1;
 }
 .captionTitle {
@@ -231,7 +236,7 @@
   line-height: 1.55;
 }
 /* Too short for the description as well: the frame keeps a readable size instead. */
-@media (height <= 560px) {
+@media (height <= 480px) {
   .preview {
     width: min(100%, calc((100svh - 96px) * 16 / 10));
   }
