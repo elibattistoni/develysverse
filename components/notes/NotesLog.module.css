@@ -71,12 +71,13 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Sized in em (168px, and 96px below), so it grows with enlarged text and keeps the word inside. */
 .disc {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 168px;
-  height: 168px;
+  width: 12em;
+  height: 12em;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 12px var(--accent-halo);
@@ -154,8 +155,8 @@
   }
   .disc {
     order: -1;
-    width: 96px;
-    height: 96px;
+    width: 8em;
+    height: 8em;
     box-shadow: 0 0 0 7px var(--accent-halo);
     font-size: 12px;
   }

@@ -14,13 +14,14 @@
   align-items: flex-start;
   gap: 22px;
 }
+/* Sized in em (132px, and 88px below), so it grows with enlarged text and keeps the word inside. */
 .disc {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 132px;
-  height: 132px;
+  width: calc(132em / 13);
+  height: calc(132em / 13);
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 9px var(--accent-halo);
@@ -185,12 +186,12 @@
   }
   .rail {
     position: static;
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
   }
   .disc {
-    width: 88px;
-    height: 88px;
+    width: 8em;
+    height: 8em;
     box-shadow: 0 0 0 6px var(--accent-halo);
     font-size: 11px;
   }
