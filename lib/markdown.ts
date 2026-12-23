@@ -38,7 +38,7 @@ export function renderMarkdown(markdown: string) {
       throw new Error(`the page has no design for ${token.type}s yet`)
     if (token.type === "list_item" && token.task) throw new Error("the page has no design for to-do lists yet")
     if (token.type === "link") {
-      if (/^\/(?!\/)/.test(token.href)) token.href = assetUrl(token.href)
+      if (/^\/(?![/&])/.test(token.href)) token.href = assetUrl(token.href)
       else if (!/^(https?:\/\/|mailto:)/i.test(token.href))
         throw new Error(`a link must start with https://, mailto: or / (a page of this site), not "${token.href}"`)
     }

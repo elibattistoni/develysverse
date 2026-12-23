@@ -31,6 +31,7 @@ test("links: other sites open in a new tab, pages of this site don't", () => {
   for (const href of [
     "javascript:alert(1)",
     "//example.com",
+    "/&#47;example.com",
     "example.com",
     "other-note.md",
     "data:text/html,x",
