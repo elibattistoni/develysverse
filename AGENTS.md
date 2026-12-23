@@ -35,7 +35,8 @@ https://develysverse.com: the homepage, NeuroLab (her neuroscience projects) and
   transitions and a little React state.
 - **Fonts:** Bricolage Grotesque (headlines), Geist (body) and Geist Mono (labels), self-hosted as
   WOFF2 in `app/fonts/` via `app/fonts/fonts-woff2.css`. Only 3 runtime dependencies: `next`,
-  `react`, `react-dom`. `marked` (devDependency) turns the notes into HTML during the build only.
+  `react`, `react-dom`. `marked` (devDependency) turns the notes into HTML in `lib/markdown.ts`, at
+  build time and in `npm run dev`, never in the browser.
 - Toolchain: Node 26.13.1 (`.nvmrc`), npm 12.2.3. Exact versions in `package.json`, no `^`/`~`.
 
 ## Page structure
@@ -131,8 +132,8 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 - Build before `npm run test:e2e`: it serves `./out`. It also builds two copies of the site with
   sample notes and serves them on the test port + 100 and + 200. To run two worktrees' e2e at the
   same time, give one another port: `E2E_PORT=4175 npm run test:e2e`.
-- Sample notes (`content/sample-notes/`) show only in `npm run dev`: three until there is a real
-  note, then none.
+- Sample notes (`content/sample-notes/`) show only in `npm run dev`: by default three until there is
+  a real note, then none; `NOTES_SAMPLES` overrides this.
 - Before a PR that changes the UI, run `npm run build` and `npm run test:e2e` locally. CI runs
   all four projects: `chromium`, `webkit`, `firefox` and `touch-chromium`.
 - After real changes, run typecheck, lint and test, then review your own diff.
