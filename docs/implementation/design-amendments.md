@@ -357,3 +357,24 @@ that Elisa combines three fields, confidently and without arrogance.
   the left), bold and italic. Pictures, tables and to-do lists have no design: the build refuses them.
 - **Content.** One Markdown file per note (`content/README.md`), turned into HTML at build time. HTML in a
   note shows as text. Reading time: 200 words a minute.
+
+## 23 December 2026 — "/aɪ/, me and AI" everywhere, and two doors that say "Coming soon"
+
+This entry replaces two rules of 22 December: "I, me and AI" in links and the browser tab, and no door or
+page without a note.
+
+- **Name.** "/aɪ/, me and AI" wherever the full name shows: titles, links, the browser tab and shared
+  links. The last letter between the slashes is "ɪ" (U+026A). In titles and in the link at the end of a
+  note "/aɪ/" keeps its smaller size and accent; in the 12 px way back it looks like the words around it.
+  Screen readers still get "I, me and AI" once, in one piece; only the browser tab is read as written. The
+  header menu keeps its short "Notes".
+- **Subtitle.** "An ongoing investigation into whether I’m making my work easier or just building more
+  tools." On the landing page, its open door and in the page's description.
+- **Two doors, always.** NeuroLab and the notes share the row, in the layout for two doors; the single door
+  at full width is gone.
+- **A closed door** shows its label, its name and "Coming soon" on the red disc: no description, link,
+  keyboard stop or hover effect, and a grey border instead of the accent. The disc grows with enlarged text.
+- **When a door opens.** Notes: by itself with the first note. NeuroLab: when `doorOpen` in
+  `lib/data/neurolab.ts` is set to `true`. An open door is as designed on 22 December.
+- **The pages behind a closed door** exist at their address, but aren't in the sitemap and carry `noindex`.
+  Without a note `/notes/` shows its title, its subtitle and "Coming soon". `/neurolab/` is complete.
