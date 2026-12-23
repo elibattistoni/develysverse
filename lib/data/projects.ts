@@ -92,7 +92,7 @@ export const PROJECTS = [
     description:
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     href: "https://scorcio.develysverse.com/",
-    links: [],
+    links: [{ label: "Code", href: "https://github.com/elibattistoni/scorcio" }],
     image: "/assets/images/project-scorcio.webp",
     alt: "Scorcio product page with the headline “Every project, on one board.” beside a donut chart of 26 tasks by status",
     width: 1200,
