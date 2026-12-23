@@ -3,6 +3,7 @@ import { COMING_SOON } from "@/lib/site"
 import styles from "./Door.module.css"
 
 interface DoorProps {
+  /** The subject; an open door adds that it leads to a page of its own. */
   label: string
   title: ReactNode
   /** What the door says and opens. Without it the door is closed: "Coming soon", and nothing to click. */
@@ -31,7 +32,7 @@ export default function Door({ label, title, open }: DoorProps) {
   return (
     <div className={styles.door}>
       <div className={styles.body}>
-        <p className={styles.label}>{label}</p>
+        <p className={styles.label}>{label} · its own page</p>
         <h3 className={styles.title}>
           {/* Its ::after covers the whole door. */}
           <a href={open.href}>{title}</a>

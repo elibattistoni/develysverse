@@ -372,8 +372,9 @@ page without a note.
   tools." On the landing page, its open door and in the page's description.
 - **Two doors, always.** NeuroLab and the notes share the row, in the layout for two doors; the single door
   at full width is gone.
-- **A closed door** shows its label, its name and "Coming soon" on the red disc: no description, link,
-  keyboard stop or hover effect, and a grey border instead of the accent. The disc grows with enlarged text.
+- **A closed door** shows its label without "· its own page", its name and "Coming soon" on the red disc: no
+  description, link, keyboard stop or hover effect, and a grey border instead of the accent. The disc grows
+  with enlarged text.
 - **When a door opens.** Notes: by itself with the first note. NeuroLab: when `doorOpen` in
   `lib/data/neurolab.ts` is set to `true`. An open door is as designed on 22 December.
 - **The pages behind a closed door** exist at their address, but aren't in the sitemap and carry `noindex`.

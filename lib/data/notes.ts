@@ -30,7 +30,7 @@ export const NOTES = {
   eyebrow: "Elisa Battistoni · Notes on AI-assisted coding",
   intro: "An ongoing investigation into whether I’m making my work easier or just building more tools.",
   /** The door on the homepage, at the end of Selected work. */
-  door: { label: "Notes on AI-assisted coding · its own page" },
+  door: { label: "Notes on AI-assisted coding" },
 } as const
 
 export const notePath = (note: Pick<Note, "slug">) => `${NOTES.path}${note.slug}/`

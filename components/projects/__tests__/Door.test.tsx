@@ -13,6 +13,7 @@ test("a closed door says Coming soon and opens nothing", () => {
 test("an open door is one link named by its title, with the design's texts", () => {
   const open = { href: "/page/", description: "What it is.", note: "5 projects", disc: ["Look", "closer"] } as const
   render(<Door label="A label" title="A name" open={open} />)
+  expect(screen.getByText("A label · its own page")).toBeVisible()
   expect(screen.getByRole("link", { name: "A name" })).toHaveAttribute("href", "/page/")
   expect(screen.getByText("What it is.")).toBeVisible()
   expect(screen.getByText("5 projects")).toBeVisible()
