@@ -6,8 +6,9 @@ Claude Code reads it through `CLAUDE.md`). Keep agent-specific files as thin poi
 ## What this project is
 
 Elisa Battistoni's personal portfolio: a software engineer with a PhD in Cognitive
-Neuroscience and a background in Data Science. One static page that tells her story,
-deployed at https://develysverse.com.
+Neuroscience and a background in Data Science. A static site that tells her story, deployed at
+https://develysverse.com: the homepage, NeuroLab (her neuroscience projects) and the notes
+"/aɪ/, me and AI".
 
 ## Design authority
 
@@ -34,7 +35,7 @@ deployed at https://develysverse.com.
   transitions and a little React state.
 - **Fonts:** Bricolage Grotesque (headlines), Geist (body) and Geist Mono (labels), self-hosted as
   WOFF2 in `app/fonts/` via `app/fonts/fonts-woff2.css`. Only 3 runtime dependencies: `next`,
-  `react`, `react-dom`.
+  `react`, `react-dom`. `marked` (devDependency) turns the notes into HTML during the build only.
 - Toolchain: Node 26.13.1 (`.nvmrc`), npm 12.2.3. Exact versions in `package.json`, no `^`/`~`.
 
 ## Page structure
@@ -45,16 +46,34 @@ deployed at https://develysverse.com.
 |---|---|---|
 | `#top` | `components/nav/Nav.tsx` (the header) | inline copy |
 | (first in `#main`) | `components/hero/HeroSection.tsx` | `lib/data/hero.ts` |
-| `#projects` | `components/projects/ProjectsSection.tsx`, `WorkIndex.tsx` | `lib/data/projects.ts` |
+| `#projects` | `components/projects/ProjectsSection.tsx`, `WorkIndex.tsx`, `Door.tsx` | `lib/data/projects.ts`; the doors: `neurolab.ts`, `notes.ts` |
 | `#expertise` | `components/expertise/ExpertiseSection.tsx`, `ExpertiseCard.tsx` | `lib/data/expertise.ts` |
 | `#journey` | `components/timeline/TimelineSection.tsx`, `JourneyTabs.tsx` | `lib/data/chapters.ts` |
 | `#contact` | `components/contact/ContactSection.tsx`, then `Footer.tsx` | inline copy |
 
-The header has plain anchor links to the sections; the wordmark is text. After the footer,
+The header has plain anchor links to the sections, and "Notes" (to `/notes/`) from the third
+note; the wordmark is text. After the footer,
 `components/hero/HeroLens.tsx` draws a decorative copy of the header and hero inside the red
 lens (`aria-hidden`; the mirror headline comes from `lib/data/hero.ts`).
 The 2010 → now tracks of Expertise and Journey share one rule in `lib/timeline.ts`.
-Content lives in `lib/data/*.ts`: change copy there, not in components.
+Content lives in `lib/data/*.ts`, the notes in `content/notes/`: change copy there, not in
+components.
+
+### Other pages
+
+- `/neurolab/`: `app/neurolab/page.tsx`, content in `lib/data/neurolab.ts`, drawings in
+  `components/neurolab/drawings.tsx`.
+- `/notes/` and `/notes/<slug>/`: `app/notes/` and `components/notes/`. Each note is a Markdown file
+  in `content/notes/`, read by `lib/notes.ts`; how to write one: `content/README.md`. The page of
+  one note is `page.notes.tsx`: `next.config.mjs` counts that ending as a page only when there is a
+  note (or a sample, in development), because a static export refuses a `[slug]` page without entries.
+- Each has a door at the end of Selected work. A closed door says "Coming soon" and opens nothing;
+  its page still exists, but is `noindex` and not in the sitemap. NeuroLab opens with
+  `doorOpen: true` in `lib/data/neurolab.ts`, the notes with the first note.
+- Every page but the homepage uses `components/frame/PageFrame.tsx`. A new page sets its own
+  metadata and gets an entry in `app/sitemap.ts`.
+- `trailingSlash: true` stays: GitHub Pages needs `<route>/index.html`. Links between pages end with
+  a slash and go through `assetUrl()`.
 
 ## Design tokens
 
@@ -95,7 +114,7 @@ Defined on `:root` in `app/globals.css`. Use the variables, never hard-coded col
 ```bash
 npm ci                 # install exactly what package-lock.json says
 npm run hooks          # once per clone: turn on the pre-commit hook (.githooks/)
-npm run dev            # local dev server
+npm run dev            # local dev server (NOTES_SAMPLES=0 to 3 sets the number of sample notes)
 npm run typecheck      # tsc --noEmit
 npm run lint           # ESLint
 npm run format         # Prettier: format everything (format:check only checks; CI runs it)
@@ -109,8 +128,11 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 
 - **Don't run `npm run build` while `npm run dev` is running.** Both use `.next/`, and the dev
   server starts returning 404s.
-- Build before `npm run test:e2e`: it serves `./out`. To run two worktrees' e2e at the same time,
-  give one another port: `E2E_PORT=4175 npm run test:e2e`.
+- Build before `npm run test:e2e`: it serves `./out`. It also builds two copies of the site with
+  sample notes and serves them on the test port + 100 and + 200. To run two worktrees' e2e at the
+  same time, give one another port: `E2E_PORT=4175 npm run test:e2e`.
+- Sample notes (`content/sample-notes/`) show only in `npm run dev`: three until there is a real
+  note, then none.
 - Before a PR that changes the UI, run `npm run build` and `npm run test:e2e` locally. CI runs
   all four projects: `chromium`, `webkit`, `firefox` and `touch-chromium`.
 - After real changes, run typecheck, lint and test, then review your own diff.
