@@ -106,8 +106,38 @@ PNGs that `node scripts/revision-images.mjs` crops into the two Raycast project 
 Its QA instructions (v10 screenshots, `/__reference/`, Journey images) are historical: the tests
 now run on the static export only. Historical reports and review screenshots are archived separately.
 
-GitHub Pages configuration and `public/CNAME` are retained. A push to `main`
-triggers deployment; do not push, merge or deploy without Elisa’s separate approval.
+## Publishing
+
+The site is on GitHub Pages, at the address in `public/CNAME`. A merge to `main` publishes nothing:
+the deploy workflow (`.github/workflows/deploy.yml`) starts only by hand. Do not push, merge or
+deploy without Elisa’s separate approval.
+
+**See what isn’t live yet.** This finds the commit that is live now and lists what `main` has on
+top of it (no output from the last line: everything is live):
+
+```sh
+git fetch origin
+live=$(gh api graphql -f query='{ repository(owner: "elibattistoni", name: "develysverse") {
+  deployments(environments: ["github-pages"], last: 20) { nodes { state commitOid } } } }' \
+  --jq '.data.repository.deployments.nodes[] | select(.state == "ACTIVE") | .commitOid')
+echo "https://github.com/elibattistoni/develysverse/compare/$live...main"
+git log --oneline "$live..origin/main"
+```
+
+**Publish.** On GitHub: Actions → Deploy to GitHub Pages → Run workflow, on the branch `main`
+(the `github-pages` environment refuses any other branch). Or from the terminal:
+
+```sh
+gh workflow run deploy.yml --ref main
+```
+
+It runs the type check, ESLint and the unit tests, builds the site and publishes `main` as it is at
+that moment. If a check fails, nothing is published and the live site stays as it was.
+
+**Go back to an earlier version.** Open the last good run of the same workflow and choose “Re-run
+all jobs”: it builds and publishes the commit of that run again. GitHub allows this for 30 days
+after the run; after that, undo the change with a pull request and publish. A re-run doesn’t change
+`main`, so fix or undo the problem there before the next deploy, or it goes live again.
 
 ## Font delivery
 

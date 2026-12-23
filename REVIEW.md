@@ -9,7 +9,8 @@ Findings belong in the review reports, which are written outside the repo.
 ## Project
 
 - **Stack:** Next.js 16 (App Router), React 19, TypeScript, CSS Modules. Static export (`output: "export"`).
-- **Hosting:** GitHub Pages, custom domain `develysverse.com` (`public/CNAME`). Every push to `main` deploys.
+- **Hosting:** GitHub Pages, custom domain `develysverse.com` (`public/CNAME`). A merge to
+  `main` publishes nothing: `.github/workflows/deploy.yml` has only the manual `workflow_dispatch` trigger.
 - **Visibility:** public.
 - **Backend / API routes / AI features:** none.
 
