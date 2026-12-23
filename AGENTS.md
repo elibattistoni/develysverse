@@ -118,14 +118,17 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 ## Deployment
 
 - GitHub Pages with the custom domain `develysverse.com` (`public/CNAME`, verified on GitHub).
-- Every push to `main` builds and deploys (`.github/workflows/deploy.yml`).
+- A merge to `main` publishes nothing. The site goes live only when the deploy workflow
+  (`.github/workflows/deploy.yml`) is started by hand; it checks, builds and publishes `main`.
+- An agent may start it only after Elisa's OK for that deploy, and first shows her what would go
+  live. The steps to publish, to see what isn't live yet and to go back: `README.md`, "Publishing".
 - After changing the title, description or `docs/brand/og/og-image.svg` (then `npm run og`), run
   https://www.linkedin.com/post-inspector/ on the URL once deployed. LinkedIn's Featured section
   caches the OG data when a link is added: if the card is stale, delete the Featured entry and add it again.
 
 ## Working conventions
 
-- **Never push, merge or deploy without Elisa's explicit approval** of that push or merge.
+- **Never push, merge or deploy without Elisa's explicit approval** of that push, merge or deploy.
   Work on a branch and commit locally. With her OK, an agent may push the branch, open the
   PR and merge it; `main` only accepts merged PRs (the `protect-main` ruleset).
 - **No AI co-author trailers** (`Co-Authored-By: …`) in commits, and no AI-attribution line in PR descriptions.
