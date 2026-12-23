@@ -112,24 +112,25 @@ Defined on `:root` in `app/globals.css`. Use the variables, never hard-coded col
 
 ## Commands
 
+| Step | Command |
+|---|---|
+| setup | `npm ci` · `npm run hooks` (once per clone: turns on the pre-commit hook in `.githooks/`) · `npx playwright install chromium firefox webkit` (for the e2e tests) |
+| check | `npm run format:check && npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` |
+| run | `npm run dev` (http://localhost:3000; `NOTES_SAMPLES=0` to `3` sets the number of sample notes) |
+| clean | `rm -rf .next out test-results playwright-report` |
+
+Other commands:
+
 ```bash
-npm ci                 # install exactly what package-lock.json says
-npm run hooks          # once per clone: turn on the pre-commit hook (.githooks/)
-npm run dev            # local dev server (NOTES_SAMPLES=0 to 3 sets the number of sample notes)
-npm run typecheck      # tsc --noEmit
-npm run lint           # ESLint
-npm run format         # Prettier: format everything (format:check only checks; CI runs it)
-npm test               # Jest unit tests
-npm run build          # static export to ./out
-npm start              # serve ./out at http://127.0.0.1:4173
-npm run test:e2e       # Playwright on ./out, port 4174 (needs: npx playwright install chromium firefox webkit)
+npm run format         # Prettier: format everything
+npm start              # after a build: serve ./out at http://127.0.0.1:4173
 npm run og             # rebuild public/og-image.png from docs/brand/og/og-image.svg
 npm run icons          # render app/icon.svg to the Apple touch icon and the manifest icons
 ```
 
 - **Don't run `npm run build` while `npm run dev` is running.** Both use `.next/`, and the dev
   server starts returning 404s.
-- Build before `npm run test:e2e`: it serves `./out`. It also builds two copies of the site with
+- Build before `npm run test:e2e`: it serves `./out` on port 4174. It also builds two copies of the site with
   sample notes and serves them on the test port + 100 and + 200. To run two worktrees' e2e at the
   same time, give one another port: `E2E_PORT=4175 npm run test:e2e`.
 - Sample notes (`content/sample-notes/`) show only in `npm run dev`: by default three until there is
