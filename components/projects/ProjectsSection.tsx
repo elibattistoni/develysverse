@@ -25,23 +25,30 @@ export default function ProjectsSection({ className }: { className: string }) {
         <Door
           label={NEUROLAB.door.label}
           title={NEUROLAB.name}
-          href={assetUrl(NEUROLAB.path)}
-          description={NEUROLAB.door.description}
-          note={doorLine(NEUROLAB_PROJECTS)}
-          disc={["Look", "closer"]}
-          paired={!!latestNote}
+          open={
+            NEUROLAB.doorOpen
+              ? {
+                  href: assetUrl(NEUROLAB.path),
+                  description: NEUROLAB.door.description,
+                  note: doorLine(NEUROLAB_PROJECTS),
+                  disc: ["Look", "closer"],
+                }
+              : undefined
+          }
         />
-        {latestNote && (
-          <Door
-            label={NOTES.door.label}
-            title={<NotesName />}
-            href={assetUrl(NOTES.path)}
-            description={NOTES.intro}
-            note={`Latest: ${latestNote.title}`}
-            disc={["Read", "on"]}
-            paired
-          />
-        )}
+        {/* Opens by itself with the first note. */}
+        <Door
+          label={NOTES.door.label}
+          title={<NotesName />}
+          open={
+            latestNote && {
+              href: assetUrl(NOTES.path),
+              description: NOTES.intro,
+              note: `Latest: ${latestNote.title}`,
+              disc: ["Read", "on"],
+            }
+          }
+        />
       </section>
     </section>
   )

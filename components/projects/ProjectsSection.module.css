@@ -244,15 +244,15 @@
     display: none;
   }
 }
-/* One door at full width; two share the row, equally tall, and stack up to 900px. */
+/* The two doors share the row, equally tall, and stack up to 900px. */
 .doors {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 @media (width > 900px) {
   .doors {
-    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 /* Touch and narrow screens: no preview, the first row of each group shows its image above its text

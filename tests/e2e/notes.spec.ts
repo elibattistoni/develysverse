@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { auditPage, box, enlargeText, noOverflow } from "./checks"
-import { REAL_NOTES, SITE_WITH_NOTES } from "./notes-sites"
+import { NEUROLAB_OPEN, REAL_NOTES, SITE_WITH_NOTES } from "./notes-sites"
 
 // The "/aɪ/, me and AI" pages and their door (docs/implementation/design-amendments.md, 22 December 2026).
 // The real site is checked for what it must not hold; the pages, on two copies with 1 and 3 sample notes.
@@ -54,20 +54,31 @@ test.describe("the real build", () => {
     ).toEqual(real)
   })
 
-  test("without a note has no notes page, door, menu link or sitemap entry", async ({ page, request }) => {
+  test("without a note has a notes page that says Coming soon, and no menu link", async ({ page, request }) => {
     test.skip(REAL_NOTES > 0, "There is a real note.")
-    expect(existsSync("out/notes")).toBe(false)
-    for (const text of ["/notes/", NAME, "aɪ"]) expect(filesWith("out", text), text).toEqual([])
-    for (const path of ["/notes/", "/notes/sample-1/"]) expect((await request.get(path)).status()).toBe(404)
-    for (const path of ["/", "/neurolab/"]) {
+    expect((await request.get("/notes/sample-1/")).status()).toBe(404)
+    for (const path of ["/", "/neurolab/", "/notes/"]) {
       await page.goto(path)
       await expect(menu(page)).toHaveText(["develysverse.", "Work", "Expertise", "Journey", "Contact"])
     }
-    await page.goto("/")
-    await expect(doors(page).getByRole("link")).toHaveText(["NeuroLab"])
-    // That the door has the full width is checked at five widths in neurolab.spec.ts.
-    expect((await box(doors(page).locator("> div"))).width).toBeCloseTo((await box(page.locator("#projects"))).width, 0)
+    await expect(page).toHaveTitle(`${WRITTEN} — Elisa Battistoni`)
+    await expect(page.getByRole("heading", { level: 1, name: NAME, exact: true })).toBeVisible()
+    await expect(main(page).getByText(SUBTITLE, { exact: true })).toBeVisible()
+    await expect(main(page).getByText("Coming soon", { exact: true })).toBeVisible()
+    await expect(main(page).getByRole("article")).toHaveCount(0)
+    await expect(main(page).getByRole("link")).toHaveText([/Selected work$/, /Back to Selected work$/])
   })
+
+  for (const width of [320, 820, 1440])
+    test(`without a note, layout and accessibility of the notes page at ${width}px`, async ({ page }) => {
+      test.skip(REAL_NOTES > 0, "There is a real note.")
+      await page.setViewportSize({ width, height: 1000 })
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto("/notes/")
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      await noOverflow(page)
+      await auditPage(page)
+    })
 
   test("with notes has a page for each", async ({ page }) => {
     test.skip(REAL_NOTES === 0, "There is no real note yet.")
@@ -78,9 +89,9 @@ test.describe("the real build", () => {
   })
 })
 
-test("one note: two doors, no menu link, the note alone on the landing page", async ({ page }) => {
+test("one note: its door is open, no menu link, the note alone on the landing page", async ({ page }) => {
   await page.goto(`${ONE}/`)
-  await expect(doors(page).getByRole("link")).toHaveText(["NeuroLab", /me and AI$/])
+  await expect(doors(page).getByRole("link")).toHaveText([...(NEUROLAB_OPEN ? ["NeuroLab"] : []), /me and AI$/])
   await expect(doors(page).getByRole("link", { name: NAME, exact: true })).toHaveAttribute("href", "/notes/")
   await expect(doors(page).getByText(`Latest: ${FIRST}`, { exact: true })).toBeVisible()
   for (const path of ["/", "/neurolab/", "/notes/", "/notes/sample-1/"]) {
@@ -214,11 +225,12 @@ test("the pages have their own metadata and sitemap entries", async ({ page, req
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", type)
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og-image\.png$/)
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1)
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
   }
   const sitemap = await (await request.get(`${THREE}/sitemap.xml`)).text()
   expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1].replace(site, ""))).toEqual([
     "/",
-    "/neurolab/",
+    ...(NEUROLAB_OPEN ? ["/neurolab/"] : []),
     "/notes/",
     "/notes/sample-3/",
     "/notes/sample-2/",

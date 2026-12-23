@@ -8,7 +8,7 @@ import { notePath, NOTES } from "@/lib/data/notes"
 import { getNotes } from "@/lib/notes"
 import { OG_IMAGE } from "@/lib/site"
 
-// The file's ending makes it a page only when there is a note: see next.config.mjs.
+// The file's ending makes it a page only when there is a note, unlike /notes/ itself: see next.config.mjs.
 interface NotePageProps {
   params: Promise<{ slug: string }>
 }

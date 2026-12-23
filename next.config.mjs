@@ -4,8 +4,8 @@ import { networkInterfaces } from "node:os"
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ""
 const development = process.env.NODE_ENV === "development"
 
-// The pages of app/notes/ are called page.notes.tsx. That ending counts as a page only when there is
-// something to show, so a build without notes has no /notes/ at all. Samples: see lib/notes.ts.
+// The page of a single note is called page.notes.tsx. That ending counts as a page only when there is a
+// note: a static export refuses a [slug] page without entries. Samples: see lib/notes.ts.
 const notesFolder = new URL("content/notes/", import.meta.url)
 const hasNotes = existsSync(notesFolder) && readdirSync(notesFolder).some(file => file.endsWith(".md"))
 const samples = process.env.NOTES_SAMPLES ?? "3"

@@ -10,7 +10,12 @@ export const dynamic = "force-static"
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
   const notes = getNotes()
-  const pages = [NEUROLAB.path, ...(notes.length > 0 ? [NOTES.path] : []), ...notes.map(notePath)]
+  // A page behind a closed door isn't listed.
+  const pages = [
+    ...(NEUROLAB.doorOpen ? [NEUROLAB.path] : []),
+    ...(notes.length > 0 ? [NOTES.path] : []),
+    ...notes.map(notePath),
+  ]
   return [
     { url: `${SITE_URL}/`, lastModified, changeFrequency: "monthly", priority: 1 },
     ...pages.map(path => ({

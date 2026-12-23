@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from "node:fs"
+import { NEUROLAB } from "../../lib/data/neurolab"
 
 const port = Number(process.env.E2E_PORT || 4174)
 
@@ -15,6 +16,9 @@ export const SITE_WITH_NOTES = {
 export const REAL_NOTES = existsSync("content/notes")
   ? readdirSync("content/notes").filter(file => file.endsWith(".md")).length
   : 0
+
+/** Whether the NeuroLab door is open: the same setting for the real site and the copies. */
+export const NEUROLAB_OPEN = NEUROLAB.doorOpen
 
 /** The header menu of the real site. */
 export const MENU = ["Work", "Expertise", "Journey", ...(REAL_NOTES >= 3 ? ["Notes"] : []), "Contact"]

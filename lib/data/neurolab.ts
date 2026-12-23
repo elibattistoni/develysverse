@@ -27,6 +27,11 @@ export interface NeuroLabProject {
 export const NEUROLAB = {
   name: "NeuroLab",
   path: "/neurolab/",
+  /**
+   * False: the door on the homepage says "Coming soon" and opens nothing, and search engines are asked
+   * not to list the page. Set it to true when the texts are final: the door, the sitemap and the page follow.
+   */
+  doorOpen: false as boolean,
   eyebrow: "Elisa Battistoni · Cognitive neuroscience and software",
   intro:
     "I build interactive tools for cognitive neuroscience. I have a PhD in the field and now work as a software engineer: NeuroLab is where the two meet. Each project starts from a question and says what it shows and what it doesn’t.",

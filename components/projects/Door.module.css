@@ -1,13 +1,13 @@
-/* A door at the end of "Selected work": alone at full width, or one of two in a row (.paired)
-   (docs/implementation/design-amendments.md, 22 December 2026). */
+/* The two doors at the end of "Selected work"
+   (docs/implementation/design-amendments.md, 22 and 23 December 2026). */
 .door {
   /* The title link's ::after is positioned against the door. */
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 40px;
+  gap: 28px;
   align-items: start;
-  padding: 40px 56px 40px 40px;
+  padding: 36px;
   border: 1px solid var(--accent);
   background: var(--surface);
 }
@@ -24,7 +24,7 @@
 }
 .title {
   margin: 0;
-  font: 800 clamp(40px, 5vw, 72px) / 0.95 var(--display);
+  font: 800 clamp(32px, 3.8vw, 54px) / 0.95 var(--display);
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
@@ -64,30 +64,29 @@
   align-items: center;
   align-self: center;
   justify-content: center;
-  width: 176px;
-  height: 176px;
+  width: 112px;
+  height: 112px;
+  margin: 0;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 12px var(--accent-halo);
+  box-shadow: 0 0 0 8px var(--accent-halo);
   color: var(--on-accent);
-  font: 500 14px/1.3 var(--mono);
+  font: 500 12px/1.3 var(--mono);
   text-align: center;
   /* Scaled on hover, the disc lies above the link's layer: let clicks through to it. */
   pointer-events: none;
   transition: transform 0.25s ease;
 }
-.paired {
-  gap: 28px;
-  padding: 36px;
+/* Closed: nothing invites a click, so no accent border. The disc holds the only message, not a
+   decoration: it's sized in em (112px, and 80px below), so it grows with enlarged text. */
+.closed {
+  border-color: var(--line-stronger);
 }
-.paired .title {
-  font-size: clamp(32px, 3.8vw, 54px);
-}
-.paired .disc {
-  width: 112px;
-  height: 112px;
-  box-shadow: 0 0 0 8px var(--accent-halo);
-  font-size: 12px;
+.closed .disc {
+  width: calc(112em / 12);
+  height: calc(112em / 12);
+  /* One word per line. */
+  padding: 0 calc(20em / 12);
 }
 .door:has(a:focus-visible) .title a {
   color: var(--accent);
@@ -100,7 +99,7 @@
   .door:hover .title a {
     color: var(--accent);
   }
-  .door:hover .disc {
+  .door:not(.closed):hover .disc {
     transform: scale(1.06);
   }
 }
@@ -113,7 +112,12 @@
     order: -1;
     width: 80px;
     height: 80px;
-    box-shadow: 0 0 0 8px var(--accent-halo);
     font-size: 10.5px;
+  }
+  .closed .disc {
+    width: calc(80em / 12);
+    height: calc(80em / 12);
+    padding: 0 1em;
+    font-size: 12px;
   }
 }

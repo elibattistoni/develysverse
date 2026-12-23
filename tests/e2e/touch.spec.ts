@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { NEUROLAB_OPEN } from "./notes-sites"
 
 // Lens centre in page coordinates, read from the ring.
 const lensCentre = (page: Page) =>
@@ -271,6 +272,7 @@ test("Journey chapter tabs switch on tap and Contact copy is tappable", async ({
 })
 
 test("touch: a tap on the door's disc opens the NeuroLab page", async ({ page }) => {
+  test.skip(!NEUROLAB_OPEN, "The door is closed: see doors.spec.ts.")
   await page.goto("/")
   const disc = page.getByRole("region", { name: "Pages of their own" }).getByText(/Look\s*closer/)
   await disc.scrollIntoViewIfNeeded()

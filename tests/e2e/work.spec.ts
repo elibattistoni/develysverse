@@ -1,5 +1,4 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test"
-import { REAL_NOTES } from "./notes-sites"
 
 // L · Lens "Selected work" (docs/implementation/design-amendments.md, 5 December 2026).
 const ORDER = [
@@ -105,7 +104,7 @@ test("heading, count, order, categories and links", async ({ page }) => {
   await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
     ...GROUPS.map(group => group.name),
     "NeuroLab",
-    ...(REAL_NOTES > 0 ? [/me and AI$/] : []),
+    /me and AI$/,
   ])
   for (const group of GROUPS) {
     const list = section(page).getByRole("list", { name: group.name, exact: true })
