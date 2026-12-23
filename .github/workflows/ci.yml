@@ -83,7 +83,7 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
-      # Every project in playwright.config.ts, touch-chromium included.
+      # All default projects in playwright.config.ts, touch-chromium included.
       - name: Run end-to-end tests
         run: npx playwright test
 
