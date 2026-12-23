@@ -88,6 +88,17 @@
   /* One word per line. */
   padding: 0 calc(20em / 12);
 }
+/* Beside the text while its longest word fits, otherwise (enlarged text) under it. */
+@media (width > 640px) {
+  .closed {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .closed .body {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+}
 .door:has(a:focus-visible) .title a {
   color: var(--accent);
 }

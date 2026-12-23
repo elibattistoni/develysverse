@@ -12,9 +12,8 @@ const closed = (page: Page, name: string) =>
     .locator("> div")
     .filter({ has: page.getByRole("heading", { name }) })
 
-test.beforeEach(() => test.skip(NAMES.length === 0, "Both doors are open."))
-
 test("a closed door has no link, no keyboard stop and no hover effect, and a click does nothing", async ({ page }) => {
+  test.skip(NAMES.length === 0, "Both doors are open.")
   await page.goto("/")
   await expect(doors(page).locator("> div")).toHaveCount(2)
   for (const name of NAMES) {
@@ -34,6 +33,7 @@ test("a closed door has no link, no keyboard stop and no hover effect, and a cli
 
 for (const width of [1440, 901, 900, 641, 640, 390, 320])
   test(`closed doors at ${width}px, also with enlarged text`, async ({ page }) => {
+    test.skip(NAMES.length === 0, "Both doors are open.")
     await page.setViewportSize({ width, height: 1000 })
     await page.goto("/")
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
@@ -69,6 +69,12 @@ for (const width of [1440, 901, 900, 641, 640, 390, 320])
         const door = await box(closed(page, name))
         expect(circle.x).toBeGreaterThan(door.x)
         expect(circle.right).toBeLessThan(door.x + door.width)
+        // The column of the text is at least as wide as the label's longest word.
+        const label = closed(page, name).locator("p").first()
+        expect(await label.locator("..").evaluate(column => column.scrollWidth - column.clientWidth)).toBe(0)
+        // Without enlarged text the disc is beside the text on wide screens.
+        const area = await box(label)
+        if (!enlarged && width > 640) expect(circle.x).toBeGreaterThan(area.x + area.width)
       }
     }
   })
