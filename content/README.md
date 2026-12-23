@@ -1,7 +1,7 @@
-# Notes for "I, me and AI"
+# Notes for "/aɪ/, me and AI"
 
-Each file in `content/notes/` is one note. Without a file there, the site has no notes page and never
-mentions it.
+Each file in `content/notes/` is one note. Without a file there, the door on the homepage and the page
+`/notes/` say "Coming soon"; the first note opens them.
 
 ## Add a note
 

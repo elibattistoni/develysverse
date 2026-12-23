@@ -6,7 +6,7 @@ import styles from "./PageFrame.module.css"
 
 interface PageFrameProps {
   /** The way back, shown above the title and again after the content. */
-  back: { href: string; label: string }
+  back: { href: string; label: ReactNode }
   /** False when the content ends with its own way back. */
   backAtEnd?: boolean
   /** The header link to mark as the current page. */

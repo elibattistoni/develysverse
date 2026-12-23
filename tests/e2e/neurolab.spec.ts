@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { auditPage, box, enlargeText, noOverflow } from "./checks"
-import { MENU, REAL_NOTES } from "./notes-sites"
+import { MENU, NEUROLAB_OPEN, REAL_NOTES } from "./notes-sites"
 
 // The NeuroLab page and its door on the homepage (docs/implementation/design-amendments.md, 22 December 2026).
 const RED = "rgb(255, 77, 109)"
@@ -16,7 +16,8 @@ const doors = (page: Page) => page.locator("#projects").getByRole("region", { na
 const door = (page: Page) => doors(page).locator("> div").first()
 const doorLink = (page: Page) => doors(page).getByRole("link", { name: "NeuroLab", exact: true })
 
-test("the door opens the page, and every way back leads to Selected work", async ({ page }) => {
+test("the door opens the page", async ({ page }) => {
+  test.skip(!NEUROLAB_OPEN, "The door is closed: see doors.spec.ts.")
   await page.goto("/")
   await expect(doors(page).getByRole("link")).toHaveCount(REAL_NOTES > 0 ? 2 : 1)
   await expect(door(page)).toContainText("5 projects in progress")
@@ -25,6 +26,10 @@ test("the door opens the page, and every way back leads to Selected work", async
   await door(page).click({ position: { x: area.width - 80, y: area.height / 2 } })
   await expect(page).toHaveURL(/\/neurolab\/$/)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("NeuroLab")
+})
+
+test("every way back leads to Selected work, also after a reload", async ({ page }) => {
+  await page.goto("/neurolab/")
   await page.reload()
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("NeuroLab")
   for (const name of ["Selected work", "Back to Selected work"]) {
@@ -76,7 +81,7 @@ test("the page names its projects, their kinds and their limits, and links none 
     expect(await link.evaluate(a => (a as HTMLAnchorElement).origin)).toBe(origin)
 })
 
-test("the page has its own metadata and sitemap entry", async ({ page, request }) => {
+test("the page has its own metadata", async ({ page }) => {
   await page.goto("/neurolab/")
   await expect(page).toHaveTitle("NeuroLab — Elisa Battistoni")
   const url = "https://develysverse.com/neurolab/"
@@ -85,7 +90,6 @@ test("the page has its own metadata and sitemap entry", async ({ page, request }
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "NeuroLab — Elisa Battistoni")
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og-image\.png$/)
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1)
-  expect(await (await request.get("/sitemap.xml")).text()).toContain(`<loc>${url}</loc>`)
 })
 
 test("the page is complete without JavaScript", async ({ browser, baseURL }) => {
@@ -147,33 +151,8 @@ test("enlarged text at 320px stays inside the screen", async ({ page }) => {
   await noOverflow(page)
 })
 
-for (const [width, disc, padding] of [
-  [1440, 176, 40],
-  [820, 176, 40],
-  [641, 176, 40],
-  [640, 80, 24],
-  [390, 80, 24],
-] as const) {
-  test(`the door is alone at full width at ${width}px`, async ({ page }) => {
-    test.skip(REAL_NOTES > 0, "With a note there are two doors: see notes.spec.ts.")
-    await page.setViewportSize({ width, height: 1000 })
-    await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/")
-    await page.evaluate(() => document.fonts.ready)
-    const area = await box(door(page))
-    const section = await box(page.locator("#projects"))
-    const circle = await box(door(page).locator("> [aria-hidden='true']"))
-    const title = await box(doors(page).getByRole("heading"))
-    expect(area.width).toBeCloseTo(section.width, 0)
-    expect(circle.width).toBeCloseTo(disc, 0)
-    expect(title.x - area.x).toBeCloseTo(padding + 1, 0)
-    // Up to 640px the disc is above the text, otherwise on the right.
-    if (width <= 640) expect(circle.y + circle.height).toBeLessThan(title.y)
-    else expect(circle.x).toBeGreaterThan(title.x + title.width)
-  })
-}
-
 test("keyboard focus rings the whole door and turns its title red", async ({ page }) => {
+  test.skip(!NEUROLAB_OPEN, "The door is closed: see doors.spec.ts.")
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")

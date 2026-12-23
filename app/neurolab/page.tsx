@@ -4,7 +4,7 @@ import PageTitle from "@/components/frame/PageTitle"
 import ProjectRows from "@/components/neurolab/ProjectRows"
 import { assetUrl } from "@/lib/assets"
 import { countLine, kindsLine, NEUROLAB, NEUROLAB_PROJECTS } from "@/lib/data/neurolab"
-import { OG_IMAGE } from "@/lib/site"
+import { OG_IMAGE, UNLISTED } from "@/lib/site"
 
 const TITLE = `${NEUROLAB.name} — Elisa Battistoni`
 const DESCRIPTION = NEUROLAB.door.description
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: NEUROLAB.path },
+  robots: NEUROLAB.doorOpen ? undefined : UNLISTED,
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

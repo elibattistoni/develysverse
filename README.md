@@ -28,15 +28,22 @@ This follows Microsoft’s TypeScript 7 compatibility setup.
 - `/`: the homepage, `app/page.tsx`; its content is in `lib/data/`.
 - `/neurolab/`: the neuroscience projects, `app/neurolab/page.tsx`; its content is in
   `lib/data/neurolab.ts` and its drawings in `components/neurolab/drawings.tsx`.
-- `/notes/` and `/notes/<note>/`: "I, me and AI", the notes on AI-assisted coding. Each note is a
+- `/notes/` and `/notes/<note>/`: "/aɪ/, me and AI", the notes on AI-assisted coding. Each note is a
   Markdown file in `content/notes/`; [content/README.md](content/README.md) says how to add one.
   `lib/notes.ts` reads the files and `lib/markdown.ts` turns their text into HTML with `marked`,
   both only during the build.
 
-The site follows the number of notes. With none, `/notes/` isn't built and nothing mentions it: the
-page files are called `page.notes.tsx`, and `next.config.mjs` counts that ending as a page only when
-there is something to show (a static export refuses a `[slug]` page without entries). From the first
-note there is a second door on the homepage; from the third, "Notes" joins the header menu.
+The homepage has a door to each of the two pages, at the end of Selected work. A closed door says
+"Coming soon" and opens nothing; its page still exists at its address, but it isn't in the sitemap and
+asks search engines not to list it (`noindex`). To open a door:
+
+- **NeuroLab:** set `doorOpen` to `true` in `lib/data/neurolab.ts`. Its texts and link are already there.
+- **Notes:** add the first note. The door, the page and the sitemap follow by themselves.
+
+The site follows the number of notes. With none, `/notes/` shows its title, its subtitle and "Coming
+soon". From the first note its door is open; from the third, "Notes" joins the header menu. The page of a
+single note is called `page.notes.tsx`, and `next.config.mjs` counts that ending as a page only when
+there is a note: a static export refuses a `[slug]` page without entries.
 
 While developing, three sample notes stand in until there is a real one:
 

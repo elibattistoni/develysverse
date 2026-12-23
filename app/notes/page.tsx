@@ -6,12 +6,11 @@ import NotesName from "@/components/notes/NotesName"
 import { assetUrl } from "@/lib/assets"
 import { noteKindsLine, NOTES, notesCount } from "@/lib/data/notes"
 import { getNotes } from "@/lib/notes"
-import { OG_IMAGE } from "@/lib/site"
+import { COMING_SOON, OG_IMAGE, UNLISTED } from "@/lib/site"
 
-// The file's ending makes it a page only when there is a note: see next.config.mjs.
 const TITLE = `${NOTES.name} — Elisa Battistoni`
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: TITLE,
   description: NOTES.intro,
   alternates: { canonical: NOTES.path },
@@ -26,6 +25,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: NOTES.intro, images: [OG_IMAGE.url] },
 }
 
+/** Until the first note, search engines are asked not to list the page. */
+export function generateMetadata(): Metadata {
+  return getNotes().length > 0 ? metadata : { ...metadata, robots: UNLISTED }
+}
+
 export default function NotesPage() {
   const notes = getNotes()
   return (
@@ -34,10 +38,10 @@ export default function NotesPage() {
         eyebrow={NOTES.eyebrow}
         title={<NotesName />}
         intro={NOTES.intro}
-        count={notesCount(notes)}
+        count={notes.length > 0 ? notesCount(notes) : COMING_SOON}
         kinds={noteKindsLine(notes)}
       />
-      <NotesLog notes={notes} />
+      {notes.length > 0 && <NotesLog notes={notes} />}
     </PageFrame>
   )
 }
