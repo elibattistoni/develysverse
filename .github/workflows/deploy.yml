@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Started by hand only: a merge to main publishes nothing (see "Publishing" in README.md).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # No permissions by default. Each job asks only for what it needs.
