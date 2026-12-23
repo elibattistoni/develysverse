@@ -167,9 +167,10 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
   commit messages and PR descriptions for security fixes stay neutral.
 - A pre-commit hook (`.githooks/pre-commit`, switched on once per clone by `npm run hooks`) runs gitleaks, ESLint and
   Prettier on the staged files. Never bypass it with `--no-verify`; fix the finding instead.
-- Before a commit, run the `aw-review` skill in `diff` mode; before a push or PR, in `branch`
-  mode. It is installed per user (not part of this repo), reads project facts from `REVIEW.md`,
-  and writes nothing into this repo.
+- Before a commit, run the `aw-repo-audit` skill in `diff` mode; before a push or PR, in `branch`
+  mode. Before the first push for a PR, also run `aw-agent-review` (code review by the other agent).
+  Both are installed per user (not part of this repo) and write nothing into it; `aw-repo-audit`
+  reads project facts from `REVIEW.md`.
 - Workflows: keep permissions minimal per job, pin every action to a full commit SHA with a
   version comment, and never put `${{ github.event.* }}` inside `run:`.
 - A new dependency needs a reason. Prefer a devDependency; check the exact package name and publisher.
