@@ -1,7 +1,7 @@
 # REVIEW.md
 
 <!--
-Project context for the aw-review skill (installed per user, not part of this repo).
+Project context for the aw-repo-audit skill (installed per user, not part of this repo).
 Facts about the project only: no secrets and no list of known weaknesses (this repo is public).
 Findings belong in the review reports, which are written outside the repo.
 -->
