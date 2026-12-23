@@ -86,9 +86,9 @@ another port, e.g. `E2E_PORT=4175 npm run test:e2e`. Screenshots and traces go t
 `test-results/revision-2026-11-20/`, and the HTML report goes to
 `playwright-report/revision-2026-11-20/`.
 
-CI (the `e2e` job in `.github/workflows/ci.yml`) runs the `chromium`, `firefox` and `webkit`
-projects on every pull request. When it fails, the HTML report with the traces is attached to the
-run as the `playwright-report` artifact. `touch-chromium` runs only locally for now.
+CI (the `e2e` job in `.github/workflows/ci.yml`) runs the `chromium`, `firefox`, `webkit` and
+`touch-chromium` projects on every pull request. When it fails, the HTML report with the traces is
+attached to the run as the `playwright-report` artifact.
 
 The real site may have no note, so `notes.spec.ts` checks the notes pages on two temporary copies:
 `scripts/serve-with-notes.mjs` builds the site with 1 and with 3 sample notes in `test-results/` and
