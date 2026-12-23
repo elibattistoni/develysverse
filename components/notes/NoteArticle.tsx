@@ -24,7 +24,7 @@ export default function NoteArticle({ note, earlier }: NoteArticleProps) {
       <div>
         <h1 className={styles.title}>{note.title}</h1>
         <p className={styles.summary}>{note.summary}</p>
-        {/* Built from the note's own file by lib/markdown.ts, which shows any HTML in it as plain text. */}
+        {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- Built from the note's own file by lib/markdown.ts, which shows any HTML in it as plain text. */}
         <div className={styles.text} dangerouslySetInnerHTML={{ __html: note.html }} />
         <nav className={styles.more} aria-label="More notes">
           {earlier && (
