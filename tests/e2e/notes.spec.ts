@@ -4,11 +4,14 @@ import { join } from "node:path"
 import { auditPage, box, enlargeText, noOverflow } from "./checks"
 import { REAL_NOTES, SITE_WITH_NOTES } from "./notes-sites"
 
-// The "I, me and AI" pages and their door (docs/implementation/design-amendments.md, 22 December 2026).
+// The "/aɪ/, me and AI" pages and their door (docs/implementation/design-amendments.md, 22 December 2026).
 // The real site is checked for what it must not hold; the pages, on two copies with 1 and 3 sample notes.
 const ONE = SITE_WITH_NOTES[1]
 const THREE = SITE_WITH_NOTES[3]
+/** As screen readers say it, in one piece; then as written on screen and in the browser tab. */
 const NAME = "I, me and AI"
+const WRITTEN = "/aɪ/, me and AI"
+const SUBTITLE = "An ongoing investigation into whether I’m making my work easier or just building more tools."
 const LATEST = "[Sample] A third note with a longer title, an experiment"
 const SECOND = "[Sample] A second note, a blooper"
 const FIRST = "[Sample] A first note, a thought"
@@ -130,6 +133,25 @@ test("three notes: the newest one is large, the earlier ones are rows, newest fi
   await expect(notes.nth(0).getByRole("link", { name: `Read the note: ${LATEST}`, exact: true })).toBeVisible()
 })
 
+test("the name is /aɪ/, me and AI wherever it shows, and is read once as I, me and AI", async ({ page }) => {
+  for (const [path, count] of [
+    ["/", 1],
+    ["/notes/", 1],
+    // The way back above the title, and all notes at the end.
+    ["/notes/sample-3/", 2],
+  ] as const) {
+    await page.goto(THREE + path)
+    await expect(page.locator("#main [aria-hidden]").getByText(WRITTEN, { exact: true })).toHaveCount(count)
+    // The spoken name, hidden on screen, is the only other place.
+    const spoken = page.locator("#main").getByText(NAME, { exact: true })
+    await expect(spoken).toHaveCount(count)
+    for (const name of await spoken.all()) expect((await box(name)).width).toBeLessThanOrEqual(1)
+  }
+  await page.goto(`${THREE}/notes/`)
+  await expect(main(page).getByText(SUBTITLE, { exact: true })).toBeVisible()
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", SUBTITLE)
+})
+
 test("from the door to a note and back, also after a reload", async ({ page }) => {
   await page.goto(`${THREE}/`)
   const door = doors(page).locator("> div").nth(1)
@@ -180,11 +202,13 @@ test("a note's text has every element of the design", async ({ page, browserName
 test("the pages have their own metadata and sitemap entries", async ({ page, request }) => {
   const site = "https://develysverse.com"
   for (const [path, title, type] of [
-    ["/notes/", NAME, "website"],
+    ["/notes/", WRITTEN, "website"],
     ["/notes/sample-3/", LATEST, "article"],
   ] as const) {
     await page.goto(THREE + path)
     await expect(page).toHaveTitle(`${title} — Elisa Battistoni`)
+    for (const tag of ['meta[property="og:title"]', 'meta[name="twitter:title"]'])
+      await expect(page.locator(tag)).toHaveAttribute("content", `${title} — Elisa Battistoni`)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", site + path)
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", site + path)
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", type)

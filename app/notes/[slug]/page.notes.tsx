@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import PageFrame from "@/components/frame/PageFrame"
 import NoteArticle from "@/components/notes/NoteArticle"
+import NotesName from "@/components/notes/NotesName"
 import { assetUrl } from "@/lib/assets"
 import { notePath, NOTES } from "@/lib/data/notes"
 import { getNotes } from "@/lib/notes"
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: NotePageProps): Promise<Metad
 export default async function NotePage({ params }: NotePageProps) {
   return (
     // The note's own links at its end lead back too.
-    <PageFrame current="notes" back={{ href: assetUrl(NOTES.path), label: NOTES.name }} backAtEnd={false}>
+    <PageFrame current="notes" back={{ href: assetUrl(NOTES.path), label: <NotesName plain /> }} backAtEnd={false}>
       <NoteArticle {...await findNote(params)} />
     </PageFrame>
   )

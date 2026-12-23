@@ -1,5 +1,6 @@
 import { assetUrl } from "@/lib/assets"
 import { NOTE_KINDS, NOTES, noteDate, notePath, type Note } from "@/lib/data/notes"
+import NotesName from "./NotesName"
 import styles from "./NoteArticle.module.css"
 
 interface NoteArticleProps {
@@ -39,7 +40,9 @@ export default function NoteArticle({ note, earlier }: NoteArticleProps) {
             <span>
               All notes <span aria-hidden="true">→</span>
             </span>
-            <b>{NOTES.name}</b>
+            <b>
+              <NotesName />
+            </b>
           </a>
         </nav>
       </div>

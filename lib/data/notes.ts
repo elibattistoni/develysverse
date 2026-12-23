@@ -22,11 +22,13 @@ export interface Note {
 }
 
 export const NOTES = {
-  /** For screen readers, the browser tab and the links; on screen, NotesName draws the "I" as /aɪ/. */
-  name: "I, me and AI",
+  /** As written wherever the name shows, browser tab included; in the pages, NotesName draws it. The ɪ is U+026A. */
+  name: "/aɪ/, me and AI",
+  /** As screen readers say it: "/aɪ/" is the sound of both "I" and "AI". */
+  spokenName: "I, me and AI",
   path: "/notes/",
   eyebrow: "Elisa Battistoni · Notes on AI-assisted coding",
-  intro: "My experiments, thoughts, trials and errors with AI-assisted coding. Bloopers included.",
+  intro: "An ongoing investigation into whether I’m making my work easier or just building more tools.",
   /** The door on the homepage, at the end of Selected work. */
   door: { label: "Notes on AI-assisted coding · its own page" },
 } as const
