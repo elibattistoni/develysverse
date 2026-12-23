@@ -4,17 +4,28 @@ export interface ProjectLink {
   href: string
 }
 
+/** The groups of Selected work, in the order they are shown. */
+export const PROJECT_GROUPS = [
+  { id: "work-tools", name: "Work tools" },
+  { id: "sport", name: "Sport" },
+] as const
+
+export type ProjectGroupId = (typeof PROJECT_GROUPS)[number]["id"]
+
 export interface Project {
   id: string
+  group: ProjectGroupId
   title: string
   category: string
+  /** One line for the row, about 60 characters at most. */
+  summary: string
+  /** The full text: under the preview, on a group's first row on narrow and touch screens, and for screen readers. */
   description: string
   /** The title's link: the project itself. It covers the whole row. */
   href: string
   /** Further links (code, pull request), shown as small mono links under the description. */
   links: readonly ProjectLink[]
   image: string
-  mobileImage?: string
   width: number
   height: number
   alt: string
@@ -22,15 +33,17 @@ export interface Project {
 
 export const PROJECTS_HEADING = {
   title: "Selected work",
-  order: "newest first",
+  order: "newest first in each group",
 } as const
 
-/** Newest first. No project is featured; Brenta Wild Race stays last. */
+/** Newest first; the page shows them by group, in this order inside each one. No project is featured. */
 export const PROJECTS = [
   {
     id: "wattframe",
+    group: "sport",
     title: "WattFrame",
     category: "Android app · end-to-end",
+    summary: "Indoor cycling with nothing on screen but the ride.",
     description:
       "An indoor cycling app with nothing on screen but the ride: no video, no coaching. Build a workout from power zones, let the smart trainer hold the watts, then review power, heart rate and cadence block by block.",
     href: "https://wattframe.app/",
@@ -42,8 +55,10 @@ export const PROJECTS = [
   },
   {
     id: "cluediff",
+    group: "work-tools",
     title: "ClueDiff",
     category: "Desktop app · end-to-end",
+    summary: "A read-only macOS app to review what coding agents change.",
     description:
       "A read-only macOS app to review what coding agents change in git repos; asking them why comes next. It never writes to the repository: no edits, no commits, not even the index.",
     href: "https://cluediff.com/",
@@ -55,8 +70,10 @@ export const PROJECTS = [
   },
   {
     id: "hourglass",
+    group: "work-tools",
     title: "Hourglass",
     category: "Developer tool · end-to-end",
+    summary: "How much of your Claude Code and Codex limits is left.",
     description:
       "A glanceable monitor of how much of the Claude Code and Codex 5-hour and weekly limits is left, and when they reset. It reads only files already on the computer and calls no other server.",
     href: "https://hourglass.develysverse.com/",
@@ -68,8 +85,10 @@ export const PROJECTS = [
   },
   {
     id: "scorcio",
+    group: "work-tools",
     title: "Scorcio",
     category: "Web app · end-to-end",
+    summary: "My Notion projects, tasks and docs on one board.",
     description:
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     href: "https://scorcio.develysverse.com/",
@@ -81,8 +100,10 @@ export const PROJECTS = [
   },
   {
     id: "palette",
+    group: "work-tools",
     title: "Color Palette Manager",
     category: "Raycast extension · author",
+    summary: "Create, manage and export color palettes in Raycast.",
     description:
       "Rebuilt an existing extension to create, manage, import and export color palettes, including AI-powered color generation.",
     href: "https://www.raycast.com/elibattistoni/palette-colors",
@@ -94,8 +115,10 @@ export const PROJECTS = [
   },
   {
     id: "picker",
+    group: "work-tools",
     title: "Color Picker",
     category: "Raycast extension · contribution",
+    summary: "Multi-color selection and bulk export for Raycast.",
     description:
       "Added multi-color selection and bulk export support, including JSON and CSS formats, to an existing Raycast extension.",
     // A contribution: the pull request shows the work, the store page shows the extension.
@@ -108,14 +131,15 @@ export const PROJECTS = [
   },
   {
     id: "brenta",
+    group: "sport",
     title: "Brenta Wild Race",
     category: "Web design & development · end-to-end",
+    summary: "Designed and built the site for a mountain running event.",
     description:
       "Designed and built the website for a mountain running event, including its page structure, navigation, and visual design.",
     href: "https://brentawildrace.it/",
     links: [{ label: "Code", href: "https://github.com/elibattistoni/brenta-wild-race" }],
     image: "/assets/images/project-brenta-desktop.webp",
-    mobileImage: "/assets/images/project-brenta-mobile.webp",
     alt: "Brenta Wild Race website homepage featuring a trail runner in the mountains",
     width: 1250,
     height: 781,
