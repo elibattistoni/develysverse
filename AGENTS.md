@@ -130,7 +130,7 @@ npm run icons          # render app/icon.svg to the Apple touch icon and the man
 
 - **Don't run `npm run build` while `npm run dev` is running.** Both use `.next/`, and the dev
   server starts returning 404s.
-- Build before `npm run test:e2e`: it serves `./out`. It also builds two copies of the site with
+- Build before `npm run test:e2e`: it serves `./out` on port 4174. It also builds two copies of the site with
   sample notes and serves them on the test port + 100 and + 200. To run two worktrees' e2e at the
   same time, give one another port: `E2E_PORT=4175 npm run test:e2e`.
 - Sample notes (`content/sample-notes/`) show only in `npm run dev`: by default three until there is
