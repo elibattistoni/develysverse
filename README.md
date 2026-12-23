@@ -113,15 +113,14 @@ the deploy workflow (`.github/workflows/deploy.yml`) starts only by hand. Do not
 deploy without Elisa’s separate approval.
 
 **See what isn’t live yet.** This finds the commit that is live now and lists what `main` has on
-top of it (no output from the last line: everything is live):
+top of it (only the link, no commits: everything is live):
 
 ```sh
-git fetch origin
 live=$(gh api graphql -f query='{ repository(owner: "elibattistoni", name: "develysverse") {
   deployments(environments: ["github-pages"], last: 20) { nodes { state commitOid } } } }' \
   --jq '.data.repository.deployments.nodes[] | select(.state == "ACTIVE") | .commitOid')
-echo "https://github.com/elibattistoni/develysverse/compare/$live...main"
-git log --oneline "${live:?no live commit found}..origin/main"
+gh api "repos/elibattistoni/develysverse/compare/$live...main" \
+  --jq '.html_url, (.commits[] | .sha[0:7] + " " + (.commit.message | split("\n")[0]))'
 ```
 
 **Publish.** On GitHub: Actions → Deploy to GitHub Pages → Run workflow, on the branch `main`
