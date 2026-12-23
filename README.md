@@ -127,7 +127,7 @@ gh api "repos/elibattistoni/develysverse/compare/$live...main" \
 (the `github-pages` environment refuses any other branch). Or from the terminal:
 
 ```sh
-gh workflow run deploy.yml --ref main
+gh workflow run deploy.yml --ref main --repo elibattistoni/develysverse
 ```
 
 It runs the type check, ESLint and the unit tests, builds the site and publishes `main` as it is at
@@ -138,8 +138,9 @@ live until then.
 
 **Go back to an earlier version.** Open the last good run of the same workflow and choose “Re-run
 all jobs”: it builds and publishes the commit of that run again. GitHub allows this for 30 days
-after the run; after that, undo the change with a pull request and publish. A re-run doesn’t change
-`main`, so fix or undo the problem there before the next deploy, or it goes live again.
+after the run. Later, or if the re-run fails, undo the change with a pull request and publish. A
+re-run doesn’t change `main`, so fix or undo the problem there before the next deploy, or it goes
+live again.
 
 ## Font delivery
 
