@@ -315,15 +315,19 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 1000 })
     for (const path of ["/notes/", "/notes/sample-3/"]) {
       await page.goto(THREE + path)
-      await enlargeText(page)
       await page.evaluate(() => document.fonts.ready)
       const disc = main(page).locator("article [aria-hidden]", { hasText: /^experiment$/ })
-      const [word, circle] = await disc.evaluate(element => {
-        const range = document.createRange()
-        range.selectNodeContents(element)
-        return [range.getBoundingClientRect().width, element.getBoundingClientRect().width]
-      })
-      expect(word).toBeGreaterThan(130)
+      const widths = () =>
+        disc.evaluate(element => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return [range.getBoundingClientRect().width, element.getBoundingClientRect().width]
+        })
+      const [before] = await widths()
+      await enlargeText(page)
+      const [word, circle] = await widths()
+      // Close to double: Linux rounds letter widths differently from macOS.
+      expect(word).toBeGreaterThan(before * 1.8)
       expect(word).toBeLessThan(circle)
     }
   })
