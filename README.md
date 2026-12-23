@@ -121,7 +121,7 @@ live=$(gh api graphql -f query='{ repository(owner: "elibattistoni", name: "deve
   deployments(environments: ["github-pages"], last: 20) { nodes { state commitOid } } } }' \
   --jq '.data.repository.deployments.nodes[] | select(.state == "ACTIVE") | .commitOid')
 echo "https://github.com/elibattistoni/develysverse/compare/$live...main"
-git log --oneline "$live..origin/main"
+git log --oneline "${live:?no live commit found}..origin/main"
 ```
 
 **Publish.** On GitHub: Actions → Deploy to GitHub Pages → Run workflow, on the branch `main`
@@ -133,6 +133,9 @@ gh workflow run deploy.yml --ref main
 
 It runs the type check, ESLint and the unit tests, builds the site and publishes `main` as it is at
 that moment. If a check fails, nothing is published and the live site stays as it was.
+
+After merging a security update that changes what visitors download, publish soon: the fix is not
+live until then.
 
 **Go back to an earlier version.** Open the last good run of the same workflow and choose “Re-run
 all jobs”: it builds and publishes the commit of that run again. GitHub allows this for 30 days
