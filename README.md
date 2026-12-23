@@ -28,6 +28,27 @@ This follows Microsoft’s TypeScript 7 compatibility setup.
 - `/`: the homepage, `app/page.tsx`; its content is in `lib/data/`.
 - `/neurolab/`: the neuroscience projects, `app/neurolab/page.tsx`; its content is in
   `lib/data/neurolab.ts` and its drawings in `components/neurolab/drawings.tsx`.
+- `/notes/` and `/notes/<note>/`: "I, me and AI", the notes on AI-assisted coding. Each note is a
+  Markdown file in `content/notes/`; [content/README.md](content/README.md) says how to add one.
+  `lib/notes.ts` reads the files and `lib/markdown.ts` turns their text into HTML with `marked`,
+  both only during the build.
+
+The site follows the number of notes. With none, `/notes/` isn't built and nothing mentions it: the
+page files are called `page.notes.tsx`, and `next.config.mjs` counts that ending as a page only when
+there is something to show (a static export refuses a `[slug]` page without entries). From the first
+note there is a second door on the homepage; from the third, "Notes" joins the header menu.
+
+While developing, three sample notes stand in until there is a real one:
+
+```sh
+npm run dev                    # 3 samples
+NOTES_SAMPLES=1 npm run dev    # 1 sample
+NOTES_SAMPLES=0 npm run dev    # none: the site as it is published without notes
+```
+
+With real notes the samples are off, and `NOTES_SAMPLES` adds them. They live in
+`content/sample-notes/` and are never part of a build. The dev server also prints a "Network"
+address, for a phone on the same network.
 
 A new page uses `components/frame/PageFrame.tsx` (header, way back, footer), sets its own title,
 description, canonical address and Open Graph data, and gets an entry in `app/sitemap.ts`. Links
@@ -61,6 +82,11 @@ another port, e.g. `E2E_PORT=4175 npm run test:e2e`. Screenshots and traces go t
 CI (the `e2e` job in `.github/workflows/ci.yml`) runs the `chromium`, `firefox` and `webkit`
 projects on every pull request. When it fails, the HTML report with the traces is attached to the
 run as the `playwright-report` artifact. `touch-chromium` runs only locally for now.
+
+The real site may have no note, so `notes.spec.ts` checks the notes pages on two temporary copies:
+`scripts/serve-with-notes.mjs` builds the site with 1 and with 3 sample notes in `test-results/` and
+serves them on the test port + 100 and + 200 (4274 and 4374). The other tests follow the notes in
+`content/notes/`, so they keep passing when one is added; build again after adding one.
 
 ## Design references
 

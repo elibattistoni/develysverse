@@ -7,15 +7,19 @@ import styles from "./PageFrame.module.css"
 interface PageFrameProps {
   /** The way back, shown above the title and again after the content. */
   back: { href: string; label: string }
+  /** False when the content ends with its own way back. */
+  backAtEnd?: boolean
+  /** The header link to mark as the current page. */
+  current?: "notes"
   children: ReactNode
 }
 
 /** The frame of every page but the homepage: header, way back, content and footer. */
-export default function PageFrame({ back, children }: PageFrameProps) {
+export default function PageFrame({ back, backAtEnd = true, current, children }: PageFrameProps) {
   return (
     <div className={styles.page}>
       <SkipLink />
-      <Nav subpage />
+      <Nav subpage current={current} />
       <main id="main" tabIndex={-1} className="site-container">
         <p className={styles.back}>
           <a href={back.href}>
@@ -23,11 +27,13 @@ export default function PageFrame({ back, children }: PageFrameProps) {
           </a>
         </p>
         {children}
-        <p className={`${styles.back} ${styles.end}`}>
-          <a href={back.href}>
-            <span aria-hidden="true">←</span> Back to {back.label}
-          </a>
-        </p>
+        {backAtEnd && (
+          <p className={`${styles.back} ${styles.end}`}>
+            <a href={back.href}>
+              <span aria-hidden="true">←</span> Back to {back.label}
+            </a>
+          </p>
+        )}
       </main>
       <Footer />
     </div>

@@ -244,6 +244,17 @@
     display: none;
   }
 }
+/* One door at full width; two share the row, equally tall, and stack up to 900px. */
+.doors {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (width > 900px) {
+  .doors {
+    grid-auto-flow: column;
+  }
+}
 /* Touch and narrow screens: no preview, the first row of each group shows its image above its text
    and its full description. Ranges, not min/max-width, so a fractional width such as 900.5px falls
    in exactly one of the two layouts. */

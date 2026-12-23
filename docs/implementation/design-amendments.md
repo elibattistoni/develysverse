@@ -329,6 +329,31 @@ that Elisa combines three fields, confidently and without arrogance.
 - **Door.** At the end of Selected work, alone at full width: accent border, surface background, the title
   as the link over the whole door, a decorative red disc (176 px; 80 px above the text up to 640 px).
   Hover and focus turn the title red and scale the disc to 1.06; the focus ring goes round the door.
-  "7 projects" doesn't count it. A second door will share the row once the "I, me and AI" notes exist.
+  "7 projects" doesn't count it. A second door shares the row once there is an "I, me and AI" note.
 - **`trailingSlash: true`.** Each page is written as `<route>/index.html`, which GitHub Pages needs to
   serve `/neurolab/`; it redirects `/neurolab` there.
+
+## 22 December 2026 — "I, me and AI": the notes pages and their door
+
+- **Rules by number of notes.** None: no door, page, menu link or sitemap entry, and the NeuroLab door
+  stays alone at full width. From 1: two doors and the pages. From 3: "Notes" in the header menu, between
+  Journey and Contact, marked as the current page on the notes pages. Never a schedule, a "next note" or
+  an empty slot.
+- **Doors.** NeuroLab first, then the notes: equal columns and heights, gap 24 px, padding 36 px, title
+  `clamp(32px, 3.8vw, 54px)`, disc 112 px; stacked up to 900 px; up to 640 px padding 24 px and the disc
+  (80 px) above the text. The last line is "Latest:" and the newest note's title.
+- **Landing page `/notes/`.** The page frame and `PageTitle`. The newest note is large, with a 168 px disc
+  that names its kind (96 px above the text up to 640 px); the earlier ones are rows: date and reading time,
+  kind, title, summary.
+- **Title.** "/aɪ/, me and AI": "/aɪ/" in Geist Mono at 0.6 of the title's size, in the accent. Screen
+  readers, the browser tab and links get "I, me and AI" in one piece. No lens effect on the titles of these
+  pages. Geist Mono has no "ɪ", in the original either: that letter comes from the system's monospace font,
+  as on the design boards.
+- **Article page `/notes/<note>/`.** A 200 px rail that stays in view (disc 132 px, kind, date, reading
+  time) and a text column of at most 680 px. Up to 900 px the rail is a row above the title. The way back
+  leads to the notes; at the end, the earlier note and all notes. The first note has only the second link.
+- **Code blocks** use 14 px, as the design's specs say; its boards drew them at 12.3 px.
+- **Not in the design, chosen here:** smaller headings (22 px), numbered lists, plain quotes (a line on
+  the left), bold and italic. Pictures, tables and to-do lists have no design: the build refuses them.
+- **Content.** One Markdown file per note (`content/README.md`), turned into HTML at build time. HTML in a
+  note shows as text. Reading time: 200 words a minute.

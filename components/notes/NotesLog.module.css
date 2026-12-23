@@ -1,0 +1,175 @@
+/* The "I, me and AI" landing page: lead and log
+   (docs/implementation/design-amendments.md, 22 December 2026). */
+.log {
+  margin-top: 72px;
+}
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 56px;
+  align-items: center;
+  padding-bottom: 56px;
+}
+.leadBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.meta {
+  /* The hidden kind is positioned against it. */
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.leadTitle {
+  margin: 0;
+  font: 800 clamp(38px, 5.6vw, 84px) / 0.95 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.leadTitle a,
+.rowTitle a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+:is(.leadTitle, .rowTitle) a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.leadSummary {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 19px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  color: var(--accent);
+  font: 400 12px var(--mono);
+  text-decoration: none;
+}
+.read:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Sized in em (168px, and 96px below), so it grows with enlarged text and keeps the word inside. */
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12em;
+  height: 12em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 12px var(--accent-halo);
+  color: var(--on-accent);
+  font: 500 14px/1.3 var(--mono);
+}
+.earlier {
+  margin: 0;
+  padding-bottom: 14px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+.row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 32px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  padding-top: 4px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.kind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line-stronger);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 400 11.5px var(--mono);
+}
+.blooper {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rowTitle {
+  margin: 0;
+  font: 800 clamp(21px, 2vw, 26px) / 1.05 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rowSummary {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 15.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+@media (width <= 900px) {
+  .log {
+    margin-top: 56px;
+  }
+}
+@media (width <= 640px) {
+  .lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-bottom: 40px;
+  }
+  .disc {
+    order: -1;
+    width: 8em;
+    height: 8em;
+    box-shadow: 0 0 0 7px var(--accent-halo);
+    font-size: 12px;
+  }
+  .leadSummary {
+    font-size: 16.5px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .when {
+    flex-flow: row wrap;
+    gap: 6px 14px;
+    padding-top: 0;
+  }
+}

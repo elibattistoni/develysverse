@@ -1,20 +1,23 @@
+import type { ReactNode } from "react"
 import styles from "./Door.module.css"
 
 interface DoorProps {
   label: string
-  title: string
+  title: ReactNode
   href: string
   description: string
   /** The last line, e.g. how many projects the page holds. */
   note: string
   /** The two lines on the red disc; decorative. */
   disc: readonly [string, string]
+  /** One of two doors that share a row: smaller title, disc and padding. */
+  paired?: boolean
 }
 
 /** A door at the end of Selected work: it opens another page of the site, in the same tab. */
-export default function Door({ label, title, href, description, note, disc }: DoorProps) {
+export default function Door({ label, title, href, description, note, disc, paired = false }: DoorProps) {
   return (
-    <div className={styles.door}>
+    <div className={paired ? `${styles.door} ${styles.paired}` : styles.door}>
       <div className={styles.body}>
         <p className={styles.label}>{label}</p>
         <h3 className={styles.title}>

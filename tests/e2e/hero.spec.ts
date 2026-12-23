@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { MENU } from "./notes-sites"
 
 // L · Lens hero with the "mirror" lens (design amendment of 5 December 2026).
 const HEADLINE = "Building software with a scientist's mindset."
@@ -94,7 +95,7 @@ for (const width of [320, 390, 640, 641, 900, 1440]) {
     expect(result.stageTop).toBe(0)
     expect(result.stageBottom).toBeCloseTo(result.heroBottom, 1)
     for (const [a, b] of result.tops) expect(b).toBeCloseTo(a, 1)
-    expect(result.navCount).toEqual([5, 5])
+    expect(result.navCount).toEqual([1 + MENU.length, 1 + MENU.length])
     for (const [xa, xb, ya, yb, ta, tb] of result.nav) {
       expect(tb).toBe(ta)
       expect(xb as number).toBeCloseTo(xa as number, 1)
