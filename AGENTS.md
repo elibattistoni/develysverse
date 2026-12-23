@@ -112,17 +112,18 @@ Defined on `:root` in `app/globals.css`. Use the variables, never hard-coded col
 
 ## Commands
 
+| Step | Command |
+|---|---|
+| setup | `npm ci` · `npm run hooks` (once per clone: turns on the pre-commit hook in `.githooks/`) · `npx playwright install chromium firefox webkit` (for the e2e tests) |
+| check | `npm run format:check && npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` |
+| run | `npm run dev` (http://localhost:3000; `NOTES_SAMPLES=0` to `3` sets the number of sample notes) |
+| clean | `rm -rf .next out test-results playwright-report` |
+
+Other commands:
+
 ```bash
-npm ci                 # install exactly what package-lock.json says
-npm run hooks          # once per clone: turn on the pre-commit hook (.githooks/)
-npm run dev            # local dev server (NOTES_SAMPLES=0 to 3 sets the number of sample notes)
-npm run typecheck      # tsc --noEmit
-npm run lint           # ESLint
-npm run format         # Prettier: format everything (format:check only checks; CI runs it)
-npm test               # Jest unit tests
-npm run build          # static export to ./out
-npm start              # serve ./out at http://127.0.0.1:4173
-npm run test:e2e       # Playwright on ./out, port 4174 (needs: npx playwright install chromium firefox webkit)
+npm run format         # Prettier: format everything
+npm start              # after a build: serve ./out at http://127.0.0.1:4173
 npm run og             # rebuild public/og-image.png from docs/brand/og/og-image.svg
 npm run icons          # render app/icon.svg to the Apple touch icon and the manifest icons
 ```
