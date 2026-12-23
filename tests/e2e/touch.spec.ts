@@ -45,7 +45,9 @@ test("touch: the lens drags without scrolling, a tap on a word moves it there, o
   expect(dragged.y).toBeCloseTo(rest.y + 60, 0)
 
   // Dragged up towards the header, the ring stops below it, so the nav links stay tappable.
-  await swipe(await lensCentre(page), 0, -600)
+  // The finger stays on screen: after a swipe that ends above it, Linux CI ignored the next tap.
+  const lens = await lensCentre(page)
+  await swipe(lens, 0, 10 - lens.y)
   const ringTop = await page
     .locator("[data-hero-lens] > div")
     .last()
@@ -54,12 +56,8 @@ test("touch: the lens drags without scrolling, a tap on a word moves it there, o
   expect(ringTop).toBeGreaterThanOrEqual(headerBottom - 1)
   const work = page.getByRole("link", { name: "Work", exact: true })
   const workBox = (await work.boundingBox())!
-  // On Linux, Chromium ignores the first tap after the simulated drag, so tap again if nothing
-  // happened. A lens covering the link would still fail: every tap would land on the lens.
-  await expect(async () => {
-    await page.touchscreen.tap(workBox.x + workBox.width / 2, workBox.y + workBox.height / 2)
-    await expect(page).toHaveURL(/#projects$/, { timeout: 1000 })
-  }).toPass({ timeout: 10_000 })
+  await page.touchscreen.tap(workBox.x + workBox.width / 2, workBox.y + workBox.height / 2)
+  await expect(page).toHaveURL(/#projects$/)
   await page.evaluate(() => window.scrollTo(0, 0))
   await frame()
 
