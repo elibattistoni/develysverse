@@ -269,3 +269,13 @@ test("Journey chapter tabs switch on tap and Contact copy is tappable", async ({
     await page.evaluate(() => document.documentElement.clientWidth),
   )
 })
+
+test("touch: a tap on the door's disc opens the NeuroLab page", async ({ page }) => {
+  await page.goto("/")
+  const disc = page.getByRole("region", { name: "Pages of their own" }).getByText(/Look\s*closer/)
+  await disc.scrollIntoViewIfNeeded()
+  const box = (await disc.boundingBox())!
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page).toHaveURL(/\/neurolab\/$/)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NeuroLab")
+})

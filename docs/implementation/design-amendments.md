@@ -311,3 +311,24 @@ that Elisa combines three fields, confidently and without arrogance.
 - **Removed.** Brenta Wild Race's mobile screenshot (`project-brenta-mobile.webp`): no row
   shows it any more.
 - **Not yet.** The NeuroLab and "I, me and AI" doors under the list come with their own pages.
+
+## 22 December 2026 — NeuroLab page and its door
+
+- **Page `/neurolab/`.** Cognitive neuroscience projects, one row each ("Lens rows"): a line drawing
+  in a 220 px lens, then the kind, name, question, one sentence, status, and what it shows and
+  doesn't show. Order set by hand in `lib/data/neurolab.ts`; the number is the position. The count
+  line and the kinds come from the data. Up to 900 px the lens is 140 px and the evidence moves under
+  the text; up to 640 px one column with a 112 px lens.
+- **Links.** A project opens nothing until it has a public demo or public source: then `links` shows
+  "Open demo ↗" or "Source ↗" under the status. Never a private repository.
+- **Drawings.** Inline SVG in `components/neurolab/drawings.tsx`, token colours only, no words, invented
+  data only. A project without one shows its number in a grey ring. Texts and drawings are drafts.
+- **Page frame** (`components/frame/`), for every page but the homepage: skip link, header with links to
+  `/#projects` and so on, "← Selected work" above the title and again after the content, footer.
+  `PageTitle` is the title block of a landing page. The hero lens stays a homepage feature.
+- **Door.** At the end of Selected work, alone at full width: accent border, surface background, the title
+  as the link over the whole door, a decorative red disc (176 px; 80 px above the text up to 640 px).
+  Hover and focus turn the title red and scale the disc to 1.06; the focus ring goes round the door.
+  "7 projects" doesn't count it. A second door will share the row once the "I, me and AI" notes exist.
+- **`trailingSlash: true`.** Each page is written as `<route>/index.html`, which GitHub Pages needs to
+  serve `/neurolab/`; it redirects `/neurolab` there.

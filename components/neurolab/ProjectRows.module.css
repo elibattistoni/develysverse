@@ -1,0 +1,153 @@
+/* NeuroLab "Lens rows" (docs/implementation/design-amendments.md, 22 December 2026). */
+.rows {
+  margin-top: 72px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) minmax(0, 300px);
+  gap: 56px;
+  align-items: center;
+  padding: 44px 0;
+  border-top: 1px solid var(--line);
+}
+.row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.lens {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.lens svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* No drawing yet: the project's number. */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--line-stronger);
+  color: var(--muted);
+  font: 800 44px var(--display);
+  letter-spacing: -0.04em;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kind {
+  margin: 0;
+  color: var(--accent);
+  font: 400 11.5px/1.4 var(--mono);
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  /* With enlarged text a long word can be wider than a narrow screen: let it break. */
+  overflow-wrap: anywhere;
+}
+.name {
+  font: 800 20px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.question {
+  font: 800 clamp(30px, 3.4vw, 46px) / 1.02 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.does {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font: 400 11.5px/1.4 var(--mono);
+}
+.status::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+/* The links are 44px tall for touch: the negative margins take back the space around the text. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: -6px 0 -12px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.links a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+}
+.evidence dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 400 11.5px var(--mono);
+}
+.evidence dd {
+  margin: 0;
+  color: var(--body-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+@media (width <= 900px) {
+  .rows {
+    margin-top: 56px;
+  }
+  .row {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 24px 32px;
+    align-items: start;
+    padding: 36px 0;
+  }
+  .evidence {
+    grid-column: 2;
+  }
+}
+@media (width <= 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .lens {
+    width: 112px;
+  }
+  .evidence {
+    grid-column: 1;
+  }
+}

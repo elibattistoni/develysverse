@@ -1,0 +1,76 @@
+/* The page frame shared by every page but the homepage
+   (docs/implementation/design-amendments.md, 22 December 2026). */
+.page {
+  overflow: clip;
+  background: var(--bg);
+}
+.back {
+  margin: 56px 0 0;
+}
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.back a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.end {
+  margin-top: 72px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 20px;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font: 400 12px var(--mono);
+}
+.title {
+  margin: 0;
+  font: 800 clamp(52px, 7.6vw, 116px) / 0.95 var(--display);
+  letter-spacing: -0.045em;
+  /* With enlarged text a long word can be wider than a narrow screen: let it break. */
+  overflow-wrap: anywhere;
+}
+.intro {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 19px;
+  line-height: 1.6;
+}
+.count {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 36px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 12px/1.6 var(--mono);
+}
+@media (width <= 640px) {
+  .back {
+    margin-top: 32px;
+  }
+  .intro {
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .count {
+    flex-direction: column;
+    font-size: 11px;
+  }
+}

@@ -23,6 +23,16 @@ TypeScript 7 provides the `tsc` CLI through `@typescript/native`. The `typescrip
 alias supplies Microsoft’s TypeScript 6 compatibility API for ESLint/Next/Jest.
 This follows Microsoft’s TypeScript 7 compatibility setup.
 
+## Pages
+
+- `/`: the homepage, `app/page.tsx`; its content is in `lib/data/`.
+- `/neurolab/`: the neuroscience projects, `app/neurolab/page.tsx`; its content is in
+  `lib/data/neurolab.ts` and its drawings in `components/neurolab/drawings.tsx`.
+
+A new page uses `components/frame/PageFrame.tsx` (header, way back, footer), sets its own title,
+description, canonical address and Open Graph data, and gets an entry in `app/sitemap.ts`. Links
+between pages end with a slash and go through `assetUrl()`.
+
 ## Checks and static preview
 
 ```sh

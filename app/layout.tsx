@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
+import { OG_IMAGE, SITE_URL } from "@/lib/site"
 import "./globals.css"
 
-const SITE_URL = "https://develysverse.com"
 const TITLE = "Elisa Battistoni — Software Engineer"
 const DESCRIPTION = "Software Engineer with a PhD in Cognitive Neuroscience and a background in Data Science."
 
@@ -34,20 +34,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "develysverse",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 2400,
-        height: 1260,
-        alt: "develysverse — Elisa Battistoni, Software Engineer — “Building software with a scientist's mindset.” A red lens over the headline reads “with an engineer's”.",
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [OG_IMAGE.url],
   },
 }
 
