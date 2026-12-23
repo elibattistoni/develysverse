@@ -60,7 +60,7 @@ export const PROJECTS = [
     category: "Desktop app · end-to-end",
     summary: "A read-only macOS app to review what coding agents change.",
     description:
-      "A read-only macOS app to review what coding agents change in git repos; asking them why comes next. It never writes to the repository: no edits, no commits, not even the index.",
+      "A read-only macOS app to review what coding agents change in git repos: select a line and ask why. It never writes to the repository: no edits, no commits, not even the index.",
     href: "https://cluediff.com/",
     links: [{ label: "Code", href: "https://github.com/elibattistoni/cluediff" }],
     image: "/assets/images/project-cluediff.webp",
@@ -92,7 +92,7 @@ export const PROJECTS = [
     description:
       "A Next.js dashboard on Notion’s API for my projects, tasks and docs, built to see at a glance what’s in progress, blocked or due soon. The demo runs on made-up data.",
     href: "https://scorcio.develysverse.com/",
-    links: [],
+    links: [{ label: "Code", href: "https://github.com/elibattistoni/scorcio" }],
     image: "/assets/images/project-scorcio.webp",
     alt: "Scorcio product page with the headline “Every project, on one board.” beside a donut chart of 26 tasks by status",
     width: 1200,

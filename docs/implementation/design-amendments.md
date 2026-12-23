@@ -379,3 +379,12 @@ page without a note.
   `lib/data/neurolab.ts` is set to `true`. An open door is as designed on 22 December.
 - **The pages behind a closed door** exist at their address, but aren't in the sitemap and carry `noindex`.
   Without a note `/notes/` shows its title, its subtitle and "Coming soon". `/neurolab/` is complete.
+
+## 23 December 2026 — ClueDiff preview and text, Scorcio code link
+
+- **ClueDiff preview.** The product page was redesigned: the screenshot is taken again, the same way
+  as on 5 December (top of https://cluediff.com/, 1200 × 750, dark, WebP without metadata). The alt text
+  stays: the headline is the same and still set as a side-by-side diff.
+- **ClueDiff description.** "Ask why" now exists on the product page, so "asking them why comes next"
+  becomes "select a line and ask why".
+- **Scorcio.** Its repository is public, so the row has a "Code" link like the others.
