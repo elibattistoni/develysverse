@@ -242,7 +242,12 @@ for (const width of [390, 700]) {
       const page = await context.newPage()
       await page.goto(`${baseURL}/`)
       if (javaScriptEnabled) await ready(page)
-      else await page.evaluate(() => document.fonts.ready)
+      // Firefox never settles a promise in a page with scripts off, so poll the status instead.
+      // Layout is forced first: it is what requests the fonts.
+      else
+        await expect
+          .poll(() => page.evaluate(() => (document.body.getBoundingClientRect(), document.fonts.status)))
+          .toBe("loaded")
       const result = await page.locator("#contact").evaluate(section => {
         const top = section.getBoundingClientRect()
         return [...section.querySelectorAll(":is(button, span[class], a)")]

@@ -48,11 +48,9 @@ another port, e.g. `E2E_PORT=4175 npm run test:e2e`. Screenshots and traces go t
 `test-results/revision-2026-11-20/`, and the HTML report goes to
 `playwright-report/revision-2026-11-20/`.
 
-CI (the `e2e` job in `.github/workflows/ci.yml`) runs the `chromium` and `webkit` projects on
-every pull request. When it fails, the HTML report with the traces is attached to the run as the
-`playwright-report` artifact. `firefox` and `touch-chromium` run only locally for now:
-`touch-chromium` passes, but on macOS 27.2 Playwright's Firefox 159 build (revision 1572) won't
-start ("Could not find profile folder", December 2026), so `firefox` is untested on that Mac.
+CI (the `e2e` job in `.github/workflows/ci.yml`) runs the `chromium`, `firefox` and `webkit`
+projects on every pull request. When it fails, the HTML report with the traces is attached to the
+run as the `playwright-report` artifact. `touch-chromium` runs only locally for now.
 
 ## Design references
 

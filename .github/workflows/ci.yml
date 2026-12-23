@@ -52,6 +52,7 @@ jobs:
         run: npm run build
 
   e2e:
+    # The name is a required check on main, so it stays even though Firefox runs here too.
     name: End-to-end tests (Chromium, WebKit)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -80,11 +81,11 @@ jobs:
 
       # Browsers and their Linux system libraries, at the versions @playwright/test pins.
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium firefox webkit
 
-      # Firefox and touch-chromium are left out for now (see "Browser QA" in README.md).
+      # touch-chromium is left out for now (see "Browser QA" in README.md).
       - name: Run end-to-end tests
-        run: npx playwright test --project=chromium --project=webkit
+        run: npx playwright test --project=chromium --project=firefox --project=webkit
 
       # Holds the traces of failed tests: download it and open it with
       # npx playwright show-report <folder>.
