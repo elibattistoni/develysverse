@@ -1,0 +1,399 @@
+/* The first note, "A sample size of one" (docs/implementation/design-amendments.md, 26 December 2026). */
+.article {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 680px);
+  gap: 72px;
+  align-items: start;
+  margin-top: 28px;
+}
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding-top: 15px;
+  color: var(--muted);
+  font: 400 0.75rem/1.52 var(--mono);
+}
+.meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 6px;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.meta a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.column {
+  min-width: 0;
+}
+/* The title and its mark are both measured in this font size. */
+.headline {
+  position: relative;
+  font-size: min(14.2vw, calc(2.32rem + 4.7vw), 6.08rem);
+  /* So the mark knows when it has no room beside the title (enlarged text). */
+  container-type: inline-size;
+}
+.headline h1 {
+  margin: 0;
+  font: 800 1em/0.95 var(--display);
+  letter-spacing: -0.045em;
+}
+.headline h1 span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mark {
+  position: absolute;
+  top: 1.075em;
+  left: 4.89em;
+  width: 1.32em;
+  color: var(--accent);
+  pointer-events: none;
+}
+/* The words, if the picture doesn't load. Not on .mark itself: its em is the title's. */
+.mark .ink {
+  font: 400 1.125rem var(--body);
+}
+.deck {
+  margin: 27px 0 0;
+  color: var(--body-text);
+  font: italic 400 clamp(1.125rem, 1.55vw, 1.27rem) / 1.5 var(--body);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.text {
+  margin-top: 40px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+  color: var(--body-text);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+/* The paragraphs are counted in reading order, 1 to 12. */
+.text > p {
+  margin: 0 0 1.2em;
+  text-wrap: pretty;
+}
+.text > p:nth-child(1) {
+  margin-bottom: 0.75em;
+}
+.text > p:nth-child(2) {
+  margin-bottom: 2.05em;
+}
+.text > p:nth-child(7) {
+  margin-top: 2.25em;
+}
+.text > p:nth-child(10) {
+  margin-top: 2.55em;
+}
+.text > p:nth-child(12) {
+  margin-top: 1.35em;
+}
+.text > p:last-child {
+  margin-bottom: 0;
+}
+/* The question, between two hairlines. */
+.text > p:nth-child(8) {
+  position: relative;
+  margin: 3rem 0 2.5rem;
+  color: var(--text);
+  font-style: italic;
+  text-wrap: balance;
+}
+.text > p:nth-child(8)::before,
+.text > p:nth-child(8)::after {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+.text > p:nth-child(8)::before {
+  top: -1.5rem;
+}
+.text > p:nth-child(8)::after {
+  bottom: -1.25rem;
+}
+/* "The" and the thought stay together while they fit on a line. */
+.thought,
+.thought em {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  vertical-align: bottom;
+  overflow-wrap: normal;
+}
+.thought em {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* The handwriting: see ink.ts. */
+.voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ink {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.trace {
+  display: block;
+  color: var(--text);
+}
+.year {
+  width: min(100%, 18.75rem);
+  margin-block: 0.45em 0.2em;
+}
+.reporting {
+  width: min(100%, 32rem);
+  margin-top: 0.72em;
+}
+.turn {
+  display: block;
+  position: relative;
+  margin-top: 1.04em;
+  color: var(--accent);
+  container: question / inline-size;
+}
+.question {
+  display: block;
+  width: min(100%, 40.5rem);
+}
+.half {
+  display: none;
+}
+@container question (width <= 35rem) {
+  .question {
+    width: min(100%, 21.75rem);
+  }
+  .question .wide {
+    display: none;
+  }
+  .question .half {
+    display: block;
+  }
+  .question .first {
+    width: 90.0198%;
+    margin-bottom: 5px;
+  }
+}
+@media (width <= 585px) {
+  .reporting .wide {
+    display: none;
+  }
+  .reporting .half {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 3px;
+  }
+  .reporting .first {
+    width: 16.46097rem;
+  }
+  .reporting .last {
+    width: 15.53903rem;
+  }
+}
+
+/* The way on, under the text column. */
+.more {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 680px;
+  margin: 56px 0 0 272px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.more a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 48%;
+  min-height: 44px;
+  padding-bottom: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+.more a:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+.more a > span {
+  color: var(--muted);
+  font: 400 0.75rem/1.6 var(--mono);
+}
+.more b {
+  font: 800 1.375rem/1.12 var(--display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  transition: color 0.18s ease;
+}
+.more a:is(:hover, :focus-visible) b {
+  color: var(--accent);
+}
+
+/* No room beside the title: under it. The widths are each mark's left plus width. */
+@container (width < 6.21em) {
+  @media (width > 640px) {
+    .mark {
+      position: static;
+      display: block;
+    }
+  }
+}
+@container (width < 5.62em) {
+  .mark {
+    position: static;
+    display: block;
+  }
+}
+
+@media (width <= 1040px) {
+  .deck {
+    max-width: 47vw;
+  }
+}
+@media (width <= 900px) {
+  .article {
+    grid-template-columns: minmax(0, 680px);
+    gap: 26px;
+  }
+  .meta {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    padding: 0;
+  }
+  .meta a {
+    margin: 0;
+  }
+  .deck {
+    max-width: 60vw;
+  }
+  .more {
+    margin-left: 0;
+  }
+}
+@media (width <= 640px) {
+  .article {
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .meta {
+    gap: 6px 15px;
+  }
+  .meta a {
+    flex-basis: 100%;
+  }
+  .mark {
+    top: 0.15em;
+    left: 4.35em;
+    width: 1.27em;
+  }
+  .deck {
+    max-width: none;
+    margin-top: 20px;
+    font-size: 1.125rem;
+    line-height: 1.48;
+  }
+  .text {
+    margin-top: 28px;
+    padding-top: 28px;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .text > p:nth-child(8) {
+    margin: 2.5rem 0 2rem;
+  }
+  .text > p:nth-child(8)::before {
+    top: -1.25rem;
+  }
+  .text > p:nth-child(8)::after {
+    bottom: -1rem;
+  }
+  .more {
+    flex-direction: column;
+    gap: 26px;
+    margin-top: 48px;
+  }
+  .more a {
+    max-width: 100%;
+  }
+  .more a:last-child {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* The words as text: in print, in forced colours, and if a picture didn't load (InkFallback.tsx).
+   The pictures are only hidden from sight, so their words are still read. The two blocks match. */
+.article[data-text] .voice {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+.article[data-text] .ink {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.article[data-text] .mark::after {
+  display: block;
+  font: 400 1.125rem/1.2 var(--body);
+  content: "n = 1";
+  content: "n = 1" / "";
+}
+@media print, (forced-colors: active) {
+  .article .voice {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .article .ink {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .article .mark::after {
+    display: block;
+    font: 400 1.125rem/1.2 var(--body);
+    content: "n = 1";
+    content: "n = 1" / "";
+  }
+}
+@media print {
+  .article,
+  .more {
+    color-scheme: light;
+    background: Canvas;
+  }
+  .article,
+  .article *,
+  .more * {
+    color: CanvasText !important;
+  }
+}
