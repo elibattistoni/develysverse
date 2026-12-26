@@ -18,6 +18,13 @@
   src: url(Geist-400-600.woff2) format("woff2");
 }
 @font-face {
+  font-family: "Geist";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(Geist-Italic.woff2) format("woff2");
+}
+@font-face {
   font-family: "Geist Mono";
   font-style: normal;
   font-weight: 400 500;
