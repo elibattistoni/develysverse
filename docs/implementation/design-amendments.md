@@ -405,4 +405,3 @@ note keeps the page of 22 December. Code: `components/notes/prologue/`.
 - The note ends with "Selected work" and "All notes".
 - The words stay in the page as text. Each picture has the same words as its description: they're
   read once, and they show if a picture doesn't load. Print and forced colours show the text.
-

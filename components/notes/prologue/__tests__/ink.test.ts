@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs"
 import { parseNote } from "@/lib/notes"
 import { addInk } from "../ink"
-import { PROLOGUE_SLUG } from "../PrologueArticle"
+import PrologueArticle, { PROLOGUE_SLUG } from "../PrologueArticle"
 
 const file = `${PROLOGUE_SLUG}.md`
 const note = parseNote(file, readFileSync(`content/notes/${file}`, "utf8"))
@@ -44,9 +44,18 @@ test("gives each picture the words it stands for, and hides the written ones fro
   ])
 })
 
-test.each(["Did it really", "that was last year", "how much", "selective reporting"])(
+test.each(["If another developer", "Did it really", "that was last year", "how much", "selective reporting"])(
   "stops the build when the words of a picture change (%s)",
   phrase => {
     expect(() => addInk(note.html.replace(phrase, "something else"), styles)).toThrow(/once, found it 0 times/)
   },
 )
+
+test("marks the question itself, wherever it comes", () => {
+  const after = read(addInk(`<p>A new opening.</p>\n${note.html}`, styles))
+  expect(after.querySelector("p.asked")?.textContent).toMatch(/^If another developer/)
+})
+
+test("stops the build when the title no longer matches the heading on the page", () => {
+  expect(() => PrologueArticle({ note: { ...note, title: "Another title" } })).toThrow(/title/)
+})

@@ -101,25 +101,25 @@
   margin-bottom: 0;
 }
 /* The question, between two hairlines. */
-.text > p:nth-child(8) {
+.text > .asked {
   position: relative;
   margin: 3rem 0 2.5rem;
   color: var(--text);
   font-style: italic;
   text-wrap: balance;
 }
-.text > p:nth-child(8)::before,
-.text > p:nth-child(8)::after {
+.text > .asked::before,
+.text > .asked::after {
   position: absolute;
   inset-inline: 0;
   height: 1px;
   background: var(--line);
   content: "";
 }
-.text > p:nth-child(8)::before {
+.text > .asked::before {
   top: -1.5rem;
 }
-.text > p:nth-child(8)::after {
+.text > .asked::after {
   bottom: -1.25rem;
 }
 /* "The" and the thought stay together while they fit on a line. */
@@ -318,13 +318,13 @@
     font-size: 1.0625rem;
     line-height: 1.65;
   }
-  .text > p:nth-child(8) {
+  .text > .asked {
     margin: 2.5rem 0 2rem;
   }
-  .text > p:nth-child(8)::before {
+  .text > .asked::before {
     top: -1.25rem;
   }
-  .text > p:nth-child(8)::after {
+  .text > .asked::after {
     bottom: -1rem;
   }
   .more {

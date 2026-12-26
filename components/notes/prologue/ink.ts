@@ -2,8 +2,9 @@ import { assetUrl } from "@/lib/assets"
 
 /**
  * Elisa's handwriting in the first note. Each phrase stays in the page as text (hidden on screen, and
- * from screen readers); the picture of it carries the same words, so they're read once and still show
- * if a picture doesn't load, also without JavaScript.
+ * from screen readers); the picture of it carries the same words, so they're read once. If a picture
+ * doesn't load, InkFallback.tsx shows the text. Without JavaScript, only a browser that draws the
+ * picture's description shows the words; Safari's engine doesn't, in boxes this short.
  */
 const FOLDER = "/assets/notes/a-sample-size-of-one/"
 
@@ -34,6 +35,9 @@ export function addInk(html: string, styles: Readonly<Record<string, string>>) {
     `<p>${year}</p>`,
     `<p>${words(year, s("voice"))}<span class="${s("trace", "year")}">${picture("last-year", 1272, 140, year, s("ink"))}</span></p>`,
   )
+
+  // The question's paragraph, between its two lines.
+  swap("<p>If another developer", `<p class="${s("asked")}">If another developer`)
 
   const condition = "gave the same model exactly the same prompt, "
   const [start, end] = ["how much of each of us", "would end up in the result?"]

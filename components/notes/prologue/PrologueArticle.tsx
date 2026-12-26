@@ -8,7 +8,12 @@ import styles from "./PrologueArticle.module.css"
 /** The one note with its own design (docs/implementation/design-amendments.md, 26 December 2026). */
 export const PROLOGUE_SLUG = "a-sample-size-of-one"
 
+/** The heading, on the two lines of the design. */
+const TITLE_LINES = ["A sample", "size of one"]
+
 export default function PrologueArticle({ note }: { note: Note }) {
+  if (note.title !== TITLE_LINES.join(" "))
+    throw new Error(`${PROLOGUE_SLUG}.md: the title must be "${TITLE_LINES.join(" ")}", as the page's heading`)
   return (
     <>
       <article className={styles.article}>
@@ -22,7 +27,7 @@ export default function PrologueArticle({ note }: { note: Note }) {
         <div className={styles.column}>
           <div className={styles.headline}>
             <h1>
-              <span>A sample</span> <span>size of one</span>
+              <span>{TITLE_LINES[0]}</span> <span>{TITLE_LINES[1]}</span>
             </h1>
             {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- Constant markup. */}
             <span
