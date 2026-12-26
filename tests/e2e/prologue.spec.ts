@@ -40,6 +40,9 @@ const spoken = (page: Page) => article(page).ariaSnapshot()
 /** The mark's words stay small, on one line, above the summary. */
 async function markOnOneLine(page: Page) {
   const words = await box(article(page).getByText("n = 1", { exact: true }))
+  // Shown, not the hidden copy of one pixel.
+  expect(words.width).toBeGreaterThan(20)
+  expect(words.height).toBeGreaterThan(10)
   expect(words.height).toBeLessThan(30)
   expect(words.y + words.height).toBeLessThan((await box(article(page).getByText(SUMMARY))).y)
 }
