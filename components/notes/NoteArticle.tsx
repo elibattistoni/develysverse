@@ -1,6 +1,7 @@
 import { assetUrl } from "@/lib/assets"
 import { NOTE_KINDS, NOTES, noteDate, notePath, type Note } from "@/lib/data/notes"
 import NotesName from "./NotesName"
+import PrologueArticle, { PROLOGUE_SLUG } from "./prologue/PrologueArticle"
 import styles from "./NoteArticle.module.css"
 
 interface NoteArticleProps {
@@ -10,6 +11,7 @@ interface NoteArticleProps {
 }
 
 export default function NoteArticle({ note, earlier }: NoteArticleProps) {
+  if (note.slug === PROLOGUE_SLUG) return <PrologueArticle note={note} />
   return (
     <article className={styles.article}>
       <div className={styles.rail}>

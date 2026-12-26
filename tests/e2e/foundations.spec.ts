@@ -216,7 +216,13 @@ test("loaded fonts match the manifest, licences are served, the v10 handoff is u
   expect(
     await page.evaluate(async () => {
       await Promise.all([...document.fonts].map(face => face.load()))
-      return [...document.fonts].map(face => `${face.family.replace(/["']/g, "")} ${face.weight}`).sort()
+      return [...document.fonts].map(face => `${face.family.replace(/["']/g, "")} ${face.style} ${face.weight}`).sort()
     }),
-  ).toEqual(["Bricolage Grotesque 800", "Geist 400 600", "Geist Mono 400 500"])
+  ).toEqual([
+    "Bricolage Grotesque normal 800",
+    // The first note's italic, under a name of its own: the homepage doesn't load it.
+    "Geist Italic italic 400 600",
+    "Geist Mono normal 400 500",
+    "Geist normal 400 600",
+  ])
 })

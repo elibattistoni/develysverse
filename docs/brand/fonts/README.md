@@ -1,12 +1,17 @@
 # Fonts
 
-The site uses three self-hosted variable fonts (L · Lens design, 5 December 2026):
+The site uses self-hosted variable fonts (L · Lens design, 5 December 2026):
 
 | Family | Used for | Served file | Axes kept |
 |---|---|---|---|
 | Bricolage Grotesque | headlines, titles, wordmark | `BricolageGrotesque-800-opsz.woff2` | weight pinned to 800, width to 100; optical size 12–96 |
 | Geist | body text | `Geist-400-600.woff2` | weight 400–600 |
 | Geist Mono | labels, nav, tags | `GeistMono-400-500.woff2` | weight 400–500 |
+| Geist Italic | italic text in the first note only | `Geist-Italic.woff2` | registered for weight 400–600 |
+
+`Geist-Italic.woff2` (Geist 1.800, same licence as Geist) came ready made with the design of the first
+note (26 December 2026): `build_fonts.py` doesn't build it, and it isn't in `woff2-manifest.json`.
+SHA-256: `7611b95ca318456c13dc38cc5763cfc1eff506f627ef8603c23521f52b68ca99`.
 
 The files are in `app/fonts/` with `fonts-woff2.css`, which `app/globals.css` imports: Next copies
 them to `/_next/static/media/` at build time. Their OFL licences are published from
