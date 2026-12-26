@@ -388,3 +388,21 @@ page without a note.
 - **ClueDiff description.** "Ask why" now exists on the product page, so "asking them why comes next"
   becomes "select a line and ask why".
 - **Scorcio.** Its repository is public, so the row has a "Code" link like the others.
+
+## 26 December 2026 — The first note, "A sample size of one"
+
+Elisa approved a design of its own for the first note (`/notes/a-sample-size-of-one/`); every other
+note keeps the page of 22 December. Code: `components/notes/prologue/`.
+
+- No disc. Elisa Battistoni, linked to the homepage, sits above kind, date and reading time, in a
+  rail that doesn't stick. The title is on two lines, "A sample" and "size of one", with the italic
+  summary under it.
+- Five phrases show in Elisa's handwriting: "n = 1" (red) beside the title, "Well, that was last
+  year." (white), the question (red, split after "us" when its column is 35rem or narrower), and
+  "But that would be selective reporting." (white, split before "selective" at 585px and below).
+- The question stands between two hairlines. Its condition and the thought "Did it really get that
+  right?" are in real Geist italic.
+- The note ends with "Selected work" and "All notes".
+- The words stay in the page as text. Each picture has the same words as its description: they're
+  read once, and they show if a picture doesn't load. Print and forced colours show the text.
+
