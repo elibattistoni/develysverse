@@ -37,6 +37,13 @@ const shown = (page: Page) =>
 /** What a screen reader gets, as one string. */
 const spoken = (page: Page) => article(page).ariaSnapshot()
 
+/** The mark's words stay small, on one line, above the summary. */
+async function markOnOneLine(page: Page) {
+  const words = await box(article(page).getByText("n = 1", { exact: true }))
+  expect(words.height).toBeLessThan(30)
+  expect(words.y + words.height).toBeLessThan((await box(article(page).getByText(SUMMARY))).y)
+}
+
 /** One picture for each phrase of the handwriting, with all its words, also where it's in two parts. */
 async function readOnce(page: Page) {
   const names = [...(await spoken(page)).matchAll(/- img "([^"]*)"/g)].map(match => match[1])
@@ -46,6 +53,8 @@ async function readOnce(page: Page) {
     "how much of each of us would end up in the result?",
     "But that would be selective reporting.",
   ])
+  // And the mark's words, also in the page as text, aren't read a second time.
+  expect((await spoken(page)).split("n = 1").length - 1).toBe(1)
   await expect(article(page).getByText("n = 1", { exact: true })).toHaveCount(1)
 }
 
@@ -121,6 +130,7 @@ test("a picture that doesn't load leaves the words as text", async ({ page }) =>
   // Text takes more than the hidden copy's single pixel.
   for (const phrase of ["Well, that was last year.", "But that would be selective reporting."])
     expect((await box(article(page).getByText(phrase, { exact: true }))).width, phrase).toBeGreaterThan(100)
+  await markOnOneLine(page)
   await readOnce(page)
   await noOverflow(page)
 })
@@ -133,6 +143,7 @@ for (const media of [{ media: "print" }, { forcedColors: "active" }] as const) {
     expect((await box(article(page).getByText("Well, that was last year.", { exact: true }))).width).toBeGreaterThan(
       100,
     )
+    await markOnOneLine(page)
     await readOnce(page)
   })
 }
