@@ -29,11 +29,13 @@ export default function PrologueArticle({ note }: { note: Note }) {
             <h1>
               <span>{TITLE_LINES[0]}</span> <span>{TITLE_LINES[1]}</span>
             </h1>
-            {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- Constant markup. */}
-            <span
-              className={styles.mark}
-              dangerouslySetInnerHTML={{ __html: picture("n-1", 369, 202, "n = 1", styles.ink) }}
-            />
+            <span className={styles.mark}>
+              <span className={styles.voice} aria-hidden="true">
+                n = 1
+              </span>
+              {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- Constant markup. */}
+              <span dangerouslySetInnerHTML={{ __html: picture("n-1", 369, 202, "n = 1", styles.ink) }} />
+            </span>
           </div>
           <p className={styles.deck}>{note.summary}</p>
           {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- The note's HTML from lib/markdown.ts (its own HTML shown as text), plus the constant markup of ink.ts. */}

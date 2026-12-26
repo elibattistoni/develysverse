@@ -30,11 +30,12 @@ test("gives each picture the words it stands for, and hides the written ones fro
     [
       ["last-year", "Well, that was last year."],
       ["question", "how much of each of us would end up in the result?"],
-      ["question-a", "how much of each of us"],
-      ["question-b", "would end up in the result?"],
+      // One picture carries the whole sentence: a screen reader hears it once.
+      ["question-a", "how much of each of us would end up in the result?"],
+      ["question-b", ""],
       ["reporting", "But that would be selective reporting."],
-      ["reporting-a", "But that would be"],
-      ["reporting-b", "selective reporting."],
+      ["reporting-a", "But that would be selective reporting."],
+      ["reporting-b", ""],
     ].map(([name, alt]) => [`/assets/notes/a-sample-size-of-one/${name}.png`, alt]),
   )
   expect([...after.querySelectorAll('[aria-hidden="true"]')].map(element => element.textContent)).toEqual([
@@ -58,4 +59,10 @@ test("marks the question itself, wherever it comes", () => {
 
 test("stops the build when the title no longer matches the heading on the page", () => {
   expect(() => PrologueArticle({ note: { ...note, title: "Another title" } })).toThrow(/title/)
+})
+
+test("stops the build when the question is split into two paragraphs", () => {
+  const split = note.html.replace("own setup, ", "own setup,</p>\n<p>")
+  expect(split).not.toBe(note.html)
+  expect(() => addInk(split, styles)).toThrow(/once, found it 0 times/)
 })

@@ -37,18 +37,16 @@ const shown = (page: Page) =>
 /** What a screen reader gets, as one string. */
 const spoken = (page: Page) => article(page).ariaSnapshot()
 
-/** Each phrase of the handwriting once, whole or in its two parts. */
+/** One picture for each phrase of the handwriting, with all its words, also where it's in two parts. */
 async function readOnce(page: Page) {
-  const tree = await spoken(page)
-  for (const phrase of [
+  const names = [...(await spoken(page)).matchAll(/- img "([^"]*)"/g)].map(match => match[1])
+  expect(names).toEqual([
     "n = 1",
-    "Well, that was last year",
-    "how much of each of us",
-    "would end up in the result",
-    "But that would be",
-    "selective reporting",
+    "Well, that was last year.",
+    "how much of each of us would end up in the result?",
+    "But that would be selective reporting.",
   ])
-    expect(tree.split(phrase).length - 1, phrase).toBe(1)
+  await expect(article(page).getByText("n = 1", { exact: true })).toHaveCount(1)
 }
 
 test("the note has its title, details and words, and its own page metadata", async ({ page, request }) => {
@@ -108,7 +106,9 @@ for (const javaScriptEnabled of [true, false]) {
     const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 390, height: 900 } })
     const page = await context.newPage()
     await page.goto(PATH)
-    await expect(article(page).locator("img[src*='last-year']")).toBeVisible()
+    // Loaded, not only there: a broken picture keeps its box and its name.
+    for (const image of await article(page).locator("img:visible").all())
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
     await readOnce(page)
     await context.close()
   })

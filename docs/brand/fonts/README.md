@@ -7,7 +7,7 @@ The site uses self-hosted variable fonts (L · Lens design, 5 December 2026):
 | Bricolage Grotesque | headlines, titles, wordmark | `BricolageGrotesque-800-opsz.woff2` | weight pinned to 800, width to 100; optical size 12–96 |
 | Geist | body text | `Geist-400-600.woff2` | weight 400–600 |
 | Geist Mono | labels, nav, tags | `GeistMono-400-500.woff2` | weight 400–500 |
-| Geist Italic | italic text in the notes | `Geist-Italic.woff2` | registered for weight 400–600 |
+| Geist Italic | italic text in the first note only | `Geist-Italic.woff2` | registered for weight 400–600 |
 
 `Geist-Italic.woff2` (Geist 1.800, same licence as Geist) came ready made with the design of the first
 note (26 December 2026): `build_fonts.py` doesn't build it, and it isn't in `woff2-manifest.json`.

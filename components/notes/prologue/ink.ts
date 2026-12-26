@@ -36,17 +36,16 @@ export function addInk(html: string, styles: Readonly<Record<string, string>>) {
     `<p>${words(year, s("voice"))}<span class="${s("trace", "year")}">${picture("last-year", 1272, 140, year, s("ink"))}</span></p>`,
   )
 
-  // The question's paragraph, between its two lines.
-  swap("<p>If another developer", `<p class="${s("asked")}">If another developer`)
-
-  const condition = "gave the same model exactly the same prompt, "
+  // The question's paragraph, between its two lines: matched whole, so it can't be split in two.
+  const opening = "If another developer and I, each with our own setup, gave the same model exactly the same prompt, "
   const [start, end] = ["how much of each of us", "would end up in the result?"]
   swap(
-    `${condition}${start} ${end}</p>`,
-    `${condition}<span class="${s("turn")}">${words(`${start} ${end}`, s("voice"))}<span class="${s("question")}">` +
+    `<p>${opening}${start} ${end}</p>`,
+    `<p class="${s("asked")}">${opening}<span class="${s("turn")}">${words(`${start} ${end}`, s("voice"))}<span class="${s("question")}">` +
       picture("question", 1951, 113, `${start} ${end}`, s("ink", "wide")) +
-      picture("question-a", 911, 113, start, s("ink", "half", "first")) +
-      picture("question-b", 1012, 113, end, s("ink", "half")) +
+      // In two parts, the first carries the whole sentence and the second none: it's read once.
+      picture("question-a", 911, 113, `${start} ${end}`, s("ink", "half", "first")) +
+      picture("question-b", 1012, 113, "", s("ink", "half")) +
       `</span></span></p>`,
   )
 
@@ -56,8 +55,8 @@ export function addInk(html: string, styles: Readonly<Record<string, string>>) {
     `<p>${bloopers}${but} ${selective}</p>`,
     `<p>${bloopers}${words(`${but} ${selective}`, s("voice"))}<span class="${s("trace", "reporting")}">` +
       picture("reporting", 1909, 157, `${but} ${selective}`, s("ink", "wide")) +
-      picture("reporting-a", 982, 157, but, s("ink", "half", "first")) +
-      picture("reporting-b", 927, 157, selective, s("ink", "half", "last")) +
+      picture("reporting-a", 982, 157, `${but} ${selective}`, s("ink", "half", "first")) +
+      picture("reporting-b", 927, 157, "", s("ink", "half", "last")) +
       `</span></p>`,
   )
   return html

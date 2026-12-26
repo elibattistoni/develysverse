@@ -220,9 +220,9 @@ test("loaded fonts match the manifest, licences are served, the v10 handoff is u
     }),
   ).toEqual([
     "Bricolage Grotesque normal 800",
+    // The first note's italic, under a name of its own: the homepage doesn't load it.
+    "Geist Italic italic 400 600",
     "Geist Mono normal 400 500",
-    // Only pages with italic text load it: the homepage doesn't.
-    "Geist italic 400 600",
     "Geist normal 400 600",
   ])
 })
