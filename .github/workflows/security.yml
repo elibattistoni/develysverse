@@ -30,7 +30,7 @@ jobs:
       # "unverified" keeps matches that can't be checked online (e.g. private keys);
       # --fail-on-scan-errors fails the job when the scan itself breaks.
       - name: TruffleHog
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           version: 3.100.1@sha256:9c7a8325d43a4af2960d3f21d61a08981d8a1bf0542e007efa2e47097e386452
           extra_args: --results=verified,unknown,unverified --fail-on-scan-errors
