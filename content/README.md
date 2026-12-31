@@ -22,7 +22,8 @@ Each file in `content/notes/` is one note. Without a file there, the door on the
    ```
 
    - `kind` is `thought`, `experiment` or `blooper`.
-   - `date` is year-month-day. The newest note is the large one.
+   - `date` is year-month-day. The newest note is the large one, except the first
+     note once there are others: that one is the "Start here" link.
    - No quotation marks around the values: they would show on the page.
 3. Look at it with `npm run dev`, at http://localhost:3000/notes/. After a change, reload the page (a
    new note can need a second reload). A mistake in the file shows as a message that names the file and
