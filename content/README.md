@@ -37,6 +37,10 @@ lists the others. It has a design of its own, with five phrases in handwriting
 (`components/notes/prologue/ink.ts`). Changing one of them, the title or the words that open the
 question stops the build until the page's code follows.
 
+`writing-code-im-not-writing.md` has a design of its own too (`components/notes/writing-code/design.ts`):
+the build stops when the title, a phrase in handwriting or the first words of a paragraph with its own
+style change.
+
 ## What the text can hold
 
 | You write | You get |

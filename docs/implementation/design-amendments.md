@@ -419,3 +419,21 @@ however many notes follow it.
 - **Without the prologue** the page is as before.
 - Only this page changes. The count line, the door, the menu, the links between notes and the sitemap use
   every note.
+
+## 31 December 2026 — The second note, "Writing code I’m not writing"
+
+Elisa approved a design of its own for the second note (`/notes/writing-code-im-not-writing/`), on the
+frame of the first one: rail, 680 px column, italic summary, sizes and breakpoints. Code:
+`components/notes/writing-code/`; `design.ts` finds each styled paragraph by its words.
+
+- The title is on two lines, "Writing code" and "I’m not writing", and shrinks with its column so that
+  each line stays whole. Nothing beside it.
+- "Did you generate this code using AI?" comes twice, in the same italic between two hairlines; the
+  quotation marks only the first time.
+- Two red accents: the first "74" and the last answer. A short plain sentence closes the note.
+- Three phrases show in Elisa's handwriting: "How times change." and "And why did it change that bit?"
+  (white; the second split after "it" when its column is narrower than 23rem), and "Yes." (red, written in
+  capitals). Their words stay in the page as text, with the same fallbacks as in the first note; both use
+  `components/notes/ink.ts` and `InkFallback.tsx`.
+- The note ends with "Earlier note" and "All notes". In print these links, the header, the way
+  back and the footer are left out.

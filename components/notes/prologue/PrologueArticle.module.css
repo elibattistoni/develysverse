@@ -142,7 +142,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The handwriting: see ink.ts. */
+/* The handwriting: see ../ink.ts. */
 .voice {
   position: absolute;
   width: 1px;
