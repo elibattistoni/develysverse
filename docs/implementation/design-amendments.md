@@ -405,3 +405,17 @@ note keeps the page of 22 December. Code: `components/notes/prologue/`.
 - The note ends with "Selected work" and "All notes".
 - The words stay in the page as text. Each picture has the same words as its description: they're
   read once, and they show if a picture doesn't load. Print and forced colours show the text.
+
+## 31 December 2026 — "Start here" on the notes page
+
+This changes the landing page of 22 December. The prologue, "A sample size of one", stays in reach
+however many notes follow it.
+
+- **From two notes on.** A link under the subtitle, above the count line: "Start here" (12 px mono,
+  muted), the prologue's title (16 px Geist, medium) and a red arrow, 44 px high. The title turns red on
+  hover and focus. The newest of the other notes is the large one, and the prologue isn't listed again.
+  "Earlier notes" shows only when it has a note.
+- **The prologue alone** is the large note, with "Start here" in place of "Latest note".
+- **Without the prologue** the page is as before.
+- Only this page changes. The count line, the door, the menu, the links between notes and the sitemap use
+  every note.

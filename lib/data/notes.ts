@@ -35,6 +35,19 @@ export const NOTES = {
 
 export const notePath = (note: Pick<Note, "slug">) => `${NOTES.path}${note.slug}/`
 
+/** The note that opens the series: the landing page always leads to it, and it has a design of its own. */
+export const PROLOGUE_SLUG = "a-sample-size-of-one"
+
+/**
+ * What the landing page shows: the prologue as its "Start here" link and the other notes in the list. On
+ * its own the prologue is the list. Only for display: counts, door, menu and sitemap use every note.
+ */
+export function landingNotes(notes: readonly Note[]): { start?: Note; list: readonly Note[] } {
+  const start = notes.find(note => note.slug === PROLOGUE_SLUG)
+  if (!start || notes.length === 1) return { list: notes }
+  return { start, list: notes.filter(note => note !== start) }
+}
+
 /** "Notes" joins the header menu from the third note. */
 export const inMenu = (notes: readonly Note[]) => notes.length >= 3
 

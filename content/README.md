@@ -31,7 +31,8 @@ Each file in `content/notes/` is one note. Without a file there, the door on the
 The reading time, the door on the homepage, the menu link (from three notes) and the sitemap follow by
 themselves.
 
-`a-sample-size-of-one.md` has a design of its own, with five phrases in handwriting
+`a-sample-size-of-one.md` opens the series: from two notes on, `/notes/` links to it as "Start here" and
+lists the others. It has a design of its own, with five phrases in handwriting
 (`components/notes/prologue/ink.ts`). Changing one of them, the title or the words that open the
 question stops the build until the page's code follows.
 

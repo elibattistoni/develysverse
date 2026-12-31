@@ -1,7 +1,7 @@
 import { assetUrl } from "@/lib/assets"
-import { NOTE_KINDS, NOTES, noteDate, notePath, type Note } from "@/lib/data/notes"
+import { NOTE_KINDS, NOTES, noteDate, notePath, PROLOGUE_SLUG, type Note } from "@/lib/data/notes"
 import NotesName from "./NotesName"
-import PrologueArticle, { PROLOGUE_SLUG } from "./prologue/PrologueArticle"
+import PrologueArticle from "./prologue/PrologueArticle"
 import styles from "./NoteArticle.module.css"
 
 interface NoteArticleProps {

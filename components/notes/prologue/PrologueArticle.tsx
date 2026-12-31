@@ -1,16 +1,14 @@
 import { assetUrl } from "@/lib/assets"
-import { NOTE_KINDS, NOTES, noteDate, type Note } from "@/lib/data/notes"
+import { NOTE_KINDS, NOTES, noteDate, PROLOGUE_SLUG, type Note } from "@/lib/data/notes"
 import NotesName from "../NotesName"
 import { addInk, picture } from "./ink"
 import InkFallback from "./InkFallback"
 import styles from "./PrologueArticle.module.css"
 
-/** The one note with its own design (docs/implementation/design-amendments.md, 26 December 2026). */
-export const PROLOGUE_SLUG = "a-sample-size-of-one"
-
 /** The heading, on the two lines of the design. */
 const TITLE_LINES = ["A sample", "size of one"]
 
+/** The first note, with its own design (docs/implementation/design-amendments.md, 26 December 2026). */
 export default function PrologueArticle({ note }: { note: Note }) {
   if (note.title !== TITLE_LINES.join(" "))
     throw new Error(`${PROLOGUE_SLUG}.md: the title must be "${TITLE_LINES.join(" ")}", as the page's heading`)

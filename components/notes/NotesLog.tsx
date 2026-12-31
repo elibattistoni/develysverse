@@ -1,5 +1,5 @@
 import { assetUrl } from "@/lib/assets"
-import { NOTE_KINDS, noteDate, notePath, type Note } from "@/lib/data/notes"
+import { NOTE_KINDS, noteDate, notePath, PROLOGUE_SLUG, type Note } from "@/lib/data/notes"
 import styles from "./NotesLog.module.css"
 
 const minutes = (note: Note) => `${note.minutes} min read`
@@ -12,7 +12,7 @@ export default function NotesLog({ notes }: { notes: readonly Note[] }) {
       <article className={styles.lead}>
         <div className={styles.leadBody}>
           <p className={styles.meta}>
-            <span>Latest note</span>
+            <span>{latest.slug === PROLOGUE_SLUG ? "Start here" : "Latest note"}</span>
             {/* The disc shows the kind; this one is for screen readers. */}
             <span className={styles.spoken}>{NOTE_KINDS[latest.kind].name}</span>
             <time dateTime={latest.date}>{noteDate(latest.date)}</time>

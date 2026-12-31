@@ -50,6 +50,28 @@
   font-size: 19px;
   line-height: 1.6;
 }
+/* The entry to begin with, between the intro and the count line. */
+.start {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3em 1em;
+  min-height: 44px;
+  margin-top: 14px;
+  color: var(--muted);
+  font: 400 12px var(--mono);
+  text-decoration: none;
+}
+.start b {
+  color: var(--text);
+  font: 500 16px var(--body);
+  overflow-wrap: anywhere;
+  transition: color 0.18s ease;
+}
+.start span:last-child,
+.start:is(:hover, :focus-visible) b {
+  color: var(--accent);
+}
 .count {
   display: flex;
   justify-content: space-between;
@@ -60,6 +82,9 @@
   border-top: 1px solid var(--line);
   color: var(--muted);
   font: 400 12px/1.6 var(--mono);
+}
+.start + .count {
+  margin-top: 24px;
 }
 @media (width <= 640px) {
   .back {

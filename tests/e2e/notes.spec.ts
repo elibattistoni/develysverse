@@ -83,7 +83,11 @@ test.describe("the real build", () => {
   test("with notes has a page for each", async ({ page }) => {
     test.skip(REAL_NOTES === 0, "There is no real note yet.")
     await page.goto("/notes/")
-    await expect(main(page).getByRole("article")).toHaveCount(REAL_NOTES)
+    // The prologue is the "Start here" link, unless it's the only note.
+    const start = main(page).getByRole("link", { name: /^Start here/ })
+    const linked = REAL_NOTES > 1 && existsSync("content/notes/a-sample-size-of-one.md") ? 1 : 0
+    await expect(start).toHaveCount(linked)
+    await expect(main(page).getByRole("article")).toHaveCount(REAL_NOTES - linked)
     for (const file of readdirSync("content/notes").filter(name => name.endsWith(".md")))
       expect(existsSync(join("out/notes", file.replace(/\.md$/, ""), "index.html")), file).toBe(true)
   })

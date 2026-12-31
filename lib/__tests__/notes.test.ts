@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { inMenu, noteDate, noteKindsLine, notesCount, type Note } from "../data/notes"
+import { inMenu, landingNotes, noteDate, noteKindsLine, notesCount, PROLOGUE_SLUG, type Note } from "../data/notes"
 import { parseNote } from "../notes"
 
 const source = (changes: Record<string, string | null> = {}, text = "Some text.") => {
@@ -130,4 +130,15 @@ test("the lines about the notes follow the data", () => {
   ])
   expect(noteDate("2027-02-11")).toBe("11 Feb 2027")
   expect(noteDate("2026-09-01")).toBe("1 Sep 2026")
+})
+
+test("the landing page leads to the prologue and lists every other note once", () => {
+  const [prologue, second, third] = [PROLOGUE_SLUG, "second", "third"].map(slug => ({ slug }) as Note)
+  expect(landingNotes([])).toEqual({ list: [] })
+  expect(landingNotes([prologue])).toEqual({ list: [prologue] })
+  expect(landingNotes([second, prologue])).toEqual({ start: prologue, list: [second] })
+  expect(landingNotes([third, second, prologue])).toEqual({ start: prologue, list: [third, second] })
+  // Found by its address, not by its place: also when it isn't the oldest.
+  expect(landingNotes([prologue, second])).toEqual({ start: prologue, list: [second] })
+  expect(landingNotes([third, second])).toEqual({ list: [third, second] })
 })
