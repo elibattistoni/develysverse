@@ -22,7 +22,8 @@ Each file in `content/notes/` is one note. Without a file there, the door on the
    ```
 
    - `kind` is `thought`, `experiment` or `blooper`.
-   - `date` is year-month-day. The newest note is the large one.
+   - `date` is year-month-day. The newest note is the large one, except the first
+     note once there are others: that one is the "Start here" link.
    - No quotation marks around the values: they would show on the page.
 3. Look at it with `npm run dev`, at http://localhost:3000/notes/. After a change, reload the page (a
    new note can need a second reload). A mistake in the file shows as a message that names the file and
@@ -31,7 +32,8 @@ Each file in `content/notes/` is one note. Without a file there, the door on the
 The reading time, the door on the homepage, the menu link (from three notes) and the sitemap follow by
 themselves.
 
-`a-sample-size-of-one.md` has a design of its own, with five phrases in handwriting
+`a-sample-size-of-one.md` opens the series: from two notes on, `/notes/` links to it as "Start here" and
+lists the others. It has a design of its own, with five phrases in handwriting
 (`components/notes/prologue/ink.ts`). Changing one of them, the title or the words that open the
 question stops the build until the page's code follows.
 

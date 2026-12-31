@@ -2,9 +2,10 @@
  * @jest-environment jsdom
  */
 import { readFileSync } from "node:fs"
+import { PROLOGUE_SLUG } from "@/lib/data/notes"
 import { parseNote } from "@/lib/notes"
 import { addInk } from "../ink"
-import PrologueArticle, { PROLOGUE_SLUG } from "../PrologueArticle"
+import PrologueArticle from "../PrologueArticle"
 
 const file = `${PROLOGUE_SLUG}.md`
 const note = parseNote(file, readFileSync(`content/notes/${file}`, "utf8"))
