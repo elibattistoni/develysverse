@@ -1,8 +1,8 @@
 import { assetUrl } from "@/lib/assets"
 import { NOTE_KINDS, NOTES, noteDate, PROLOGUE_SLUG, type Note } from "@/lib/data/notes"
 import NotesName from "../NotesName"
+import InkFallback from "../InkFallback"
 import { addInk, picture } from "./ink"
-import InkFallback from "./InkFallback"
 import styles from "./PrologueArticle.module.css"
 
 /** The heading, on the two lines of the design. */
