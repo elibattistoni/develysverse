@@ -109,9 +109,6 @@ for (const [width, change, bit, yes] of [
   [320, 232, "halves", 70],
   [360, 232, "halves", 70],
   [390, 232, "halves", 70],
-  [415, 232, "halves", 70],
-  // 23rem of column: the whole line.
-  [416, 232, 368, 70],
   [640, 232, 424, 70],
   [641, 248, 424, 78],
   [820, 248, 424, 78],
@@ -147,6 +144,21 @@ for (const [width, change, bit, yes] of [
     else expect(rail.y + rail.height).toBeLessThan(column.y)
   })
 }
+
+test("the second phrase is on one line from a column of 23rem", async ({ page }) => {
+  await open(page, 600)
+  // On Linux the scrollbar takes room from the page; on macOS it doesn't.
+  const scrollbar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
+  for (const [column, pictures] of [
+    [367, ["why-a", "why-b"]],
+    [368, ["why"]],
+  ] as const) {
+    // The column and the page's two side paddings of 24px.
+    await page.setViewportSize({ width: column + 48 + scrollbar, height: 1000 })
+    expect((await box(paragraph(page, PHRASES[1]))).width).toBe(column)
+    expect((await shown(page)).map(([name]) => name).slice(1, -1)).toEqual(pictures)
+  }
+})
 
 for (const javaScriptEnabled of [true, false]) {
   test(`with JavaScript ${javaScriptEnabled ? "on" : "off"}, the handwriting shows`, async ({ browser }) => {
