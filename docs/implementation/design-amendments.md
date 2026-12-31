@@ -435,4 +435,5 @@ frame of the first one: rail, 680 px column, italic summary, sizes and breakpoin
   (white; the second split after "it" when its column is narrower than 23rem), and "Yes." (red, written in
   capitals). Their words stay in the page as text, with the same fallbacks as in the first note; both use
   `components/notes/ink.ts` and `InkFallback.tsx`.
-- The note ends with "Earlier note" and "All notes". In print these links are left out.
+- The note ends with "Earlier note" and "All notes". In print these links, the header, the way
+  back and the footer are left out.

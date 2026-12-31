@@ -179,6 +179,20 @@ for (const media of [{ media: "print" }, { forcedColors: "active" }] as const) {
   })
 }
 
+test("in print only the note is left, on white", async ({ page }) => {
+  await open(page, 820)
+  const frame = page.locator("header, footer, main > p, main > nav, a[href='#main']")
+  await expect(frame).toHaveCount(5)
+  await page.emulateMedia({ media: "print" })
+  for (const part of await frame.all()) await expect(part).toBeHidden()
+  await expect(article(page)).toBeVisible()
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+  await expect(page.locator("body > div").filter({ has: page.locator("main") })).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  )
+})
+
 test("the notes page starts with the first note and features this one; the links lead round", async ({ page }) => {
   test.skip(REAL_NOTES !== 2, "There are more notes: this one is no longer the newest.")
   await page.goto("/")
